@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'pets/pets_section.dart';
 import 'clinics/clinics_section.dart';
 

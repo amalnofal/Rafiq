@@ -13,13 +13,13 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
 import 'package:rafiq/features/community/presentation/widgets/full_screen_image_viewer.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_interaction_bar.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 
 class PostItem extends StatefulWidget {
   final UserModel author;

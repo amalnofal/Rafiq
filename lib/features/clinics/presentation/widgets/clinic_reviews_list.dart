@@ -8,10 +8,10 @@ import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class ClinicReviewsList extends StatefulWidget {

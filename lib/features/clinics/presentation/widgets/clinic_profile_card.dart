@@ -6,11 +6,11 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class ClinicProfileCard extends StatelessWidget {

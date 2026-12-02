@@ -2,79 +2,45 @@
 
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
+export 'package:rafiq/features/profile/domain/entities/user_entity.dart'
+    show UserType;
 
-enum UserType { petOwner, vet, admin }
-
-class UserModel {
-  final String id;
-  final String firstName;
-  final String lastName;
-  final String email;
-  final String? phone;
-
-  final UserType role;
-
-  final int? gender;
-  final DateTime? birthDate;
-
-  // بيانات الطبيب
-  final String? specialization;
-  final String? subSpecialization;
-  final String? vetLicenseUrl;
-  final String? frontNationalIdUrl;
-  final String? backNationalIdUrl;
-  final bool isVerified;
-  final bool isFollowing;
-
-  // عام
-  final String? photoUrl;
-  final String? coverUrl;
-  final DateTime? joinedAt;
-
-  final int postsCount;
-  final int followersCount;
-  final int followingCount;
-  final List<PostCategory> interests;
-
+class UserModel extends UserEntity {
   final Map<String, dynamic>? petOwnerDetails;
   final Map<String, dynamic>? doctorDetails;
 
   final List<PostModel>? posts;
 
-  final bool publicPetView;
-  final bool receiveChatFromOtherUsers;
-
   UserModel({
-    this.id = '',
-    required this.firstName,
-    required this.lastName,
-    required this.email,
-    this.phone,
-    required this.role,
-    this.gender,
-    this.birthDate,
-    this.specialization,
-    this.subSpecialization,
-    this.vetLicenseUrl,
-    this.frontNationalIdUrl,
-    this.backNationalIdUrl,
-    this.isVerified = false,
-    this.isFollowing = false,
-    this.photoUrl,
-    this.coverUrl,
-    this.joinedAt,
-    this.postsCount = 0,
-    this.followersCount = 0,
-    this.followingCount = 0,
-    this.interests = const [],
+    super.id,
+    required super.firstName,
+    required super.lastName,
+    required super.email,
+    super.phone,
+    required super.role,
+    super.gender,
+    super.birthDate,
+    super.specialization,
+    super.subSpecialization,
+    super.vetLicenseUrl,
+    super.frontNationalIdUrl,
+    super.backNationalIdUrl,
+    super.isVerified,
+    super.isFollowing,
+    super.photoUrl,
+    super.coverUrl,
+    super.joinedAt,
+    super.postsCount,
+    super.followersCount,
+    super.followingCount,
+    super.interests,
     this.petOwnerDetails,
     this.doctorDetails,
     this.posts,
-    this.publicPetView = true,
-    this.receiveChatFromOtherUsers = true,
+    super.publicPetView,
+    super.receiveChatFromOtherUsers,
   });
-
-  String get fullName => "$firstName $lastName";
 
   // ==========================================================
   // fromJson
@@ -84,7 +50,6 @@ class UserModel {
 
     List<PostCategory> loadedInterests = [];
 
-    // الاهتمامات
     if (data['isHealthAndCare'] == true || data['IsHealthAndCare'] == true)
       loadedInterests.add(PostCategory.health);
     if (data['isNutritionAndFood'] == true ||
@@ -157,7 +122,6 @@ class UserModel {
 
     final docDetails = data['doctorDetails'] ?? {};
 
-    // بناء الموديل مع تمرير المتغيرات المستخرجة الجديدة بذكاء
     final parsedUser = UserModel(
       id: parsedId,
       firstName: fName,
@@ -231,7 +195,6 @@ class UserModel {
           true,
     );
 
-    // بنقرأ البوستات ونديها بيانات اليوزر ده
     final parsedPosts = data['posts'] != null
         ? (data['posts'] as List).map((p) {
             final post = PostModel.fromMap(p);
@@ -239,11 +202,8 @@ class UserModel {
           }).toList()
         : <PostModel>[];
 
-    // نرجع اليوزر كامل ببوستاته
     return parsedUser.copyWith(posts: parsedPosts);
   }
-
-
 
   // ==========================================================
   // toJson
@@ -261,7 +221,6 @@ class UserModel {
       'Gender': gender,
       'DateOfBirth': birthDate?.toIso8601String(),
       'JoinedAt': joinedAt?.toIso8601String(),
-      'IsVerified': isVerified,
       'ProfilePicture': photoUrl,
       'CoverPicture': coverUrl,
 
@@ -270,6 +229,7 @@ class UserModel {
       'UnionMembershipCard': vetLicenseUrl,
       'FrontNationalID': frontNationalIdUrl,
       'BackNationalID': backNationalIdUrl,
+      'IsVerified': isVerified,
 
       'IsHealthAndCare': interests.contains(PostCategory.health),
       'IsNutritionAndFood': interests.contains(PostCategory.food),

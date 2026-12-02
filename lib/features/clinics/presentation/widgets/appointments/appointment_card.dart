@@ -16,13 +16,13 @@ import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_pet
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/date_time_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/private_appointment_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/book_clinic_appointment_dialog.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/user_provider.dart';
-import 'package:rafiq/core/models/user_model.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentModel appointment;

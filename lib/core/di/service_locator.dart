@@ -28,6 +28,10 @@ import 'package:rafiq/features/auth/presentation/cubit/login_cubit/login_cubit.d
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/cubit/session_cubit/session_cubit.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
+import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
+import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -57,6 +61,11 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(getIt(), getIt()),
   );
+
+  getIt.registerLazySingleton(() => ProfileRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => ProfileLocalDataSource());
+  getIt.registerLazySingleton(() => ProfileRepository(getIt(), getIt()));
+  getIt.registerLazySingleton(() => ProfileCubit(getIt()));
 
   // ---------- Dio ----------
   getIt.registerLazySingleton<Dio>(

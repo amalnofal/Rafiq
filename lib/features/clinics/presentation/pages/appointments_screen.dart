@@ -10,7 +10,6 @@ import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -20,6 +19,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_pet
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_type_selector.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/available_slots_dialog.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class AppointmentsScreen extends StatefulWidget {

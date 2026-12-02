@@ -1,20 +1,29 @@
 import 'dart:developer';
 import 'dart:io';
-import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/services/auth_service.dart';
 import 'package:rafiq/core/services/user_service.dart';
+import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 
 class UserProvider extends ChangeNotifier {
-  UserModel? _user;
+  UserModel? get _user {
+    final state = getIt<ProfileCubit>().state;
+    return state is ProfileLoaded ? state.user : null;
+  }
+
+  set _user(UserModel? value) {
+    if (value != null) getIt<ProfileCubit>().setUser(value);
+  }
+
   bool _isLoading = false;
   bool _hasError = false;
 
@@ -34,30 +43,19 @@ class UserProvider extends ChangeNotifier {
   File? _localCoverImage;
   File? get localCoverImage => _localCoverImage;
 
-  UserProvider() {
-    loadDataFromCache();
-  }
-  Future<void> loadDataFromCache() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      final userDataString = prefs.getString('userData');
+  void loadDataFromCache() {
+    getIt<ProfileCubit>().loadFromCache();
+    final user = _user;
+    if (user == null) return;
 
-      if (userDataString != null) {
-        final Map<String, dynamic> extractedData = json.decode(userDataString);
-        _user = UserModel.fromJson(extractedData);
-
-        getIt<PetProvider>().setPetsFromProfile(extractedData);
-        getIt<ClinicProvider>().setClinicsFromProfile(extractedData);
-
-        notifyListeners();
-        log("[UserProvider]: تم تحميل البيانات (والحيوانات) من الكاش بنجاح.");
-      }
-    } catch (e) {
-      log("[UserProvider]: خطأ في قراءة الكاش: $e");
-    }
+    _syncPetsAndClinics(user);
+    notifyListeners();
+    log("[UserProvider]: user and pets loaded from cache");
   }
 
   Future<void> loadUserData() async {
+    final cubit = getIt<ProfileCubit>();
+
     if (_user == null) {
       _isLoading = true;
       notifyListeners();
@@ -67,31 +65,25 @@ class UserProvider extends ChangeNotifier {
     _localProfileImage = null;
     _localCoverImage = null;
 
-    try {
-      final userService = getIt<UserService>();
-      final response = await userService.getMyProfile();
+    await cubit.refresh();
 
-      log("👤 ريسبونس بروفايلي الشخصي: ${response.data}");
-
-      final dynamic rawData = response.data['data'] ?? response.data;
-
-      _user = UserModel.fromJson(rawData);
-      await _saveDataToPrefs();
-
-      getIt<PetProvider>().setPetsFromProfile(rawData);
-      getIt<ClinicProvider>().setClinicsFromProfile(rawData);
-
+    final state = cubit.state;
+    if (state is ProfileLoaded) {
+      _syncPetsAndClinics(state.user);
       await fetchUserSettings();
-      _hasError = false;
-    } catch (e) {
-      if (_user == null) {
-        _hasError = true;
-      }
-      log("[UserProvider]: فشل التحديث من السيرفر: $e");
-    } finally {
-      _isLoading = false;
-      notifyListeners();
+    } else if (state is ProfileError) {
+      _hasError = true;
     }
+
+    _isLoading = false;
+    notifyListeners();
+  }
+
+  // Temporary: pets and clinics still come inside the profile response.
+  void _syncPetsAndClinics(UserModel user) {
+    final raw = user.toJson();
+    getIt<PetProvider>().setPetsFromProfile(raw);
+    getIt<ClinicProvider>().setClinicsFromProfile(raw);
   }
 
   Future<void> setUser(UserModel user) async {
@@ -103,6 +95,12 @@ class UserProvider extends ChangeNotifier {
   Future<void> logout() async {
     // Clear all local data except device preferences (whitelist).
     await CacheHelper.clearSession();
+
+    getIt<ProfileCubit>().clear();
+    _followCache.clear();
+    _followersCountCache.clear();
+    _localProfileImage = null;
+    _localCoverImage = null;
 
     notifyListeners();
   }
@@ -130,9 +128,7 @@ class UserProvider extends ChangeNotifier {
 
   Future<void> _saveDataToPrefs() async {
     if (_user == null) return;
-    final prefs = await SharedPreferences.getInstance();
-    final userData = json.encode(_user!.toJson());
-    await prefs.setString('userData', userData);
+    await getIt<ProfileLocalDataSource>().write(_user!.toJson());
   }
 
   Future<void> uploadProfileImage(File file) async {
@@ -513,7 +509,6 @@ class UserProvider extends ChangeNotifier {
 
         if (e.response != null) {
           final statusCode = e.response!.statusCode;
-          // الباك إند عادة بيرجع 400 لو الباسورد القديم غلط
           if (statusCode == 400 || statusCode == 401) {
             throw Exception("wrongPassword");
           }

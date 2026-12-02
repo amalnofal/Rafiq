@@ -8,21 +8,7 @@ class UserService {
   UserService(this._dio);
 
   // ==========================================
-  // جلب بيانات الملف الشخصي بالكامل (لي)
-  // ==========================================
-  Future<Response> getMyProfile() async {
-    try {
-      final response = await _dio.get('/User/my-profile');
-      log("[UserService]: تم استلام بيانات الملف الشخصي بنجاح.");
-      return response;
-    } catch (e) {
-      log("[UserService]: فشل جلب بيانات الملف الشخصي: $e");
-      rethrow;
-    }
-  }
-
-  // ==========================================
-  // 🚨 جلب بيانات أي مستخدم آخر عن طريق الـ ID (الجديدة)
+  // جلب بيانات أي مستخدم آخر عن طريق الـ ID
   // ==========================================
   Future<Response> getUserProfileById(String userId) async {
     try {

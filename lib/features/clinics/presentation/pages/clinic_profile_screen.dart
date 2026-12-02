@@ -5,7 +5,6 @@ import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/back_button.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
@@ -15,6 +14,7 @@ import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_profile_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_rating_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_reviews_list.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ClinicProfileScreen extends StatefulWidget {

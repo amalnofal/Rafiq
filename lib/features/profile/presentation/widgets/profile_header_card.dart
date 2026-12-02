@@ -10,12 +10,12 @@ import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/models/user_model.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 
 class ProfileHeaderCard extends StatefulWidget {
   final UserModel user;
@@ -32,15 +32,12 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
 
   @override
   Widget build(BuildContext context) {
-    // 🚀 القراءة المباشرة من الـ Provider بدون الاعتماد على initState
     final userProvider = context.watch<UserProvider>();
 
-    // تحديد المستخدم الحالي: إذا كان بروفايلي، نأخذ بياناتي من البروفايدر (بما فيها عدد البوستات)، وإلا نأخذ بيانات المستخدم الممرر
     final currentUser = widget.isMe && userProvider.user != null
         ? userProvider.user!
         : widget.user;
 
-    // تحديد حالة المتابعة وعدد المتابعين بشكل حي ومباشر
     final isFollowing =
         userProvider.getFollowState(widget.user.id) ?? widget.user.isFollowing;
     final followersCount =

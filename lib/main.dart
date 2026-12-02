@@ -69,6 +69,7 @@ void main() async {
   await CacheHelper.init();
 
   await setupServiceLocator(onNetworkError: _showNetworkError);
+  getIt<UserProvider>().loadDataFromCache();
 
   final appController = AppController();
   await appController.loadSettings();

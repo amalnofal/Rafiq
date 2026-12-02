@@ -1,7 +1,6 @@
 import 'package:rafiq/core/enums/post_category.dart';
-import 'package:rafiq/core/models/user_model.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 
-// كلاس جديد للميديا عشان يشيل الصورة أو الفيديو
 class PostMedia {
   final int id;
   final String url;

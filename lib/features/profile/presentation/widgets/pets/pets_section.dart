@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/models/pet_model.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
-import 'package:rafiq/core/models/user_model.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/empty_state_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_card.dart';
