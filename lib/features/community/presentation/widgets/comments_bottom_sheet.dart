@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
@@ -14,6 +13,7 @@ import 'package:rafiq/features/community/presentation/widgets/comment_item.dart'
 import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/empty_comments_view.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   final String postId;
@@ -88,7 +88,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
     final text = _commentController.text.trim();
     final provider = context.read<CommunityProvider>();
-    final user = context.read<UserProvider>().user;
+    final user = context.read<ProfileCubit>().user;
 
     FocusScope.of(context).unfocus();
 

@@ -6,7 +6,6 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -20,6 +19,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/appointments/appoint
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_type_selector.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/available_slots_dialog.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class AppointmentsScreen extends StatefulWidget {
@@ -135,11 +135,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               bgColor: theme.colorScheme.primary,
               color: theme.colorScheme.onPrimary,
               onTap: () {
-                final userProvider = context.read<UserProvider>();
                 final petProvider = context.read<PetProvider>();
                 final clinicProvider = context.read<ClinicProvider>();
 
-                final isDoctor = userProvider.user?.role == UserType.vet;
+                final isDoctor =
+                    context.read<ProfileCubit>().user?.role == UserType.vet;
 
                 void showEmptyAlert({
                   required String title,
@@ -329,8 +329,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                           ),
                           const Spacer(),
 
-                          // 🚨 زرار "المواعيد المتاحة" للدكتور
-                          if (context.read<UserProvider>().user?.role ==
+                          if (context.read<ProfileCubit>().user?.role ==
                               UserType.vet)
                             CustomButton(
                               width: 80.w,
@@ -412,8 +411,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   // 4. لستة المواعيد
                   if (filteredAppointments.isEmpty)
                     SliverFillRemaining(
-                      hasScrollBody:
-                          false, 
+                      hasScrollBody: false,
                       child: Center(
                         child: Padding(
                           padding: EdgeInsets.all(30.h),

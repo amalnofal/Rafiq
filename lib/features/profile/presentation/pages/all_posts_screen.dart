@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/post_preview_item.dart';
 import 'package:rafiq/features/profile/presentation/pages/post_details_screen.dart';
 
@@ -16,13 +16,11 @@ class AllPostsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProv = context.watch<UserProvider>();
+    final me = context.watch<ProfileCubit>().user;
 
     List<PostModel> displayPosts = posts;
-    if (posts.isNotEmpty &&
-        userProv.user != null &&
-        posts.first.userId == userProv.user!.id) {
-      displayPosts = userProv.user!.posts ?? posts;
+    if (posts.isNotEmpty && me != null && posts.first.userId == me.id) {
+      displayPosts = me.posts ?? posts;
     }
 
     return RafiqScaffold(

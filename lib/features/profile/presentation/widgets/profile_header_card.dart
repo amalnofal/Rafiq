@@ -16,6 +16,7 @@ import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ProfileHeaderCard extends StatefulWidget {
   final UserModel user;
@@ -34,9 +35,8 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
   Widget build(BuildContext context) {
     final userProvider = context.watch<UserProvider>();
 
-    final currentUser = widget.isMe && userProvider.user != null
-        ? userProvider.user!
-        : widget.user;
+    final myUser = context.watch<ProfileCubit>().user;
+    final currentUser = widget.isMe && myUser != null ? myUser : widget.user;
 
     final isFollowing =
         userProvider.getFollowState(widget.user.id) ?? widget.user.isFollowing;

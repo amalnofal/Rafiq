@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/settings/presentation/Widgets/setting_switch_tile.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
@@ -10,8 +11,8 @@ class PrivacySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.watch<UserProvider>();
-
+    final userProvider = context.read<UserProvider>();
+    final user = context.watch<ProfileCubit>().user;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -34,7 +35,7 @@ class PrivacySection extends StatelessWidget {
                 icon: "assets/icons/show.svg",
                 title: (AppLocalizations.of(context)!.displayPetsTitle),
                 subtitle: (AppLocalizations.of(context)!.displayPetsSubtitle),
-                value: userProvider.user?.publicPetView ?? true,
+                value: user?.publicPetView ?? true,
                 onChanged: (val) {
                   userProvider.togglePrivacySetting(newPetView: val);
                 },
@@ -50,7 +51,7 @@ class PrivacySection extends StatelessWidget {
                 icon: "assets/icons/notifications.svg",
                 title: (AppLocalizations.of(context)!.allowMessagesTitle),
                 subtitle: (AppLocalizations.of(context)!.allowMessagesSubtitle),
-                value: userProvider.user?.receiveChatFromOtherUsers ?? true,
+                value: user?.receiveChatFromOtherUsers ?? true,
                 onChanged: (val) {
                   userProvider.togglePrivacySetting(newReceiveChat: val);
                 },

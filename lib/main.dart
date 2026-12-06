@@ -36,6 +36,7 @@ import 'package:rafiq/features/community/presentation/pages/community_screen.dar
 import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart';
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
@@ -91,10 +92,12 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider.value(value: getIt<SessionCubit>()),
+        BlocProvider.value(value: getIt<ProfileCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
         ),
       ],
+
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => appController),
@@ -123,16 +126,42 @@ class RafiqApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final appController = Provider.of<AppController>(context);
 
-    return BlocListener<SessionCubit, SessionState>(
-      listener: (context, state) {
-        if (state is! SessionExpired) return;
-        final navContext = navigatorKey.currentContext;
-        if (navContext == null) {
-          context.read<SessionCubit>().reset();
-          return;
-        }
-        showSessionExpiredDialog(navContext);
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SessionCubit, SessionState>(
+          listener: (context, state) {
+            if (state is! SessionExpired) return;
+            final navContext = navigatorKey.currentContext;
+            if (navContext == null) {
+              context.read<SessionCubit>().reset();
+              return;
+            }
+            showSessionExpiredDialog(navContext);
+          },
+        ),
+        BlocListener<ProfileCubit, ProfileState>(
+          listenWhen: (prev, curr) =>
+              curr.user != null &&
+              (prev.user == null ||
+                  !identical(
+                    prev.user!.petOwnerDetails,
+                    curr.user!.petOwnerDetails,
+                  ) ||
+                  !identical(
+                    prev.user!.doctorDetails,
+                    curr.user!.doctorDetails,
+                  )),
+          listener: (context, state) {
+            final user = state.user!;
+            final raw = <String, dynamic>{
+              'petOwnerDetails': user.petOwnerDetails,
+              'doctorDetails': user.doctorDetails,
+            };
+            context.read<PetProvider>().setPetsFromProfile(raw);
+            context.read<ClinicProvider>().setClinicsFromProfile(raw);
+          },
+        ),
+      ],
       child: ScreenUtilInit(
         designSize: const Size(393, 852),
         minTextAdapt: true,

@@ -3,12 +3,11 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/models/pet_model.dart';
 import 'package:rafiq/core/services/pet_service.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class PetProvider extends ChangeNotifier {
   final List<PetModel> _pets = [];
@@ -57,7 +56,6 @@ class PetProvider extends ChangeNotifier {
       }
       log("[PetProvider]: Successfully loaded ${_pets.length} pets.");
 
-      // 🚀 السطر ده هيخلي الأطواق تظهر في الداشبورد فوراً أول ما الابلكيشن يفتح
       syncLocalCollars();
     } else {
       _pets.clear();
@@ -91,8 +89,7 @@ class PetProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final userProvider = Provider.of<UserProvider>(context, listen: false);
-      await userProvider.loadUserData();
+      await getIt<ProfileCubit>().refresh();
 
       log("[PetProvider]: تم سحب بيانات الحيوانات من ريكويست البروفايل بنجاح.");
     } catch (e) {
@@ -133,14 +130,14 @@ class PetProvider extends ChangeNotifier {
       log("[PetProvider]: تم إضافة الحيوان بنجاح.");
     } catch (e, stackTrace) {
       if (e is DioException) {
-        log("🚨 [Backend Error] Server response: ${e.response?.data}");
+        log("[Backend Error] Server response: ${e.response?.data}");
         if (e.response?.statusCode == 400) throw Exception("validationError");
         if (e.response?.statusCode == 401) throw Exception("sessionExpired");
         if (e.response?.statusCode == 500) throw Exception("serverError");
       }
 
-      log("🚨 [Runtime Error] Exception details: $e");
-      log("🚨 [Stack Trace] Execution path: $stackTrace");
+      log("[Runtime Error] Exception details: $e");
+      log("[Stack Trace] Execution path: $stackTrace");
 
       throw Exception("unexpectedError");
     } finally {
@@ -257,7 +254,6 @@ class PetProvider extends ChangeNotifier {
   // 8. محاكاة ربط الطوق محلياً (عشان يسمع في الداشبورد)
   // ==========================================
 
-  // 🚀 خلينا الـ petId يقبل dynamic ووحدنا المقارنة بـ toString عشان نتفادى إيرور الـ int والـ String
   void linkCollarLocally(dynamic petId, String collarId) {
     final index = _pets.indexWhere((p) => p.id.toString() == petId.toString());
     if (index != -1) {
@@ -266,7 +262,6 @@ class PetProvider extends ChangeNotifier {
     }
   }
 
-  // 🚀 نفس التعديل هنا لفك الربط
   void unlinkCollarLocally(dynamic petId) {
     final index = _pets.indexWhere((p) => p.id.toString() == petId.toString());
     if (index != -1) {
@@ -275,7 +270,6 @@ class PetProvider extends ChangeNotifier {
     }
   }
 
-  // 🚀 دالة المزامنة الجديدة اللي بتسحب الأطواق من الكاش وتوزعها على الحيوانات
   void syncLocalCollars() {
     try {
       final savedData = CacheHelper.getData(key: 'connected_collars');
@@ -285,7 +279,6 @@ class PetProvider extends ChangeNotifier {
           final cPetId = collar['petId'];
           final cId = collar['id'];
           if (cPetId != null && cId != null) {
-            // بندور على الحيوان ونديله الطوق بتاعه
             final index = _pets.indexWhere(
               (p) => p.id.toString() == cPetId.toString(),
             );

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
@@ -22,7 +23,8 @@ class PostUserHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final userProvider = context.read<UserProvider>();
-    final isMe = user.id.isNotEmpty && user.id == userProvider.user?.id;
+    final isMe =
+        user.id.isNotEmpty && user.id == context.read<ProfileCubit>().user?.id;
 
     return Row(
       children: [

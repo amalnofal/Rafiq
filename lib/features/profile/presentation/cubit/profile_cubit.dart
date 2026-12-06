@@ -14,6 +14,7 @@ class ProfileCubit extends Cubit<ProfileState> {
   void clear() => emit(ProfileInitial());
 
   ProfileCubit(this._repository) : super(ProfileInitial());
+  UserModel? get user => state.user;
 
   final ProfileRepository _repository;
 

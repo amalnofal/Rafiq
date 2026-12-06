@@ -15,22 +15,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 
 class UserProvider extends ChangeNotifier {
-  UserModel? get _user {
-    final state = getIt<ProfileCubit>().state;
-    return state is ProfileLoaded ? state.user : null;
-  }
+  UserModel? get _user => getIt<ProfileCubit>().user;
 
   set _user(UserModel? value) {
     if (value != null) getIt<ProfileCubit>().setUser(value);
   }
 
-  bool _isLoading = false;
-  bool _hasError = false;
-
   UserModel? get user => _user;
-  bool get isLoading => _isLoading;
-  bool get hasError => _hasError;
   bool get isAuth => _user != null;
+  bool _isSaving = false;
+  bool get isSaving => _isSaving;
 
   final Map<String, bool> _followCache = {};
   final Map<String, int> _followersCountCache = {};
@@ -54,28 +48,15 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> loadUserData() async {
-    final cubit = getIt<ProfileCubit>();
-
-    if (_user == null) {
-      _isLoading = true;
-      notifyListeners();
-    }
-
-    _hasError = false;
     _localProfileImage = null;
     _localCoverImage = null;
 
+    final cubit = getIt<ProfileCubit>();
     await cubit.refresh();
 
-    final state = cubit.state;
-    if (state is ProfileLoaded) {
-      _syncPetsAndClinics(state.user);
+    if (cubit.state is ProfileLoaded) {
       await fetchUserSettings();
-    } else if (state is ProfileError) {
-      _hasError = true;
     }
-
-    _isLoading = false;
     notifyListeners();
   }
 
@@ -235,7 +216,7 @@ class UserProvider extends ChangeNotifier {
       final userService = getIt<UserService>();
       final response = await userService.getUserProfileById(userId);
 
-      log("🔥 داتا بروفايل المستخدم ($userId): ${response.data}");
+      log("داتا بروفايل المستخدم ($userId): ${response.data}");
 
       final dynamic rawData = response.data['data'] ?? response.data;
       final fetchedUser = UserModel.fromJson(rawData);
@@ -260,13 +241,13 @@ class UserProvider extends ChangeNotifier {
 
       return fetchedUser;
     } catch (e) {
-      log("❌ [UserProvider]: فشل جلب بيانات المستخدم بالـ ID: $e");
+      log("[UserProvider]: فشل جلب بيانات المستخدم بالـ ID: $e");
       return null;
     }
   }
 
   // ==========================================================
-  // 🚀 متابعة / إلغاء متابعة مستخدم مع تحديث الكاش
+  //  متابعة / إلغاء متابعة مستخدم مع تحديث الكاش
   // ==========================================================
   Future<bool> toggleFollow(
     String userId,
@@ -291,13 +272,13 @@ class UserProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      log("❌ [UserProvider]: فشل تعديل المتابعة: $e");
+      log("[UserProvider]: فشل تعديل المتابعة: $e");
       return false;
     }
   }
 
   // ==========================================================
-  // 🚀 البحث عن مستخدمين بالاسم
+  // البحث عن مستخدمين بالاسم
   // ==========================================================
   Future<List<UserModel>> searchUsers(
     String query, {
@@ -310,12 +291,12 @@ class UserProvider extends ChangeNotifier {
         pageNumber: pageNumber,
       );
 
-      log("🔍 ريسبونس السيرش بالكامل: ${response.data}");
+      log("ريسبونس السيرش بالكامل: ${response.data}");
 
       final List data = response.data['data'] ?? [];
       return data.map((e) => UserModel.fromJson(e)).toList();
     } catch (e) {
-      log("❌ [UserProvider]: فشل البحث عن مستخدمين: $e");
+      log("[UserProvider]: فشل البحث عن مستخدمين: $e");
       throw Exception('ConnectionError');
     }
   }
@@ -328,12 +309,12 @@ class UserProvider extends ChangeNotifier {
       final userService = getIt<UserService>();
       final response = await userService.getProfileForEdit();
 
-      log("📝 داتا التعديل: ${response.data}");
+      log("داتا التعديل: ${response.data}");
 
       final data = response.data['data'] ?? response.data;
       return data as Map<String, dynamic>;
     } catch (e) {
-      log("❌ [UserProvider]: فشل جلب بيانات التعديل: $e");
+      log("[UserProvider]: فشل جلب بيانات التعديل: $e");
       rethrow;
     }
   }
@@ -358,10 +339,10 @@ class UserProvider extends ChangeNotifier {
         );
         notifyListeners();
         await _saveDataToPrefs();
-        log("✅ تم تحديث بيانات المستخدم في الموديل بنجاح.");
+        log("تم تحديث بيانات المستخدم في الموديل بنجاح.");
       }
     } catch (e) {
-      log("❌ [UserProvider]: فشل تحديث البيانات الأساسية: $e");
+      log("[UserProvider]: فشل تحديث البيانات الأساسية: $e");
     }
   }
 
@@ -371,14 +352,13 @@ class UserProvider extends ChangeNotifier {
     String? email,
     String? phone,
   }) async {
-    _isLoading = true;
+    _isSaving = true;
     notifyListeners();
 
     try {
       final userService = getIt<UserService>();
       final currentUser = _user;
 
-      // 1. تحديث الاسم
       if (firstName != currentUser?.firstName ||
           lastName != currentUser?.lastName) {
         await userService.updateName(
@@ -387,37 +367,30 @@ class UserProvider extends ChangeNotifier {
         );
       }
 
-      // 2. تحديث الإيميل
       if (email != null && email.isNotEmpty && email != currentUser?.email) {
         await userService.updateEmail(newEmail: email);
       }
 
-      // 3. تحديث رقم الهاتف (الحل الإجباري)
       final String newPhone = phone?.trim() ?? '';
 
       if (newPhone.isEmpty) {
-        log("🚀 جاري مسح الرقم (إجباري)...");
         await userService.deletePhone();
         _user = _user?.copyWith(phone: '');
         notifyListeners();
       } else if (newPhone != (currentUser?.phone ?? '')) {
-        log("🚀 جاري تحديث الرقم...");
         await userService.updatePhone(newPhoneNumber: newPhone);
         _user = _user?.copyWith(phone: newPhone);
         notifyListeners();
       }
 
-      // ندي فرصة للداتابيز في السيرفر تتحدث (ثانية واحدة)
       await Future.delayed(const Duration(seconds: 1));
 
-      // 4. الخطوة الأهم: نسحب الداتا المحدثة من السيرفر عشان نتأكد إن الـ UI مطابق للـ Backend
       await refreshBasicInfo();
     } catch (e) {
-      log("❌ [UserProvider]: خطأ أثناء الحفظ: $e");
+      log("[UserProvider]: خطأ أثناء الحفظ: $e");
       throw Exception("failedToSave");
     } finally {
-      // 🚀 ده الجزء اللي كان ناقصك عشان اللودينج يختفي ويشتغل الزرار تاني
-      _isLoading = false;
+      _isSaving = false;
       notifyListeners();
     }
   }
@@ -445,7 +418,7 @@ class UserProvider extends ChangeNotifier {
         await _saveDataToPrefs();
       }
     } catch (e) {
-      log("❌ [UserProvider]: فشل جلب الإعدادات: $e");
+      log("[UserProvider]: فشل جلب الإعدادات: $e");
     }
   }
 
@@ -474,11 +447,11 @@ class UserProvider extends ChangeNotifier {
       );
 
       await _saveDataToPrefs();
-      log("✅ تم تحديث الخصوصية بنجاح.");
+      log("تم تحديث الخصوصية بنجاح.");
     } catch (e) {
       _user = oldUser;
       notifyListeners();
-      log("❌ فشل تحديث الخصوصية: $e");
+      log("فشل تحديث الخصوصية: $e");
     }
   }
 
@@ -498,7 +471,7 @@ class UserProvider extends ChangeNotifier {
         confirmPassword: confirmPassword,
       );
     } catch (e) {
-      log("❌ [UserProvider]: فشل تغيير كلمة المرور: $e");
+      log("[UserProvider]: فشل تغيير كلمة المرور: $e");
 
       if (e is DioException) {
         if (e.type == DioExceptionType.connectionError ||
@@ -529,7 +502,7 @@ class UserProvider extends ChangeNotifier {
 
       await logout();
     } catch (e) {
-      log("❌ [UserProvider]: فشل حذف الحساب: $e");
+      log("[UserProvider]: فشل حذف الحساب: $e");
 
       if (e is DioException) {
         if (e.type == DioExceptionType.connectionError ||

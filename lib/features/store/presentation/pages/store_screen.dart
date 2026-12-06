@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
@@ -10,6 +9,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/store/data/product_model.dart';
 import 'package:rafiq/features/store/presentation/pages/cart_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/orders_screen.dart';
@@ -141,7 +141,7 @@ class _StoreScreenState extends State<StoreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final user = Provider.of<UserProvider>(context).user;
+    final user = context.watch<ProfileCubit>().user;
     final isAdmin = user?.role == UserType.admin;
 
     return RafiqScaffold(

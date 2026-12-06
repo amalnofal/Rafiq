@@ -8,7 +8,7 @@ import 'package:rafiq/features/home/presentation/widgets/app_bar/home_app_bar.da
 import 'package:rafiq/features/home/presentation/widgets/empty_home/home_empty_state.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/home_dashboard.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,10 +23,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final petProvider = Provider.of<PetProvider>(context);
-    final userProvider = Provider.of<UserProvider>(context);
+    final isProfileLoading = context.select<ProfileCubit, bool>(
+      (cubit) => cubit.state is ProfileLoading,
+    );
     final myPets = petProvider.pets;
 
-    if (userProvider.isLoading && myPets.isEmpty) {
+    if (isProfileLoading && myPets.isEmpty) {
       return RafiqScaffold(
         padding: EdgeInsets.only(
           top: AppDimensions.paddingS,

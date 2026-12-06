@@ -3,11 +3,11 @@ import 'dart:developer';
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/services/clinic_service.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ClinicProvider extends ChangeNotifier {
   final ClinicService _clinicService;
@@ -84,8 +84,7 @@ class ClinicProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final userProvider = Provider.of<UserProvider>(context, listen: false);
-      await userProvider.loadUserData();
+      await getIt<ProfileCubit>().refresh();
       log("[ClinicProvider]: Clinics updated from profile request.");
     } catch (e) {
       log("[ClinicProvider]: Failed to fetch clinics: $e");
@@ -259,7 +258,7 @@ class ClinicProvider extends ChangeNotifier {
       final data = response.data['data'] ?? response.data;
       _currentClinicDetails = ClinicModel.fromJson(data);
     } catch (e) {
-      log("❌ [ClinicProvider]: فشل جلب التفاصيل: $e");
+      log("[ClinicProvider]: فشل جلب التفاصيل: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -279,7 +278,7 @@ class ClinicProvider extends ChangeNotifier {
         _allClinics = decoded.map((e) => ClinicModel.fromJson(e)).toList();
         notifyListeners();
       } catch (e) {
-        log("❌ خطأ في تحميل كاش العيادات: $e");
+        log("خطأ في تحميل كاش العيادات: $e");
       }
     }
   }
@@ -325,7 +324,7 @@ class ClinicProvider extends ChangeNotifier {
     } catch (e) {
       log("[ClinicProvider]: فشل إضافة التقييم: $e");
       if (e is DioException) {
-        log("⚠️ سبب الـ 400 من الباك إند: ${e.response?.data}");
+        log("[ClinicProvider]: ${e.response?.data}");
       }
       return false;
     }
@@ -342,11 +341,10 @@ class ClinicProvider extends ChangeNotifier {
         "Rating": rating.toInt(),
         "ReviewText": comment,
       });
-      // بعد التعديل بنجيب البيانات الجديدة عشان الصفحة تتحدث
       await fetchClinicDetails(clinicId);
       return true;
     } catch (e) {
-      log("❌ [ClinicProvider]: فشل تعديل التقييم: $e");
+      log("[ClinicProvider]: فشل تعديل التقييم: $e");
       return false;
     }
   }
@@ -355,11 +353,10 @@ class ClinicProvider extends ChangeNotifier {
   Future<bool> deleteReview(int reviewId, int clinicId) async {
     try {
       await _clinicService.deleteReview(reviewId);
-      // بعد الحذف بنجيب البيانات الجديدة عشان الصفحة تتحدث
       await fetchClinicDetails(clinicId);
       return true;
     } catch (e) {
-      log("❌ [ClinicProvider]: فشل حذف التقييم: $e");
+      log("[ClinicProvider]: فشل حذف التقييم: $e");
       return false;
     }
   }

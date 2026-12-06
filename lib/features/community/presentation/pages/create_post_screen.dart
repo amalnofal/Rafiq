@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -15,6 +14,8 @@ import 'package:rafiq/features/community/presentation/widgets/post_categories_se
 import 'package:rafiq/features/community/presentation/widgets/post_input_area.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_tips_card.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 
@@ -44,7 +45,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       final post = widget.postToEdit!;
       _postController.text = post.text;
       _selectedCategoryIds.addAll(post.categories.map((c) => c.id));
-      // جلب الميديا القديمة
       _existingMedia = List.from(post.media);
     }
 
@@ -62,21 +62,12 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   Map<String, bool> _getCategoryBooleans(List<int> selectedIds) {
-    return {
-      "isHealthAndCare": selectedIds.contains(1),
-      "isNutritionAndFood": selectedIds.contains(2),
-      "isTrainingAndBehavior": selectedIds.contains(3),
-      "isGroomingAndAppearances": selectedIds.contains(4),
-      "isTravelAndTransport": selectedIds.contains(5),
-      "isAdoptionAndRescue": selectedIds.contains(6),
-      "isStoriesAndExperiences": selectedIds.contains(7),
-      "isUpbringingAndParenting": selectedIds.contains(8),
-    };
+    return selectedIds.map(PostCategory.fromId).toRequestFlags();
   }
 
   Future<void> _handlePostAction({
     required bool isEditing,
-    required UserProvider userProvider,
+    required UserModel currentUser,
   }) async {
     final provider = context.read<CommunityProvider>();
 
@@ -86,7 +77,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         .map((id) => PostCategory.fromId(id))
         .toList();
 
-    // ================== حالة التعديل ==================
     if (isEditing) {
       final success = await provider.updatePost(
         postId: widget.postToEdit!.id,
@@ -101,7 +91,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       if (!mounted) return;
 
       if (success) {
-        // تحديث الموديل الوهمي عشان يظهر في الشاشة فوراً
         List<PostMedia> updatedMedia = [
           ..._existingMedia,
           ..._selectedImages.asMap().entries.map(
@@ -119,13 +108,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       } else {
         showSnackBar(context, context.l10n.unexpectedError, isError: true);
       }
-    }
-    // ================== حالة الإنشاء ==================
-    else {
-      final currentUser = userProvider.user;
-      if (currentUser == null) return;
-
-      // تجهيز الميديا الوهمية عشان تظهر في الشاشة فوراً
+    } else {
       List<PostMedia> tempMedia = _selectedImages
           .asMap()
           .entries
@@ -143,7 +126,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         isUploading: true,
       );
 
-      // نبعت البوست يترفع في الخلفية
       provider.createPostInBackground(
         tempPost: tempPost,
         contentText: _postController.text.trim(),
@@ -151,7 +133,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         categories: categoryBooleans,
       );
 
-      // نقفل الشاشة فوراً
       if (context.mounted) {
         Navigator.of(context).pop();
       }
@@ -160,8 +141,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = Provider.of<UserProvider>(context);
-    final currentUser = userProvider.user;
+    final currentUser = context.watch<ProfileCubit>().user;
     final isEditing = widget.postToEdit != null;
 
     final isLoading = context.watch<CommunityProvider>().isActionLoading;
@@ -201,7 +181,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   onPressed: (isButtonEnabled && !isLoading)
                       ? () => _handlePostAction(
                           isEditing: isEditing,
-                          userProvider: userProvider,
+                          currentUser: currentUser,
                         )
                       : null,
                 ),
@@ -216,7 +196,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 PostUserHeader(user: currentUser),
                 SizedBox(height: 20.h),
 
-                // 🚨 الـ Input Area الجديد
                 PostInputArea(
                   controller: _postController,
                   selectedImages: _selectedImages,

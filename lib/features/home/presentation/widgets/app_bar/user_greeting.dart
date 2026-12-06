@@ -1,10 +1,11 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class UserGreeting extends StatelessWidget {
@@ -12,9 +13,11 @@ class UserGreeting extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<UserProvider>(
-      builder: (context, userProvider, _) {
-        final user = userProvider.user;
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        final user = state.user;
+        // Still in UserProvider until the Profile Images step (1F).
+        final localImage = context.watch<UserProvider>().localProfileImage;
 
         return GestureDetector(
           onTap: () {
@@ -29,22 +32,19 @@ class UserGreeting extends StatelessWidget {
           },
           child: Row(
             children: [
-              // ايقون البروفايل
               Container(
                 padding: EdgeInsets.all(2.r),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.1),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     width: 2.w,
                   ),
                 ),
                 child: CircleAvatar(
                   radius: 22.r,
-                  backgroundImage: userProvider.localProfileImage != null
-                      ? FileImage(userProvider.localProfileImage!)
+                  backgroundImage: localImage != null
+                      ? FileImage(localImage)
                       : (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
                       ? CachedNetworkImageProvider(
                           user.photoUrl!,
@@ -57,8 +57,6 @@ class UserGreeting extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppDimensions.paddingM),
-
-              // الترحيب والاسم
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

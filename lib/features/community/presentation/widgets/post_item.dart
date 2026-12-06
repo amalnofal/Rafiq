@@ -20,6 +20,7 @@ import 'package:rafiq/features/community/presentation/widgets/post_interaction_b
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class PostItem extends StatefulWidget {
   final UserModel author;
@@ -94,17 +95,17 @@ class _PostItemState extends State<PostItem> {
               description: context.l10n.deleteDialogMessage,
               confirmBtnText: context.l10n.deleteAction,
               mainColor: Colors.red,
-             onConfirm: () async {
+              onConfirm: () async {
                 final successMsg = context.l10n.postDeletedSuccessfully;
                 final provider = context.read<CommunityProvider>();
 
-                Navigator.pop(dialogContext); 
+                Navigator.pop(dialogContext);
 
                 bool deleted = await provider.deletePost(widget.post);
 
                 if (deleted && context.mounted) {
                   showSnackBar(context, successMsg, isError: false);
-                  
+
                   if (widget.onDelete != null) {
                     widget.onDelete!();
                   }
@@ -119,7 +120,7 @@ class _PostItemState extends State<PostItem> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = Provider.of<UserProvider>(context, listen: false).user;
+    final currentUser = context.read<ProfileCubit>().user;
     final isMyPost =
         currentUser != null && widget.post.userId == currentUser.id;
     String finalSubtitle = widget.timeAgo;
@@ -130,9 +131,6 @@ class _PostItemState extends State<PostItem> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ==========================================
-          // 🚀 واجهة جاري الرفع (شريط تحميل وشوية أنيميشن)
-          // ==========================================
           if (widget.post.isUploading)
             Padding(
               padding: EdgeInsets.only(bottom: 12.h),
@@ -168,9 +166,6 @@ class _PostItemState extends State<PostItem> {
               ),
             ),
 
-          // ==========================================
-          // ❌ واجهة فشل الرفع (زرار إعادة وزرار مسح)
-          // ==========================================
           if (widget.post.isUploadFailed)
             Container(
               margin: EdgeInsets.only(bottom: 12.h),
@@ -194,7 +189,6 @@ class _PostItemState extends State<PostItem> {
                       ),
                     ),
                   ),
-                  // زرار الإعادة 🔄
                   IconButton(
                     icon: Icon(Icons.refresh, color: Colors.red, size: 24.sp),
                     padding: EdgeInsets.zero,
@@ -207,7 +201,6 @@ class _PostItemState extends State<PostItem> {
                     },
                   ),
                   SizedBox(width: 16.w),
-                  // زرار الإلغاء ✖️
                   IconButton(
                     icon: Icon(Icons.close, size: 20.sp),
                     padding: EdgeInsets.zero,

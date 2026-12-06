@@ -4,6 +4,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/danger_zone.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/personal_info.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/save_button.dart';
@@ -57,7 +58,7 @@ class _AccountManagementState extends State<AccountManagement> {
       }
     } catch (e) {
       if (mounted) {
-        final user = context.read<UserProvider>().user;
+        final user = context.read<ProfileCubit>().user;
         setState(() {
           if (user != null) {
             firstNameController.text = user.firstName;
@@ -113,12 +114,11 @@ class _AccountManagementState extends State<AccountManagement> {
                       ),
                     ),
 
-              if (userProvider.isLoading) const LoadingOverlay(),
+              if (userProvider.isSaving) const LoadingOverlay(),
             ],
           );
         },
       ),
     );
   }
-
 }

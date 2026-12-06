@@ -17,12 +17,12 @@ import 'package:rafiq/features/clinics/presentation/widgets/appointments/date_ti
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/private_appointment_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/book_clinic_appointment_dialog.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentModel appointment;
@@ -68,10 +68,9 @@ class _AppointmentCardState extends State<AppointmentCard> {
   }
 
   void _onEdit() {
-    final userProvider = context.read<UserProvider>();
-    final bool isDoctor = userProvider.user?.role == UserType.vet;
+    final bool isDoctor =
+        context.read<ProfileCubit>().user?.role == UserType.vet;
 
-    // بنعرف إذا كان الموعد لحيوان ولا لعيادة
     final bool hasPet =
         widget.appointment.petName.isNotEmpty &&
         widget.appointment.petName.trim() != '-';
@@ -79,21 +78,18 @@ class _AppointmentCardState extends State<AppointmentCard> {
     final bool isDoctorClinicBlock = isDoctor && !hasPet;
 
     if (isDoctorClinicBlock) {
-      //  1. لو الموعد قفل عيادة للدكتور -> نفتح ديالوج العيادات
       showDialog(
         context: context,
         builder: (context) =>
             AddClinicApppointmentDialog(appointment: widget.appointment),
       );
     } else if (widget.appointment.isPrivate) {
-      // 2. لو الموعد برايفت بس يخص حيوان (للدكتور لحيوانه الخاص أو للمالك) -> نفتح ديالوج الحيوانات
       showDialog(
         context: context,
         builder: (context) =>
             AddPetAppointmentDialog(appointment: widget.appointment),
       );
     } else {
-      //  3. لو موعد عيادة عادي محجوز من مالك -> نفتح ديالوج الحجز
       final clinicProvider = context.read<ClinicProvider>();
 
       ClinicModel targetClinic;
@@ -141,9 +137,9 @@ class _AppointmentCardState extends State<AppointmentCard> {
     final theme = Theme.of(context);
     final bool isDarkMode = theme.brightness == Brightness.dark;
 
-    final userProvider = context.watch<UserProvider>();
     final petProvider = context.watch<PetProvider>();
-    final bool isDoctor = userProvider.user?.role == UserType.vet;
+    final bool isDoctor =
+        context.watch<ProfileCubit>().user?.role == UserType.vet;
 
     // هل الحيوان المحجوز ليه ده من ضمن حيوانات اليوزر الحالي؟
     final bool isMyPet = petProvider.pets.any(

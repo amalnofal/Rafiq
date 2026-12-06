@@ -2,12 +2,12 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/features/community/data/models/comment_model.dart';
-import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart'; // 💡 استيراد شاشة البروفايل
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class CommentItem extends StatelessWidget {
   final CommentModel comment;
@@ -17,16 +17,13 @@ class CommentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 💡 التحقق إذا كان صاحب الكومنت هو المستخدم الحالي
-    final userProvider = context.read<UserProvider>();
-    final isMe = comment.user.id == userProvider.user?.id;
+    final isMe = comment.user.id == context.read<ProfileCubit>().user?.id;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. الصورة (مغلفة بـ InkWell للضغط)
           InkWell(
             onTap: () {
               Navigator.push(
@@ -54,7 +51,6 @@ class CommentItem extends StatelessWidget {
           ),
           SizedBox(width: 12.w),
 
-          // 2. المحتوى
           Expanded(
             child: InkWell(
               onLongPress: onLongPress,
@@ -62,7 +58,6 @@ class CommentItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 💡 تغليف الاسم بـ InkWell للضغط
                   InkWell(
                     onTap: () {
                       Navigator.push(

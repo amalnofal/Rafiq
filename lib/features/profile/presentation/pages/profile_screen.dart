@@ -1,5 +1,6 @@
 import 'dart:developer';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -17,6 +18,7 @@ import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/all_posts_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/profile_header_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/profile_posts_section.dart';
@@ -118,17 +120,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Selector<UserProvider, UserModel?>(
-      selector: (context, provider) => provider.user,
-      builder: (context, userData, _) {
+    return BlocBuilder<ProfileCubit, ProfileState>(
+      builder: (context, state) {
+        final userData = state.user;
         final userProvider = Provider.of<UserProvider>(context, listen: false);
         final currentUser = widget.isMe
             ? (userData ?? widget.user)
             : (_fetchedOtherUser ?? widget.user);
 
-        final isLoading = widget.isMe
-            ? userProvider.isLoading
-            : _isLoadingOtherUser;
+        final isLoading = _isLoadingOtherUser;
 
         String? coverPath;
         if (widget.isMe && userProvider.localCoverImage != null) {

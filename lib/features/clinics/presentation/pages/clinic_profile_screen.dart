@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
@@ -15,6 +14,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_profile_card.
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_rating_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_reviews_list.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ClinicProfileScreen extends StatefulWidget {
@@ -46,13 +46,13 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
     if (clinicId != 0) {
       await context.read<ClinicProvider>().fetchClinicDetails(clinicId);
     } else {
-      debugPrint("⚠️ Warning: Clinic ID is invalid or empty");
+      debugPrint("Warning: Clinic ID is invalid or empty");
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = context.read<UserProvider>().user;
+    final currentUser = context.read<ProfileCubit>().user;
     final clinicProvider = context.watch<ClinicProvider>();
 
     final bool isInitialLoading =

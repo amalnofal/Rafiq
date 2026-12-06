@@ -4,12 +4,12 @@ import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ClinicRatingCard extends StatelessWidget {
   final ClinicModel clinic;
@@ -25,7 +25,7 @@ class ClinicRatingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = context.read<UserProvider>().user;
+    final currentUser = context.read<ProfileCubit>().user;
     final bool hasReviewed = clinic.reviews.any(
       (r) => r.reviewerId == currentUser?.id,
     );

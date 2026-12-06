@@ -97,6 +97,8 @@ class CommunityProvider extends ChangeNotifier {
         pageNumber: 1,
         pageSize: 10,
       );
+      // log('[Community Posts Response]: ${response.data}');
+
       final List data = response.data['data'] ?? [];
 
       _posts.clear();
@@ -221,7 +223,7 @@ class CommunityProvider extends ChangeNotifier {
       return false;
     } catch (e) {
       _errorMessage = e.toString();
-      log("❌ Failed to update post - $e");
+      log("Failed to update post - $e");
       return false;
     } finally {
       _isActionLoading = false;
@@ -237,15 +239,12 @@ class CommunityProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      // 1. حذف من السيرفر (لو حقيقي) أو محلي (لو temp)
       if (!post.id.startsWith('temp_')) {
         await _communityService.deletePost(post.id);
       }
 
-      // 2. حذف من الليستة الأساسية في الـ Feed
       _posts.removeWhere((p) => p.id == post.id);
 
-      // 3. الحل: حذف من الـ UserProvider فوراً!
       final userProv = getIt<UserProvider>();
       userProv.removePostLocally(post.id);
 
@@ -289,7 +288,7 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   // ==========================================
-  // 🚀 إنشاء بوست في الخلفية (شريط التحميل)
+  // إنشاء بوست في الخلفية (شريط التحميل)
   // ==========================================
   Future<void> createPostInBackground({
     required PostModel tempPost,
@@ -316,10 +315,8 @@ class CommunityProvider extends ChangeNotifier {
         final rawData = response.data['data'] ?? response.data;
 
         if (rawData is Map<String, dynamic>) {
-          // ====== حالة الرد المثالي من السيرفر ======
           final realPost = PostModel.fromMap(rawData);
 
-          // نفس الكمين السابق لاصطياد فشل سيرفر الصور
           if (mediaFiles.isNotEmpty && realPost.media.isEmpty) {
             await _communityService.deletePost(realPost.id);
             throw Exception("Server saved post without media.");
@@ -365,7 +362,7 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   // ==========================================
-  // 🚀 إعادة محاولة الرفع لو فشل
+  // إعادة محاولة الرفع لو فشل
   // ==========================================
   Future<void> retryPostUpload(PostModel failedPost) async {
     // 1. نقلب حالة البوست لـ جاري التحميل
@@ -381,17 +378,7 @@ class CommunityProvider extends ChangeNotifier {
     // 2. نرجع المسارات لملفات حقيقية (Files) عشان تترفع
     List<File> mediaFiles = failedPost.media.map((m) => File(m.url)).toList();
 
-    // 3. نجهز الكاتيجوريز
-    Map<String, bool> categories = {
-      "isHealthAndCare": failedPost.categories.any((c) => c.id == 1),
-      "isNutritionAndFood": failedPost.categories.any((c) => c.id == 2),
-      "isTrainingAndBehavior": failedPost.categories.any((c) => c.id == 3),
-      "isGroomingAndAppearances": failedPost.categories.any((c) => c.id == 4),
-      "isTravelAndTransport": failedPost.categories.any((c) => c.id == 5),
-      "isAdoptionAndRescue": failedPost.categories.any((c) => c.id == 6),
-      "isStoriesAndExperiences": failedPost.categories.any((c) => c.id == 7),
-      "isUpbringingAndParenting": failedPost.categories.any((c) => c.id == 8),
-    };
+   final categories = failedPost.categories.toRequestFlags();
 
     // 4. نبعته يترفع تاني بنفس دالة الخلفية
     await createPostInBackground(
@@ -402,7 +389,7 @@ class CommunityProvider extends ChangeNotifier {
     );
   }
 
-  // 🗑️ إلغاء الرفع تماماً
+  // إلغاء الرفع تماماً
   void removeLocalPost(String postId) {
     _posts.removeWhere((p) => p.id == postId);
     notifyListeners();
@@ -465,7 +452,7 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   // ==========================================
-  // 🚀 جلب تفاصيل بوست معين (النسخة التقيلة بالكومنتات واللايك)
+  // جلب تفاصيل بوست معين (النسخة التقيلة بالكومنتات واللايك)
   // ==========================================
   Future<PostModel?> getPostDetails(String postId) async {
     try {
@@ -484,7 +471,7 @@ class CommunityProvider extends ChangeNotifier {
   }
 
   // ==========================================
-  // 🚀 عمليات التعليقات (Comments CRUD)
+  //  عمليات التعليقات (Comments CRUD)
   // ==========================================
   Future<List<CommentModel>> getComments(String postId, {int page = 1}) async {
     try {
@@ -492,7 +479,7 @@ class CommunityProvider extends ChangeNotifier {
         postId,
         pageNumber: page,
       );
-      // log("🔍 API Response for Comments: ${jsonEncode(response.data)}");
+      // log("API Response for Comments: ${jsonEncode(response.data)}");
 
       final List data = response.data['data'] ?? [];
       final fetchedComments = data.map((e) => CommentModel.fromMap(e)).toList();

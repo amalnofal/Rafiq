@@ -6,7 +6,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
@@ -18,6 +17,7 @@ import 'package:rafiq/features/community/data/models/post_model.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PostDetailsScreen extends StatefulWidget {
@@ -137,7 +137,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     if (_commentController.text.trim().isEmpty) return;
     final text = _commentController.text.trim();
     final provider = context.read<CommunityProvider>();
-    final user = context.read<UserProvider>().user;
+    final user = context.read<ProfileCubit>().user;
 
     FocusScope.of(context).unfocus();
 
