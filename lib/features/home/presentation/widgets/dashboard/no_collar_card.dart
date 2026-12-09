@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/app_controller.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/layout/navigation_cubit.dart';
 
 class NoCollarCard extends StatelessWidget {
   final VoidCallback? onOrderPressed;
@@ -81,12 +81,8 @@ class NoCollarCard extends StatelessWidget {
                   width: 130.w,
                   height: 38.h,
                   elevation: 0,
-                  onPressed: () {
-                    Provider.of<AppController>(
-                      context,
-                      listen: false,
-                    ).changeHomeIndex(4);
-                  },
+                  // Opens the Store tab.
+                  onPressed: () => context.read<NavigationCubit>().setIndex(4),
                 ),
               ],
             ),

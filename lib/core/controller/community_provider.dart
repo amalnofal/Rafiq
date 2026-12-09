@@ -378,7 +378,7 @@ class CommunityProvider extends ChangeNotifier {
     // 2. نرجع المسارات لملفات حقيقية (Files) عشان تترفع
     List<File> mediaFiles = failedPost.media.map((m) => File(m.url)).toList();
 
-   final categories = failedPost.categories.toRequestFlags();
+    final categories = failedPost.categories.toRequestFlags();
 
     // 4. نبعته يترفع تاني بنفس دالة الخلفية
     await createPostInBackground(

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/app_controller.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/settings/presentation/Widgets/language_tile.dart';
+import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ChangeLanguage extends StatelessWidget {
@@ -13,7 +13,8 @@ class ChangeLanguage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appController = context.watch<AppController>();
+    final settings = context.watch<SettingsCubit>();
+    final languageCode = settings.state.languageCode;
 
     return RafiqScaffold(
       appBar: AppBar(
@@ -40,22 +41,14 @@ class ChangeLanguage extends StatelessWidget {
                 children: [
                   LanguageTile(
                     title: "العربية",
-                    isSelected: appController.locale.languageCode == 'ar',
-                    onTap: () {
-                      if (appController.locale.languageCode != 'ar') {
-                        appController.toggleLanguage();
-                      }
-                    },
+                    isSelected: languageCode == 'ar',
+                    onTap: () => settings.setLanguage('ar'),
                   ),
                   Divider(height: 1),
                   LanguageTile(
                     title: "English",
-                    isSelected: appController.locale.languageCode == 'en',
-                    onTap: () {
-                      if (appController.locale.languageCode != 'en') {
-                        appController.toggleLanguage();
-                      }
-                    },
+                    isSelected: languageCode == 'en',
+                    onTap: () => settings.setLanguage('en'),
                   ),
                 ],
               ),

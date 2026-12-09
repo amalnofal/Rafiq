@@ -6,7 +6,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/app_controller.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
@@ -38,6 +37,7 @@ import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
+import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/layout/main_layout.dart';
@@ -72,9 +72,6 @@ void main() async {
   await setupServiceLocator(onNetworkError: _showNetworkError);
   getIt<UserProvider>().loadDataFromCache();
 
-  final appController = AppController();
-  await appController.loadSettings();
-
   timeago.setLocaleMessages('ar', timeago.ArMessages());
   timeago.setLocaleMessages('en', timeago.EnMessages());
 
@@ -93,6 +90,7 @@ void main() async {
       providers: [
         BlocProvider.value(value: getIt<SessionCubit>()),
         BlocProvider.value(value: getIt<ProfileCubit>()),
+        BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
         ),
@@ -100,7 +98,6 @@ void main() async {
 
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => appController),
           ChangeNotifierProvider(
             create: (_) => getIt<UserProvider>()..loadUserData(),
           ),
@@ -124,7 +121,7 @@ class RafiqApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appController = Provider.of<AppController>(context);
+    final settings = context.watch<SettingsCubit>().state;
 
     return MultiBlocListener(
       listeners: [
@@ -183,7 +180,7 @@ class RafiqApp extends StatelessWidget {
             },
             debugShowCheckedModeBanner: false,
             title: 'Rafiq - رفيق',
-            locale: appController.locale,
+            locale: settings.locale,
             supportedLocales: const [Locale('en'), Locale('ar')],
             localizationsDelegates: [
               AppLocalizations.delegate,
@@ -193,9 +190,7 @@ class RafiqApp extends StatelessWidget {
             ],
             theme: AppTheme.light(context),
             darkTheme: AppTheme.dark(context),
-            themeMode: appController.isDarkMode
-                ? ThemeMode.dark
-                : ThemeMode.light,
+            themeMode: settings.isDarkMode ? ThemeMode.dark : ThemeMode.light,
             initialRoute: initialRoute,
             routes: {
               '/onboarding': (context) => const OnboardingScreen(),
