@@ -22,12 +22,6 @@ class UserProvider extends ChangeNotifier {
   UserModel? get user => _user;
   bool get isAuth => _user != null;
 
-  final Map<String, bool> _followCache = {};
-  final Map<String, int> _followersCountCache = {};
-
-  bool? getFollowState(String userId) => _followCache[userId];
-  int? getFollowersCount(String userId) => _followersCountCache[userId];
-
   File? _localProfileImage;
   File? get localProfileImage => _localProfileImage;
   File? _localCoverImage;
@@ -71,8 +65,6 @@ class UserProvider extends ChangeNotifier {
     await CacheHelper.clearSession();
 
     getIt<ProfileCubit>().clear();
-    _followCache.clear();
-    _followersCountCache.clear();
     _localProfileImage = null;
     _localCoverImage = null;
 
@@ -198,99 +190,6 @@ class UserProvider extends ChangeNotifier {
         _user = _user!.copyWith(posts: updatedPosts);
         notifyListeners();
       }
-    }
-  }
-
-  // ==========================================================
-  // Fetch any other user by ID and update the follow caches
-  // ==========================================================
-  Future<UserModel?> fetchUserProfileById(String userId) async {
-    try {
-      final userService = getIt<UserService>();
-      final response = await userService.getUserProfileById(userId);
-
-      log("[UserProvider]: profile of user $userId: ${response.data}");
-
-      final dynamic rawData = response.data['data'] ?? response.data;
-      final fetchedUser = UserModel.fromJson(rawData);
-
-      if (rawData.containsKey('isFollowing') ||
-          rawData.containsKey('IsFollowing')) {
-        _followCache[userId] = fetchedUser.isFollowing;
-      } else {
-        _followCache.putIfAbsent(userId, () => fetchedUser.isFollowing);
-      }
-
-      if (rawData.containsKey('numberOfFollowers') ||
-          rawData.containsKey('followersCount') ||
-          rawData.containsKey('FollowersCount')) {
-        _followersCountCache[userId] = fetchedUser.followersCount;
-      } else {
-        _followersCountCache.putIfAbsent(
-          userId,
-          () => fetchedUser.followersCount,
-        );
-      }
-
-      return fetchedUser;
-    } catch (e) {
-      log("[UserProvider]: failed to fetch user by ID: $e");
-      return null;
-    }
-  }
-
-  // ==========================================================
-  // Follow / unfollow a user and update the caches
-  // ==========================================================
-  Future<bool> toggleFollow(
-    String userId,
-    bool isCurrentlyFollowing,
-    int currentFollowers,
-  ) async {
-    try {
-      final userService = getIt<UserService>();
-      if (isCurrentlyFollowing) {
-        await userService.unfollowUser(userId);
-
-        // Update the cache at once after unfollow
-        _followCache[userId] = false;
-        _followersCountCache[userId] = (currentFollowers - 1).clamp(0, 999999);
-      } else {
-        await userService.followUser(userId);
-
-        // Update the cache at once after follow
-        _followCache[userId] = true;
-        _followersCountCache[userId] = currentFollowers + 1;
-      }
-      notifyListeners();
-      return true;
-    } catch (e) {
-      log("[UserProvider]: follow toggle failed: $e");
-      return false;
-    }
-  }
-
-  // ==========================================================
-  // Search users by name
-  // ==========================================================
-  Future<List<UserModel>> searchUsers(
-    String query, {
-    int pageNumber = 1,
-  }) async {
-    try {
-      final userService = getIt<UserService>();
-      final response = await userService.searchUsers(
-        query,
-        pageNumber: pageNumber,
-      );
-
-      log("[UserProvider]: search response: ${response.data}");
-
-      final List data = response.data['data'] ?? [];
-      return data.map((e) => UserModel.fromJson(e)).toList();
-    } catch (e) {
-      log("[UserProvider]: user search failed: $e");
-      throw Exception('ConnectionError');
     }
   }
 }

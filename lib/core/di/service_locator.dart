@@ -27,10 +27,13 @@ import 'package:rafiq/features/auth/presentation/cubit/login_cubit/login_cubit.d
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/cubit/session_cubit/session_cubit.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/public_profile_cubit.dart';
 import 'package:rafiq/features/settings/data/datasources/account_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/privacy_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/settings_local_data_source.dart';
@@ -107,6 +110,18 @@ Future<void> setupServiceLocator({
     () => AccountInfoCubit(repository: getIt(), profileCubit: getIt()),
   );
   getIt.registerFactory(() => ChangePasswordCubit(getIt()));
+  getIt.registerFactory(() => UserSearchCubit(getIt()));
+  getIt.registerFactoryParam<
+    PublicProfileCubit,
+    String,
+    Future<PostModel?> Function(String)
+  >(
+    (userId, loadPostDetails) => PublicProfileCubit(
+      getIt(),
+      userId: userId,
+      loadPostDetails: loadPostDetails,
+    ),
+  );
   getIt.registerFactory(
     () => DeleteAccountCubit(
       getIt(),

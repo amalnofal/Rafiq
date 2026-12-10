@@ -34,4 +34,28 @@ class ProfileRepository {
       throw e.toFailure();
     }
   }
+
+  /// Fetches another user's public profile. Throws a [Failure].
+  Future<UserModel> fetchUserProfile(String userId) =>
+      _guard(() async => UserModel.fromJson(await _remote.getUserProfile(userId)));
+
+  Future<void> followUser(String userId) => _guard(() => _remote.follow(userId));
+
+  Future<void> unfollowUser(String userId) =>
+      _guard(() => _remote.unfollow(userId));
+
+  /// Searches users by name (one page). Throws a [Failure].
+  Future<List<UserModel>> searchUsers(String query, {int pageNumber = 1}) =>
+      _guard(() async {
+        final raw = await _remote.searchUsers(query, pageNumber: pageNumber);
+        return raw.map(UserModel.fromJson).toList();
+      });
+
+  Future<T> _guard<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } on DioException catch (e) {
+      throw e.toFailure();
+    }
+  }
 }

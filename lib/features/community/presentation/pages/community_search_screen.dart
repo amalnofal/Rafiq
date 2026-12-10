@@ -1,31 +1,38 @@
 import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/no_internet_widget.dart';
 import 'package:rafiq/core/widgets/search_header.dart';
-import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
-class CommunitySearchScreen extends StatefulWidget {
+class CommunitySearchScreen extends StatelessWidget {
   const CommunitySearchScreen({super.key});
 
   @override
-  State<CommunitySearchScreen> createState() => _CommunitySearchScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<UserSearchCubit>(),
+      child: const _CommunitySearchView(),
+    );
+  }
 }
 
-class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
+class _CommunitySearchView extends StatefulWidget {
+  const _CommunitySearchView();
+
+  @override
+  State<_CommunitySearchView> createState() => _CommunitySearchViewState();
+}
+
+class _CommunitySearchViewState extends State<_CommunitySearchView> {
   Timer? _debounce;
   final TextEditingController _searchController = TextEditingController();
-
-  List<UserModel> _searchResults = [];
-  bool _isLoading = false;
-  bool _hasConnectionError = false;
-  String _currentQuery = '';
 
   @override
   void dispose() {
@@ -35,46 +42,10 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
   }
 
   void _onSearchChanged(String query) {
-    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (query.trim().isNotEmpty && query != _currentQuery) {
-        _currentQuery = query.trim();
-        _performSearch(_currentQuery);
-      } else if (query.trim().isEmpty) {
-        setState(() {
-          _searchResults.clear();
-          _currentQuery = '';
-          _isLoading = false;
-          _hasConnectionError = false;
-        });
-      }
+      context.read<UserSearchCubit>().search(query);
     });
-  }
-
-  Future<void> _performSearch(String query) async {
-    setState(() {
-      _isLoading = true;
-      _hasConnectionError = false;
-    });
-
-    try {
-      final provider = context.read<UserProvider>();
-      final results = await provider.searchUsers(query);
-
-      if (mounted) {
-        setState(() {
-          _searchResults = results;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _hasConnectionError = true;
-        });
-      }
-    }
   }
 
   @override
@@ -89,31 +60,31 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
             controller: _searchController,
             onChanged: _onSearchChanged,
           ),
-          Expanded(child: _buildBody(theme)),
+          Expanded(
+            child: BlocBuilder<UserSearchCubit, UserSearchState>(
+              builder: (context, state) => _buildBody(theme, state),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(ThemeData theme) {
-    if (_isLoading) {
+  Widget _buildBody(ThemeData theme, UserSearchState state) {
+    if (state is UserSearchLoading) {
       return Center(
         child: CircularProgressIndicator(color: theme.colorScheme.primary),
       );
     }
 
-    if (_hasConnectionError) {
+    if (state is UserSearchError) {
       return NoInternetWidget(
-        onRetry: () {
-          if (_currentQuery.isNotEmpty) {
-            _performSearch(_currentQuery);
-          }
-        },
+        onRetry: () => context.read<UserSearchCubit>().search(state.query),
       );
     }
 
-    // 2. لسه مكتبش حاجة
-    if (_currentQuery.isEmpty) {
+    // Nothing typed yet.
+    if (state is! UserSearchLoaded) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -133,8 +104,8 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       );
     }
 
-    // 3. ملقاش نتائج
-    if (_searchResults.isEmpty) {
+    // No results.
+    if (state.users.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -144,7 +115,7 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Text(
-                context.l10n.noSearchResults(_currentQuery),
+                context.l10n.noSearchResults(state.query),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.labelLarge,
               ),
@@ -154,13 +125,13 @@ class _CommunitySearchScreenState extends State<CommunitySearchScreen> {
       );
     }
 
-    // 4. عرض النتائج السليمة
+    // Results.
     return ListView.separated(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-      itemCount: _searchResults.length,
+      itemCount: state.users.length,
       separatorBuilder: (context, index) => SizedBox(height: 12.h),
       itemBuilder: (context, index) {
-        final user = _searchResults[index];
+        final user = state.users[index];
         return ListTile(
           contentPadding: EdgeInsets.zero,
           leading: Container(

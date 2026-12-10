@@ -18,31 +18,28 @@ import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dar
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
-class ProfileHeaderCard extends StatefulWidget {
+class ProfileHeaderCard extends StatelessWidget {
   final UserModel user;
   final bool isMe;
 
-  const ProfileHeaderCard({super.key, required this.user, required this.isMe});
+  /// Follows or unfollows. Null disables the button (not loaded, or busy).
+  final VoidCallback? onToggleFollow;
 
-  @override
-  State<ProfileHeaderCard> createState() => _ProfileHeaderCardState();
-}
-
-class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
-  bool _isLoadingFollow = false;
+  const ProfileHeaderCard({
+    super.key,
+    required this.user,
+    required this.isMe,
+    this.onToggleFollow,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.watch<UserProvider>();
+    final userProvider = context.read<UserProvider>();
 
     final myUser = context.watch<ProfileCubit>().user;
-    final currentUser = widget.isMe && myUser != null ? myUser : widget.user;
+    final currentUser = isMe && myUser != null ? myUser : user;
 
-    final isFollowing =
-        userProvider.getFollowState(widget.user.id) ?? widget.user.isFollowing;
-    final followersCount =
-        userProvider.getFollowersCount(widget.user.id) ??
-        widget.user.followersCount;
+    final isFollowing = user.isFollowing;
 
     return CustomContainer(
       padding: EdgeInsets.symmetric(
@@ -60,8 +57,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
                     builder: (context, userProvider, _) {
                       ImageProvider image;
 
-                      if (widget.isMe &&
-                          userProvider.localProfileImage != null) {
+                      if (isMe && userProvider.localProfileImage != null) {
                         image = FileImage(userProvider.localProfileImage!);
                       } else if (currentUser.photoUrl != null &&
                           currentUser.photoUrl!.isNotEmpty) {
@@ -100,7 +96,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
                   ),
 
                   // Change Profile Image Button
-                  if (widget.isMe)
+                  if (isMe)
                     PositionedDirectional(
                       bottom: 0,
                       end: 0,
@@ -121,7 +117,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
 
                               showSnackBar(context, context.l10n.imageUpdated);
                             } catch (e) {
-                              if (!mounted) return;
+                              if (!context.mounted) return;
 
                               final String errorKey = e
                                   .toString()
@@ -258,7 +254,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
               _buildStatItem(
                 context,
                 context.l10n.followersLabel,
-                widget.isMe ? currentUser.followersCount : followersCount,
+                currentUser.followersCount,
               ),
               _buildStatItem(
                 context,
@@ -270,7 +266,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
 
           SizedBox(height: 8.h),
 
-          if (!widget.isMe) ...[
+          if (!isMe) ...[
             SizedBox(height: 16.h),
 
             Row(
@@ -294,33 +290,7 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
                     title: isFollowing
                         ? context.l10n.unfollowBtn
                         : context.l10n.followBtn,
-                    onPressed: _isLoadingFollow
-                        ? null
-                        : () async {
-                            setState(() {
-                              _isLoadingFollow = true;
-                            });
-
-                            final success = await userProvider.toggleFollow(
-                              widget.user.id,
-                              isFollowing,
-                              followersCount,
-                            );
-
-                            if (!context.mounted) return;
-
-                            setState(() {
-                              _isLoadingFollow = false;
-                            });
-
-                            if (!success) {
-                              showSnackBar(
-                                context,
-                                context.l10n.unexpectedError,
-                                isError: true,
-                              );
-                            }
-                          },
+                    onPressed: onToggleFollow,
                   ),
                 ),
 
@@ -341,9 +311,9 @@ class _ProfileHeaderCardState extends State<ProfileHeaderCard> {
                             builder: (context) => BlocProvider(
                               create: (context) => getIt<ChatCubit>(),
                               child: ChatDetailsScreen(
-                                otherUserId: widget.user.id.toString(),
-                                otherUserName: widget.user.fullName,
-                                otherUserPhotoUrl: widget.user.photoUrl,
+                                otherUserId: user.id.toString(),
+                                otherUserName: user.fullName,
+                                otherUserPhotoUrl: user.photoUrl,
                               ),
                             ),
                           ),
