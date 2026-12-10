@@ -11,7 +11,6 @@ import 'package:rafiq/core/services/user_service.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 
 class UserProvider extends ChangeNotifier {
@@ -54,9 +53,6 @@ class UserProvider extends ChangeNotifier {
     final cubit = getIt<ProfileCubit>();
     await cubit.refresh();
 
-    if (cubit.state is ProfileLoaded) {
-      await fetchUserSettings();
-    }
     notifyListeners();
   }
 
@@ -209,14 +205,14 @@ class UserProvider extends ChangeNotifier {
   }
 
   // ==========================================================
-  // جلب بيانات أي مستخدم آخر عن طريق الـ ID وتحديث الكاش
+  // Fetch any other user by ID and update the follow caches
   // ==========================================================
   Future<UserModel?> fetchUserProfileById(String userId) async {
     try {
       final userService = getIt<UserService>();
       final response = await userService.getUserProfileById(userId);
 
-      log("داتا بروفايل المستخدم ($userId): ${response.data}");
+      log("[UserProvider]: profile of user $userId: ${response.data}");
 
       final dynamic rawData = response.data['data'] ?? response.data;
       final fetchedUser = UserModel.fromJson(rawData);
@@ -241,13 +237,13 @@ class UserProvider extends ChangeNotifier {
 
       return fetchedUser;
     } catch (e) {
-      log("[UserProvider]: فشل جلب بيانات المستخدم بالـ ID: $e");
+      log("[UserProvider]: failed to fetch user by ID: $e");
       return null;
     }
   }
 
   // ==========================================================
-  //  متابعة / إلغاء متابعة مستخدم مع تحديث الكاش
+  // Follow / unfollow a user and update the caches
   // ==========================================================
   Future<bool> toggleFollow(
     String userId,
@@ -259,26 +255,26 @@ class UserProvider extends ChangeNotifier {
       if (isCurrentlyFollowing) {
         await userService.unfollowUser(userId);
 
-        // تحديث الكاش فوراً بالإلغاء
+        // Update the cache at once after unfollow
         _followCache[userId] = false;
         _followersCountCache[userId] = (currentFollowers - 1).clamp(0, 999999);
       } else {
         await userService.followUser(userId);
 
-        // تحديث الكاش فوراً بالمتابعة
+        // Update the cache at once after follow
         _followCache[userId] = true;
         _followersCountCache[userId] = currentFollowers + 1;
       }
       notifyListeners();
       return true;
     } catch (e) {
-      log("[UserProvider]: فشل تعديل المتابعة: $e");
+      log("[UserProvider]: follow toggle failed: $e");
       return false;
     }
   }
 
   // ==========================================================
-  // البحث عن مستخدمين بالاسم
+  // Search users by name
   // ==========================================================
   Future<List<UserModel>> searchUsers(
     String query, {
@@ -291,36 +287,36 @@ class UserProvider extends ChangeNotifier {
         pageNumber: pageNumber,
       );
 
-      log("ريسبونس السيرش بالكامل: ${response.data}");
+      log("[UserProvider]: search response: ${response.data}");
 
       final List data = response.data['data'] ?? [];
       return data.map((e) => UserModel.fromJson(e)).toList();
     } catch (e) {
-      log("[UserProvider]: فشل البحث عن مستخدمين: $e");
+      log("[UserProvider]: user search failed: $e");
       throw Exception('ConnectionError');
     }
   }
 
   // ==========================================================
-  // جلب البيانات الأساسية للتعديل (الاسم، الإيميل، الهاتف)
+  // Fetch the basic data for editing (name, email, phone)
   // ==========================================================
   Future<Map<String, dynamic>> fetchProfileForEdit() async {
     try {
       final userService = getIt<UserService>();
       final response = await userService.getProfileForEdit();
 
-      log("داتا التعديل: ${response.data}");
+      log("[UserProvider]: edit data: ${response.data}");
 
       final data = response.data['data'] ?? response.data;
       return data as Map<String, dynamic>;
     } catch (e) {
-      log("[UserProvider]: فشل جلب بيانات التعديل: $e");
+      log("[UserProvider]: failed to fetch edit data: $e");
       rethrow;
     }
   }
 
   // ==========================================================
-  // تحديث البيانات الأساسية فقط (لشاشة الإعدادات)
+  // Refresh only the basic info (for the settings screen)
   // ==========================================================
   Future<void> refreshBasicInfo() async {
     try {
@@ -339,10 +335,10 @@ class UserProvider extends ChangeNotifier {
         );
         notifyListeners();
         await _saveDataToPrefs();
-        log("تم تحديث بيانات المستخدم في الموديل بنجاح.");
+        log("[UserProvider]: basic info refreshed.");
       }
     } catch (e) {
-      log("[UserProvider]: فشل تحديث البيانات الأساسية: $e");
+      log("[UserProvider]: failed to refresh basic info: $e");
     }
   }
 
@@ -387,7 +383,7 @@ class UserProvider extends ChangeNotifier {
 
       await refreshBasicInfo();
     } catch (e) {
-      log("[UserProvider]: خطأ أثناء الحفظ: $e");
+      log("[UserProvider]: save failed: $e");
       throw Exception("failedToSave");
     } finally {
       _isSaving = false;
@@ -395,68 +391,8 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  // ==========================================================
-  // اعدادات الخصوصية (اظهار/إخفاء الحيوانات، استقبال الرسائل)
-  // ==========================================================
-  // جلب الإعدادات من السيرفر
-  Future<void> fetchUserSettings() async {
-    try {
-      final userService = getIt<UserService>();
-      final response = await userService.getUserSettings();
-
-      final data = response.data['data'] ?? response.data;
-
-      if (_user != null) {
-        _user = _user!.copyWith(
-          publicPetView: data['publicPetView'] ?? true,
-          receiveChatFromOtherUsers:
-              data['reciveChatFromOtherUsers'] ??
-              data['recivechatfromotherusers'] ??
-              true,
-        );
-        notifyListeners();
-        await _saveDataToPrefs();
-      }
-    } catch (e) {
-      log("[UserProvider]: فشل جلب الإعدادات: $e");
-    }
-  }
-
-  Future<void> togglePrivacySetting({
-    bool? newPetView,
-    bool? newReceiveChat,
-  }) async {
-    final oldUser = _user;
-    if (_user == null) return;
-
-    _user = _user!.copyWith(
-      publicPetView: newPetView ?? _user!.publicPetView,
-      receiveChatFromOtherUsers:
-          newReceiveChat ?? _user!.receiveChatFromOtherUsers,
-    );
-    notifyListeners();
-
-    try {
-      final userService = getIt<UserService>();
-
-      final prefs = await SharedPreferences.getInstance();
-      final String currentLang = prefs.getString('language') ?? 'ar';
-
-      await userService.updateUserSettings(
-        _user!.toSettingsJson(langCode: currentLang),
-      );
-
-      await _saveDataToPrefs();
-      log("تم تحديث الخصوصية بنجاح.");
-    } catch (e) {
-      _user = oldUser;
-      notifyListeners();
-      log("فشل تحديث الخصوصية: $e");
-    }
-  }
-
   // ==========================================
-  // تغيير كلمة المرور
+  // Change password
   // ==========================================
   Future<void> changePassword({
     required String currentPassword,
@@ -471,7 +407,7 @@ class UserProvider extends ChangeNotifier {
         confirmPassword: confirmPassword,
       );
     } catch (e) {
-      log("[UserProvider]: فشل تغيير كلمة المرور: $e");
+      log("[UserProvider]: change password failed: $e");
 
       if (e is DioException) {
         if (e.type == DioExceptionType.connectionError ||
@@ -494,7 +430,7 @@ class UserProvider extends ChangeNotifier {
     }
   }
 
-  // حذف الاكونت
+  // Delete account
   Future<void> deleteAccount(String password) async {
     try {
       final authService = getIt<AuthService>();
@@ -502,7 +438,7 @@ class UserProvider extends ChangeNotifier {
 
       await logout();
     } catch (e) {
-      log("[UserProvider]: فشل حذف الحساب: $e");
+      log("[UserProvider]: delete account failed: $e");
 
       if (e is DioException) {
         if (e.type == DioExceptionType.connectionError ||

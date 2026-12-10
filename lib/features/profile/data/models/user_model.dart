@@ -248,17 +248,6 @@ class UserModel extends UserEntity {
     };
   }
 
-  Map<String, dynamic> toSettingsJson({String langCode = "ar"}) {
-    return {
-      "userId": int.tryParse(id) ?? 0,
-      "preferredLanguage": langCode,
-      "publicPetView": publicPetView,
-      "publicProfileView": true,
-      "showPhoneNumber": true,
-      "recivechatfromotherusers": receiveChatFromOtherUsers,
-    };
-  }
-
   // ==========================================================
   // copyWith
   // ==========================================================

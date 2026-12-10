@@ -8,21 +8,21 @@ class UserService {
   UserService(this._dio);
 
   // ==========================================
-  // جلب بيانات أي مستخدم آخر عن طريق الـ ID
+  // Fetch any other user by ID
   // ==========================================
   Future<Response> getUserProfileById(String userId) async {
     try {
       final response = await _dio.get('/User/profile/$userId');
-      log("[UserService]: تم استلام بيانات بروفايل المستخدم $userId بنجاح.");
+      log("[UserService]: fetched profile of user $userId.");
       return response;
     } catch (e) {
-      log("[UserService]: فشل جلب بيانات المستخدم $userId: $e");
+      log("[UserService]: failed to fetch user $userId: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // رفع صورة الملف الشخصي
+  // Upload profile photo
   // ==========================================
   Future<void> uploadProfilePhoto(File file) async {
     try {
@@ -33,15 +33,15 @@ class UserService {
       });
 
       await _dio.post('/User/profile-photo', data: formData);
-      log("[UserService]: تم رفع صورة الملف الشخصي بنجاح.");
+      log("[UserService]: profile photo uploaded.");
     } catch (e) {
-      log("[UserService]: فشل رفع صورة الملف الشخصي: $e");
+      log("[UserService]: profile photo upload failed: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // رفع صورة الغلاف
+  // Upload cover photo
   // ==========================================
   Future<void> uploadCoverPhoto(File file) async {
     try {
@@ -52,43 +52,43 @@ class UserService {
       });
 
       await _dio.post('/User/cover-photo', data: formData);
-      log("[UserService]: تم رفع صورة الغلاف بنجاح.");
+      log("[UserService]: cover photo uploaded.");
     } catch (e) {
-      log("[UserService]: فشل رفع صورة الغلاف: $e");
+      log("[UserService]: cover photo upload failed: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // متابعة مستخدم
+  // Follow a user
   // ==========================================
   Future<Response> followUser(String userId) async {
     try {
       final response = await _dio.post('/User/$userId/follow');
-      log("[UserService]: تم متابعة المستخدم $userId بنجاح.");
+      log("[UserService]: followed user $userId.");
       return response;
     } catch (e) {
-      log("[UserService]: فشل متابعة المستخدم: $e");
+      log("[UserService]: follow failed: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // إلغاء متابعة مستخدم
+  // Unfollow a user
   // ==========================================
   Future<Response> unfollowUser(String userId) async {
     try {
       final response = await _dio.post('/User/$userId/unfollow');
-      log("[UserService]: تم إلغاء متابعة المستخدم $userId بنجاح.");
+      log("[UserService]: unfollowed user $userId.");
       return response;
     } catch (e) {
-      log("[UserService]: فشل إلغاء المتابعة: $e");
+      log("[UserService]: unfollow failed: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // البحث عن مستخدمين
+  // Search users
   // ==========================================
   Future<Response> searchUsers(
     String query, {
@@ -104,24 +104,24 @@ class UserService {
           'pageSize': pageSize,
         },
       );
-      log("[UserService]: تم البحث عن '$query' بنجاح.");
+      log("[UserService]: searched for '$query'.");
       return response;
     } catch (e) {
-      log("[UserService]: فشل البحث عن مستخدمين: $e");
+      log("[UserService]: user search failed: $e");
       rethrow;
     }
   }
 
   // ==========================================
-  // جلب بيانات الحساب الأساسية للتعديل
+  // Fetch the basic account data for editing
   // ==========================================
   Future<Response> getProfileForEdit() async {
     try {
       final response = await _dio.get('/User/profile-phone-email-name');
-      log("[UserService]: تم جلب بيانات التعديل بنجاح.");
+      log("[UserService]: fetched edit data.");
       return response;
     } catch (e) {
-      log("[UserService]: فشل جلب بيانات التعديل: $e");
+      log("[UserService]: failed to fetch edit data: $e");
       rethrow;
     }
   }
@@ -149,36 +149,5 @@ class UserService {
 
   Future<Response> deletePhone() async {
     return await _dio.delete('/User/delete-phone-number');
-  }
-
-  // ==========================================
-  // جلب إعدادات الخصوصية
-  // ==========================================
-  Future<Response> getUserSettings() async {
-    try {
-      final response = await _dio.get('/User/settings');
-      log("[UserService]: تم جلب الإعدادات بنجاح.");
-      return response;
-    } catch (e) {
-      log("[UserService]: فشل جلب الإعدادات: $e");
-      rethrow;
-    }
-  }
-
-  // ==========================================
-  // تحديث إعدادات الخصوصية
-  // ==========================================
-  Future<Response> updateUserSettings(Map<String, dynamic> settingsData) async {
-    try {
-      final response = await _dio.patch(
-        '/User/update-settings',
-        data: settingsData,
-      );
-      log("[UserService]: تم تحديث الإعدادات بنجاح.");
-      return response;
-    } catch (e) {
-      log("[UserService]: فشل تحديث الإعدادات: $e");
-      rethrow;
-    }
   }
 }

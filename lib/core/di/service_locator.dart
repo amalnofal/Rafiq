@@ -32,7 +32,10 @@ import 'package:rafiq/features/profile/data/datasources/profile_local_data_sourc
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/settings/data/datasources/privacy_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:rafiq/features/settings/data/repositories/privacy_repository_impl.dart';
+import 'package:rafiq/features/settings/domain/repositories/privacy_repository.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -71,6 +74,11 @@ Future<void> setupServiceLocator({
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());
   getIt.registerLazySingleton(() => SettingsCubit(getIt()));
+
+  getIt.registerLazySingleton(() => PrivacyRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<PrivacyRepository>(
+    () => PrivacyRepositoryImpl(getIt()),
+  );
 
   // ---------- Dio ----------
   getIt.registerLazySingleton<Dio>(
