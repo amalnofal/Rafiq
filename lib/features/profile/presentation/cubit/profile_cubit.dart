@@ -36,6 +36,25 @@ class ProfileCubit extends Cubit<ProfileState> {
     }
   }
 
+  /// Applies edited name, email and phone to the loaded profile and caches it.
+  Future<void> applyBasicInfo({
+    required String firstName,
+    required String lastName,
+    required String email,
+    required String phone,
+  }) async {
+    final current = user;
+    if (current == null) return;
+    final updated = current.copyWith(
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      phone: phone,
+    );
+    emit(ProfileLoaded(updated));
+    await _repository.cacheProfile(updated);
+  }
+
   String _errorKey(Failure f) => switch (f) {
     NetworkFailure() => 'connectionError',
     _ => 'unexpectedError',

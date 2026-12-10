@@ -1,11 +1,14 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/settings/presentation/Widgets/change_password_sheet.dart';
+import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PasswordSection extends StatelessWidget {
@@ -46,7 +49,10 @@ class PasswordSection extends StatelessWidget {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const ChangePasswordSheet(),
+                builder: (_) => BlocProvider(
+                  create: (_) => getIt<ChangePasswordCubit>(),
+                  child: const ChangePasswordSheet(),
+                ),
               );
             },
           ),

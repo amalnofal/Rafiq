@@ -20,6 +20,9 @@ class ProfileRepository {
     }
   }
 
+  /// Saves [user] as the cached profile.
+  Future<void> cacheProfile(UserModel user) => _local.write(user.toJson());
+
   /// Fetches my profile, caches it, and returns it. Throws a [Failure].
   Future<UserModel> fetchMyProfile() async {
     try {

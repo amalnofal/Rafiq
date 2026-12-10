@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/features/settings/domain/entities/account_info.dart';
+import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
 
 class SaveButton extends StatelessWidget {
   final TextEditingController firstNameController;
@@ -22,12 +23,10 @@ class SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
-
     return CustomButton(
       title: context.l10n.save_changes,
       fontWeight: FontWeight.w500,
-      onPressed: () async {
+      onPressed: () {
         final fNameError = ValidationHelper.validateName(
           firstNameController.text,
           context,
@@ -66,22 +65,14 @@ class SaveButton extends StatelessWidget {
           return;
         }
 
-        try {
-          await userProvider.saveInfoChanges(
+        context.read<AccountInfoCubit>().save(
+          AccountInfo(
             firstName: firstNameController.text.trim(),
             lastName: lastNameController.text.trim(),
             email: emailController.text.trim(),
-            phone: phoneText.isEmpty ? null : phoneText,
-          );
-
-          if (context.mounted) {
-            showSnackBar(context, context.l10n.changes_saved, isError: false);
-          }
-        } catch (e) {
-          if (context.mounted) {
-            showSnackBar(context, context.l10n.unexpectedError, isError: true);
-          }
-        }
+            phone: phoneText,
+          ),
+        );
       },
     );
   }

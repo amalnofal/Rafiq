@@ -11,7 +11,6 @@ import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/services/appointment_service.dart';
-import 'package:rafiq/core/services/auth_service.dart';
 import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/clinic_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
@@ -32,10 +31,16 @@ import 'package:rafiq/features/profile/data/datasources/profile_local_data_sourc
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/settings/data/datasources/account_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/privacy_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/settings_local_data_source.dart';
+import 'package:rafiq/features/settings/data/repositories/account_repository_impl.dart';
 import 'package:rafiq/features/settings/data/repositories/privacy_repository_impl.dart';
+import 'package:rafiq/features/settings/domain/repositories/account_repository.dart';
 import 'package:rafiq/features/settings/domain/repositories/privacy_repository.dart';
+import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
+import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
+import 'package:rafiq/features/settings/presentation/cubit/delete_account_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -44,7 +49,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => AuthService(getIt()));
   getIt.registerLazySingleton(() => UserProvider());
   getIt.registerLazySingleton(() => UserService(getIt()));
   getIt.registerLazySingleton(() => PetService(getIt()));
@@ -80,6 +84,11 @@ Future<void> setupServiceLocator({
     () => PrivacyRepositoryImpl(getIt()),
   );
 
+  getIt.registerLazySingleton(() => AccountRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<AccountRepository>(
+    () => AccountRepositoryImpl(getIt()),
+  );
+
   // ---------- Dio ----------
   getIt.registerLazySingleton<Dio>(
     () => createDio(
@@ -94,6 +103,16 @@ Future<void> setupServiceLocator({
   getIt.registerFactory(() => LoginCubit(getIt()));
   getIt.registerFactory(() => RegisterCubit(getIt()));
   getIt.registerFactory(() => ChatCubit(getIt()));
+  getIt.registerFactory(
+    () => AccountInfoCubit(repository: getIt(), profileCubit: getIt()),
+  );
+  getIt.registerFactory(() => ChangePasswordCubit(getIt()));
+  getIt.registerFactory(
+    () => DeleteAccountCubit(
+      getIt(),
+      endSession: getIt<SessionCubit>().endSession,
+    ),
+  );
 
   getIt.registerLazySingleton(
     () =>

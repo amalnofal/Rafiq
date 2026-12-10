@@ -6,7 +6,6 @@ import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
-import 'package:rafiq/core/services/auth_service.dart';
 import 'package:rafiq/core/services/user_service.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
@@ -22,8 +21,6 @@ class UserProvider extends ChangeNotifier {
 
   UserModel? get user => _user;
   bool get isAuth => _user != null;
-  bool _isSaving = false;
-  bool get isSaving => _isSaving;
 
   final Map<String, bool> _followCache = {};
   final Map<String, int> _followersCountCache = {};
@@ -294,173 +291,6 @@ class UserProvider extends ChangeNotifier {
     } catch (e) {
       log("[UserProvider]: user search failed: $e");
       throw Exception('ConnectionError');
-    }
-  }
-
-  // ==========================================================
-  // Fetch the basic data for editing (name, email, phone)
-  // ==========================================================
-  Future<Map<String, dynamic>> fetchProfileForEdit() async {
-    try {
-      final userService = getIt<UserService>();
-      final response = await userService.getProfileForEdit();
-
-      log("[UserProvider]: edit data: ${response.data}");
-
-      final data = response.data['data'] ?? response.data;
-      return data as Map<String, dynamic>;
-    } catch (e) {
-      log("[UserProvider]: failed to fetch edit data: $e");
-      rethrow;
-    }
-  }
-
-  // ==========================================================
-  // Refresh only the basic info (for the settings screen)
-  // ==========================================================
-  Future<void> refreshBasicInfo() async {
-    try {
-      final data = await fetchProfileForEdit();
-
-      if (_user != null) {
-        _user = _user!.copyWith(
-          firstName: data['firstName'] ?? _user!.firstName,
-          lastName: data['lastName'] ?? _user!.lastName,
-          email: data['newEmail'] ?? data['email'] ?? _user!.email,
-          phone:
-              data['newPhoneNumber'] ??
-              data['phoneNumber'] ??
-              data['phone'] ??
-              '',
-        );
-        notifyListeners();
-        await _saveDataToPrefs();
-        log("[UserProvider]: basic info refreshed.");
-      }
-    } catch (e) {
-      log("[UserProvider]: failed to refresh basic info: $e");
-    }
-  }
-
-  Future<void> saveInfoChanges({
-    String? firstName,
-    String? lastName,
-    String? email,
-    String? phone,
-  }) async {
-    _isSaving = true;
-    notifyListeners();
-
-    try {
-      final userService = getIt<UserService>();
-      final currentUser = _user;
-
-      if (firstName != currentUser?.firstName ||
-          lastName != currentUser?.lastName) {
-        await userService.updateName(
-          firstName: firstName ?? currentUser?.firstName ?? '',
-          lastName: lastName ?? currentUser?.lastName ?? '',
-        );
-      }
-
-      if (email != null && email.isNotEmpty && email != currentUser?.email) {
-        await userService.updateEmail(newEmail: email);
-      }
-
-      final String newPhone = phone?.trim() ?? '';
-
-      if (newPhone.isEmpty) {
-        await userService.deletePhone();
-        _user = _user?.copyWith(phone: '');
-        notifyListeners();
-      } else if (newPhone != (currentUser?.phone ?? '')) {
-        await userService.updatePhone(newPhoneNumber: newPhone);
-        _user = _user?.copyWith(phone: newPhone);
-        notifyListeners();
-      }
-
-      await Future.delayed(const Duration(seconds: 1));
-
-      await refreshBasicInfo();
-    } catch (e) {
-      log("[UserProvider]: save failed: $e");
-      throw Exception("failedToSave");
-    } finally {
-      _isSaving = false;
-      notifyListeners();
-    }
-  }
-
-  // ==========================================
-  // Change password
-  // ==========================================
-  Future<void> changePassword({
-    required String currentPassword,
-    required String newPassword,
-    required String confirmPassword,
-  }) async {
-    try {
-      final authService = getIt<AuthService>();
-      await authService.changePassword(
-        currentPassword: currentPassword,
-        newPassword: newPassword,
-        confirmPassword: confirmPassword,
-      );
-    } catch (e) {
-      log("[UserProvider]: change password failed: $e");
-
-      if (e is DioException) {
-        if (e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.receiveTimeout) {
-          throw Exception("connectionError");
-        }
-
-        if (e.response != null) {
-          final statusCode = e.response!.statusCode;
-          if (statusCode == 400 || statusCode == 401) {
-            throw Exception("wrongPassword");
-          }
-          if (statusCode! >= 500) {
-            throw Exception("serverError");
-          }
-        }
-      }
-      throw Exception("unexpectedError");
-    }
-  }
-
-  // Delete account
-  Future<void> deleteAccount(String password) async {
-    try {
-      final authService = getIt<AuthService>();
-      await authService.deleteAccount(password: password);
-
-      await logout();
-    } catch (e) {
-      log("[UserProvider]: delete account failed: $e");
-
-      if (e is DioException) {
-        if (e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.receiveTimeout) {
-          throw Exception("connectionError");
-        }
-
-        if (e.response != null) {
-          final statusCode = e.response!.statusCode;
-
-          if (statusCode == 400 || statusCode == 401) {
-            throw Exception("wrongPassword");
-          }
-
-          if (statusCode! >= 500) {
-            throw Exception("serverError");
-          }
-        }
-      }
-
-      throw Exception("unexpectedError");
     }
   }
 }

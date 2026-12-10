@@ -1,76 +1,42 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/core/helper/custom_snackbar.dart';
+import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
+import 'package:rafiq/features/settings/presentation/error_message.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/danger_zone.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/personal_info.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/save_button.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
-class AccountManagement extends StatefulWidget {
+class AccountManagement extends StatelessWidget {
   const AccountManagement({super.key});
 
   @override
-  State<AccountManagement> createState() => _AccountManagementState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<AccountInfoCubit>()..load(),
+      child: const _AccountManagementView(),
+    );
+  }
 }
 
-class _AccountManagementState extends State<AccountManagement> {
-  late TextEditingController firstNameController;
-  late TextEditingController lastNameController;
-  late TextEditingController emailController;
-  late TextEditingController phoneController;
-
-  bool _isLoading = true;
+class _AccountManagementView extends StatefulWidget {
+  const _AccountManagementView();
 
   @override
-  void initState() {
-    super.initState();
-    firstNameController = TextEditingController();
-    lastNameController = TextEditingController();
-    emailController = TextEditingController();
-    phoneController = TextEditingController();
+  State<_AccountManagementView> createState() => _AccountManagementViewState();
+}
 
-    _fetchFreshData();
-  }
-
-  Future<void> _fetchFreshData() async {
-    try {
-      final data = await context.read<UserProvider>().fetchProfileForEdit();
-      if (mounted) {
-        setState(() {
-          firstNameController.text =
-              data['firstName'] ?? data['FirstName'] ?? '';
-          lastNameController.text = data['lastName'] ?? data['LastName'] ?? '';
-
-          emailController.text =
-              data['newEmail'] ?? data['email'] ?? data['Email'] ?? '';
-          phoneController.text =
-              data['newPhoneNumber'] ??
-              data['phoneNumber'] ??
-              data['PhoneNumber'] ??
-              '';
-
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        final user = context.read<ProfileCubit>().user;
-        setState(() {
-          if (user != null) {
-            firstNameController.text = user.firstName;
-            lastNameController.text = user.lastName;
-            emailController.text = user.email;
-            phoneController.text = user.phone ?? '';
-          }
-          _isLoading = false;
-        });
-      }
-    }
-  }
+class _AccountManagementViewState extends State<_AccountManagementView> {
+  final firstNameController = TextEditingController();
+  final lastNameController = TextEditingController();
+  final emailController = TextEditingController();
+  final phoneController = TextEditingController();
 
   @override
   void dispose() {
@@ -81,43 +47,108 @@ class _AccountManagementState extends State<AccountManagement> {
     super.dispose();
   }
 
+  void _fillFields(AccountInfoLoaded state) {
+    firstNameController.text = state.info.firstName;
+    lastNameController.text = state.info.lastName;
+    emailController.text = state.info.email;
+    phoneController.text = state.info.phone;
+  }
+
+  void _showSaveResult(BuildContext context, AccountInfoLoaded state) {
+    if (state.saved) {
+      showSnackBar(context, context.l10n.changes_saved);
+    } else if (state.saveErrorKey != null &&
+        state.saveErrorKey != 'connectionError') {
+      // The network layer already shows a message for connection errors.
+      showSnackBar(
+        context,
+        settingsErrorMessage(context, state.saveErrorKey),
+        isError: true,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return RafiqScaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.account_management),
       ),
-      body: Consumer<UserProvider>(
-        builder: (context, userProvider, _) {
-          return Stack(
-            children: [
-              _isLoading
-                  ? const Center(child: CircularProgressIndicator())
-                  : SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          PersonalInfo(
-                            firstNameController: firstNameController,
-                            lastNameController: lastNameController,
-                            emailController: emailController,
-                            phoneController: phoneController,
-                          ),
-                          SaveButton(
-                            firstNameController: firstNameController,
-                            lastNameController: lastNameController,
-                            emailController: emailController,
-                            phoneController: phoneController,
-                          ),
-                          SizedBox(height: AppDimensions.paddingXL),
-                          const DangerZone(),
-                        ],
+      body: MultiBlocListener(
+        listeners: [
+          // Fill the fields when the data first arrives (or after a retry).
+          BlocListener<AccountInfoCubit, AccountInfoState>(
+            listenWhen: (prev, curr) =>
+                prev is! AccountInfoLoaded && curr is AccountInfoLoaded,
+            listener: (_, state) => _fillFields(state as AccountInfoLoaded),
+          ),
+          BlocListener<AccountInfoCubit, AccountInfoState>(
+            listenWhen: (_, curr) =>
+                curr is AccountInfoLoaded &&
+                (curr.saved || curr.saveErrorKey != null),
+            listener: (context, state) =>
+                _showSaveResult(context, state as AccountInfoLoaded),
+          ),
+        ],
+        child: BlocBuilder<AccountInfoCubit, AccountInfoState>(
+          builder: (context, state) => switch (state) {
+            AccountInfoLoading() => const Center(
+              child: CircularProgressIndicator(),
+            ),
+            AccountInfoError(:final errorKey) => _ErrorView(
+              message: settingsErrorMessage(context, errorKey),
+              onRetry: () => context.read<AccountInfoCubit>().load(),
+            ),
+            AccountInfoLoaded(:final isSaving) => Stack(
+              children: [
+                SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      PersonalInfo(
+                        firstNameController: firstNameController,
+                        lastNameController: lastNameController,
+                        emailController: emailController,
+                        phoneController: phoneController,
                       ),
-                    ),
+                      SaveButton(
+                        firstNameController: firstNameController,
+                        lastNameController: lastNameController,
+                        emailController: emailController,
+                        phoneController: phoneController,
+                      ),
+                      SizedBox(height: AppDimensions.paddingXL),
+                      const DangerZone(),
+                    ],
+                  ),
+                ),
+                if (isSaving) const LoadingOverlay(),
+              ],
+            ),
+          },
+        ),
+      ),
+    );
+  }
+}
 
-              if (userProvider.isSaving) const LoadingOverlay(),
-            ],
-          );
-        },
+class _ErrorView extends StatelessWidget {
+  const _ErrorView({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(AppDimensions.padding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(message, textAlign: TextAlign.center),
+            TextButton(onPressed: onRetry, child: Text(context.l10n.retryBtn)),
+          ],
+        ),
       ),
     );
   }

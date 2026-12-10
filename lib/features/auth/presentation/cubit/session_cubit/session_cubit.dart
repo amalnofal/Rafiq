@@ -34,6 +34,10 @@ class SessionCubit extends Cubit<SessionState> {
     emit(SessionActive());
   }
 
+  /// Clears the local session only. Used after the account is deleted,
+  /// when there is no token left to revoke.
+  Future<void> endSession() => _clearSession();
+
   Future<void> logout() async {
     await _authRepository.logout();
     await _clearSession();

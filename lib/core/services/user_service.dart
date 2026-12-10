@@ -111,43 +111,4 @@ class UserService {
       rethrow;
     }
   }
-
-  // ==========================================
-  // Fetch the basic account data for editing
-  // ==========================================
-  Future<Response> getProfileForEdit() async {
-    try {
-      final response = await _dio.get('/User/profile-phone-email-name');
-      log("[UserService]: fetched edit data.");
-      return response;
-    } catch (e) {
-      log("[UserService]: failed to fetch edit data: $e");
-      rethrow;
-    }
-  }
-
-  Future<void> updateName({
-    required String firstName,
-    required String lastName,
-  }) async {
-    await _dio.put(
-      '/User/update-name',
-      data: {"firstName": firstName, "lastName": lastName},
-    );
-  }
-
-  Future<void> updateEmail({required String newEmail}) async {
-    await _dio.put('/User/update-email', data: {"newEmail": newEmail});
-  }
-
-  Future<void> updatePhone({required String newPhoneNumber}) async {
-    await _dio.put(
-      '/User/change-phone-number',
-      data: {"newPhoneNumber": newPhoneNumber},
-    );
-  }
-
-  Future<Response> deletePhone() async {
-    return await _dio.delete('/User/delete-phone-number');
-  }
 }
