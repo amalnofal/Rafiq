@@ -11,7 +11,7 @@ import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/back_button.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
-import 'package:rafiq/core/widgets/no_internet_widget.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
@@ -37,18 +37,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Only used when showing another user's profile.
   PublicProfileCubit? _publicCubit;
 
+  // Only used for my own profile. The first time, the page waits for the
+  // profile and the post details together. After that it shows what it has
+  // and refreshes quietly.
+  late bool _isLoadingMine;
+  String? _myErrorKey;
+
   @override
   void initState() {
     super.initState();
     if (widget.isMe) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final userProvider = context.read<UserProvider>();
-        userProvider.loadUserData().then((_) {
-          if (mounted) {
-            _refreshPostsDetails(userProvider);
-          }
-        });
-      });
+      final hasFreshProfile = context.read<ProfileCubit>().hasFreshProfile;
+      _isLoadingMine = !hasFreshProfile;
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _loadMyProfile(refresh: hasFreshProfile),
+      );
     } else {
       _publicCubit = getIt<PublicProfileCubit>(
         param1: widget.user.id,
@@ -63,13 +66,37 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  void _refreshPostsDetails(UserProvider userProvider) {
+  /// A refresh ([refresh] = true) keeps the current content on failure.
+  Future<void> _loadMyProfile({bool refresh = false}) async {
+    if (!refresh) {
+      setState(() {
+        _isLoadingMine = true;
+        _myErrorKey = null;
+      });
+    }
+
+    final userProvider = context.read<UserProvider>();
+    final errorKey = await userProvider.loadUserData();
+    if (errorKey == null) await _loadPostDetails(userProvider);
+
     if (!mounted) return;
-    if (userProvider.user?.posts == null) return;
+    setState(() {
+      _isLoadingMine = false;
+      _myErrorKey = refresh ? null : errorKey;
+    });
+  }
+
+  Future<void> _loadPostDetails(UserProvider userProvider) async {
+    final posts = userProvider.user?.posts;
+    if (posts == null || !mounted) return;
 
     final communityProvider = context.read<CommunityProvider>();
-    for (var post in userProvider.user!.posts!) {
-      communityProvider.getPostDetails(post.id);
+    try {
+      await Future.wait(
+        posts.map((p) => communityProvider.getPostDetails(p.id)),
+      );
+    } catch (_) {
+      // The posts already in the profile are still shown.
     }
   }
 
@@ -78,7 +105,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (widget.isMe) {
       return BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) =>
-            _buildPage(context, currentUser: state.user ?? widget.user),
+            _buildPage(
+              context,
+              currentUser: state.user ?? widget.user,
+              isLoading: _isLoadingMine,
+              errorKey: _myErrorKey,
+              onRetry: _loadMyProfile,
+            ),
       );
     }
 
@@ -93,7 +126,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           context,
           currentUser: state is PublicProfileLoaded ? state.user : widget.user,
           isLoading: state is PublicProfileLoading,
-          hasError: state is PublicProfileError,
+          errorKey: state is PublicProfileError ? state.errorKey : null,
+          onRetry: _publicCubit!.load,
           onToggleFollow: state is PublicProfileLoaded && !state.isFollowBusy
               ? _publicCubit!.toggleFollow
               : null,
@@ -105,10 +139,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildPage(
     BuildContext context, {
     required UserModel currentUser,
+    required VoidCallback onRetry,
     bool isLoading = false,
-    bool hasError = false,
+    String? errorKey,
     VoidCallback? onToggleFollow,
   }) {
+    // Until everything is loaded, the whole page shows the loader or the error.
+    if (isLoading || errorKey != null) {
+      return RafiqScaffold(
+        padding: EdgeInsets.zero,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Center(
+                child: isLoading
+                    ? const CircularProgressIndicator.adaptive()
+                    : ErrorStateView(errorKey: errorKey, onRetry: onRetry),
+              ),
+              PositionedDirectional(
+                top: 16.h,
+                start: 16.w,
+                child: const BackButtonWidget(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     final userProvider = context.read<UserProvider>();
     String? coverPath;
     if (widget.isMe && userProvider.localCoverImage != null) {
@@ -122,7 +180,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           if (widget.isMe) {
-            await userProvider.loadUserData();
+            await _loadMyProfile(refresh: true);
           } else {
             await _publicCubit!.load();
           }
@@ -212,24 +270,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Builder(
                     builder: (context) {
-                      if (hasError && !widget.isMe) {
-                        return Column(
-                          children: [
-                            SizedBox(height: 30.h),
-                            NoInternetWidget(
-                              onRetry: _publicCubit!.load,
-                            ),
-                          ],
-                        );
-                      }
-
-                      if (isLoading && !widget.isMe) {
-                        return Padding(
-                          padding: EdgeInsets.only(top: 60.h),
-                          child: const CircularProgressIndicator.adaptive(),
-                        );
-                      }
-
                       final List<PostModel> userPosts =
                           currentUser.posts ?? [];
 

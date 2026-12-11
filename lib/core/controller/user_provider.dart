@@ -37,14 +37,15 @@ class UserProvider extends ChangeNotifier {
     log("[UserProvider]: user and pets loaded from cache");
   }
 
-  Future<void> loadUserData() async {
+  /// Reloads the profile. Returns null on success, or an error key.
+  Future<String?> loadUserData() async {
     _localProfileImage = null;
     _localCoverImage = null;
 
-    final cubit = getIt<ProfileCubit>();
-    await cubit.refresh();
+    final errorKey = await getIt<ProfileCubit>().refresh();
 
     notifyListeners();
+    return errorKey;
   }
 
   // Temporary: pets and clinics still come inside the profile response.

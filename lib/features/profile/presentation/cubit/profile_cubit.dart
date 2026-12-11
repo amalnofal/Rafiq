@@ -11,12 +11,20 @@ class ProfileCubit extends Cubit<ProfileState> {
   void setUser(UserModel user) => emit(ProfileLoaded(user));
 
   /// Called on logout so the next user never sees this one's data.
-  void clear() => emit(ProfileInitial());
+  void clear() {
+    _hasFreshProfile = false;
+    emit(ProfileInitial());
+  }
 
   ProfileCubit(this._repository) : super(ProfileInitial());
   UserModel? get user => state.user;
 
   final ProfileRepository _repository;
+
+  /// True once the profile was loaded from the server in this session.
+  /// A cached profile is not fresh: it may miss counts and posts.
+  bool _hasFreshProfile = false;
+  bool get hasFreshProfile => _hasFreshProfile;
 
   /// Shows the cached profile at once, if there is one.
   void loadFromCache() {
@@ -25,14 +33,20 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   /// Fetches the fresh profile. If we already show one, a failure keeps it.
-  Future<void> refresh() async {
+  /// Reloads the profile. Returns null on success, or the error key
+  /// (`connectionError` / `unexpectedError`) when the reload failed.
+  Future<String?> refresh() async {
     if (state is! ProfileLoaded) emit(ProfileLoading());
     try {
       emit(ProfileLoaded(await _repository.fetchMyProfile()));
+      _hasFreshProfile = true;
+      return null;
     } on Failure catch (f) {
       if (state is! ProfileLoaded) emit(ProfileError(_errorKey(f)));
+      return _errorKey(f);
     } catch (_) {
       if (state is! ProfileLoaded) emit(const ProfileError('unexpectedError'));
+      return 'unexpectedError';
     }
   }
 
