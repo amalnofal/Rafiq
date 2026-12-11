@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
@@ -8,6 +7,7 @@ import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/features/community/data/models/comment_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class CommentItem extends StatelessWidget {
   final CommentModel comment;
@@ -35,19 +35,7 @@ class CommentItem extends StatelessWidget {
               );
             },
             borderRadius: BorderRadius.circular(20.r),
-            child: CircleAvatar(
-              radius: 20.r,
-              backgroundColor: Colors.grey[200],
-              backgroundImage:
-                  comment.user.photoUrl != null &&
-                      comment.user.photoUrl!.isNotEmpty
-                  ? CachedNetworkImageProvider(
-                      comment.user.photoUrl!,
-                      cacheKey: comment.user.photoUrl!.split('?').first,
-                    )
-                  : const AssetImage("assets/images/user_placeholder.jpg")
-                        as ImageProvider,
-            ),
+            child: NetworkAvatar(radius: 20, url: comment.user.photoUrl),
           ),
           SizedBox(width: 12.w),
 

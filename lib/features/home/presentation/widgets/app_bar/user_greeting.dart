@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +6,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class UserGreeting extends StatelessWidget {
   const UserGreeting({super.key});
@@ -40,19 +40,11 @@ class UserGreeting extends StatelessWidget {
                     width: 2.w,
                   ),
                 ),
-                child: CircleAvatar(
-                  radius: 22.r,
-                  backgroundImage: localImage != null
-                      ? FileImage(localImage)
-                      : (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
-                      ? CachedNetworkImageProvider(
-                          user.photoUrl!,
-                          cacheKey: user.photoUrl!.contains('?')
-                              ? user.photoUrl!.split('?').first
-                              : user.photoUrl!,
-                        )
-                      : const AssetImage("assets/images/user_placeholder.jpg")
-                            as ImageProvider,
+                child: NetworkAvatar(
+                  radius: 22,
+                  backgroundColor: Colors.grey[100],
+                  localFile: localImage,
+                  url: user?.photoUrl,
                 ),
               ),
               SizedBox(width: AppDimensions.paddingM),

@@ -1,7 +1,7 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
@@ -91,44 +91,10 @@ class PostUserHeader extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, bool isMe) {
-    final localImage = isMe
-        ? context.watch<ProfileImagesCubit>().state.profileImage
-        : null;
-    if (localImage != null) {
-      return CircleAvatar(
-        radius: 20.r,
-        backgroundColor: Colors.grey[200],
-        backgroundImage: FileImage(localImage),
-      );
-    } else if (user.photoUrl != null &&
-        user.photoUrl!.isNotEmpty &&
-        user.photoUrl!.startsWith('http')) {
-      return CachedNetworkImage(
-        imageUrl: user.photoUrl!,
-        useOldImageOnUrlChange: true,
-        fadeInDuration: Duration.zero,
-        fadeOutDuration: Duration.zero,
-        imageBuilder: (context, imageProvider) => CircleAvatar(
-          radius: 20.r,
-          backgroundColor: Colors.grey[200],
-          backgroundImage: imageProvider,
-        ),
-        placeholder: (context, url) =>
-            CircleAvatar(radius: 20.r, backgroundColor: Colors.grey[200]),
-        errorWidget: (context, url, error) => CircleAvatar(
-          radius: 20.r,
-          backgroundColor: Colors.grey[200],
-          backgroundImage: const AssetImage(
-            "assets/images/user_placeholder.jpg",
-          ),
-        ),
-      );
-    } else {
-      return CircleAvatar(
-        radius: 20.r,
-        backgroundColor: Colors.grey[200],
-        backgroundImage: const AssetImage("assets/images/user_placeholder.jpg"),
-      );
-    }
+    return NetworkAvatar(
+      radius: 20,
+      localFile: isMe ? context.watch<ProfileImagesCubit>().state.profileImage : null,
+      url: user.photoUrl,
+    );
   }
 }

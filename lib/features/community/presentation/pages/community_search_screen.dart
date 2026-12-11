@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,6 +9,7 @@ import 'package:rafiq/core/widgets/search_header.dart';
 import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class CommunitySearchScreen extends StatelessWidget {
   const CommunitySearchScreen({super.key});
@@ -142,15 +142,7 @@ class _CommunitySearchViewState extends State<_CommunitySearchView> {
                 color: theme.colorScheme.primary.withValues(alpha: 0.2),
               ),
             ),
-            child: CircleAvatar(
-              radius: 24.r,
-              backgroundColor: Colors.grey[100],
-              backgroundImage:
-                  user.photoUrl != null && user.photoUrl!.isNotEmpty
-                  ? CachedNetworkImageProvider(user.photoUrl!)
-                  : const AssetImage("assets/images/user_placeholder.jpg")
-                        as ImageProvider,
-            ),
+            child: NetworkAvatar(radius: 24, backgroundColor: Colors.grey[100], url: user.photoUrl),
           ),
           title: Text(
             user.fullName,

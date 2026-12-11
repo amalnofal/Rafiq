@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -12,6 +11,7 @@ import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import '../cubit/chat_cubit.dart';
 import '../widgets/chat_shimmer_loading.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
   final String otherUserId;
@@ -151,25 +151,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                     width: 2.w,
                   ),
                 ),
-                child: CircleAvatar(
-                  radius: 25.r,
+                child: NetworkAvatar(
+                  radius: 25,
                   backgroundColor: Colors.grey[100],
-                  onBackgroundImageError: (exception, stackTrace) {
-                    debugPrint(
-                      "⚠️ فشل تحميل الصورة، تم استخدام الصورة البديلة.",
-                    );
-                  },
-                  backgroundImage:
-                      widget.otherUserPhotoUrl != null &&
-                          widget.otherUserPhotoUrl!.isNotEmpty
-                      ? CachedNetworkImageProvider(
-                          widget.otherUserPhotoUrl!,
-                          cacheKey: widget.otherUserPhotoUrl!.contains('?')
-                              ? widget.otherUserPhotoUrl!.split('?').first
-                              : widget.otherUserPhotoUrl!,
-                        )
-                      : const AssetImage("assets/images/user_placeholder.jpg")
-                            as ImageProvider,
+                  url: widget.otherUserPhotoUrl,
                 ),
               ),
               SizedBox(width: 12.w),

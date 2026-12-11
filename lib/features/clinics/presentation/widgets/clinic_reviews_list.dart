@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -13,6 +12,7 @@ import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ClinicReviewsList extends StatefulWidget {
   final ClinicModel clinic;
@@ -91,23 +91,7 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                       child: Row(
                         children: [
                           // 1. الصورة الشخصية
-                          CircleAvatar(
-                            radius: 26.r,
-                            backgroundColor: Colors.grey[200],
-                            backgroundImage:
-                                (review.userImageUrl != null &&
-                                    review.userImageUrl!.isNotEmpty)
-                                ? CachedNetworkImageProvider(
-                                        review.userImageUrl!,
-                                        cacheKey: review.userImageUrl!
-                                            .split('?')
-                                            .first,
-                                      )
-                                      as ImageProvider
-                                : const AssetImage(
-                                    'assets/images/user_placeholder.jpg',
-                                  ),
-                          ),
+                          NetworkAvatar(radius: 26, url: review.userImageUrl),
                           SizedBox(width: 12.w),
 
                           // 2. الاسم والنجوم

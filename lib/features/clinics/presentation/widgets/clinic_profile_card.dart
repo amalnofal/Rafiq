@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -12,6 +11,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_action_button
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ClinicProfileCard extends StatelessWidget {
   final ClinicModel currentClinic;
@@ -130,26 +130,10 @@ class ClinicProfileCard extends StatelessWidget {
                           width: 1.5,
                         ),
                       ),
-                      child: CircleAvatar(
-                        radius: 28.r,
+                      child: NetworkAvatar(
+                        radius: 28,
                         backgroundColor: Colors.grey[100],
-                        backgroundImage:
-                            currentClinic.doctorProfilePhotoUrl != null &&
-                                currentClinic.doctorProfilePhotoUrl!.isNotEmpty
-                            ? CachedNetworkImageProvider(
-                                currentClinic.doctorProfilePhotoUrl!,
-                                cacheKey:
-                                    currentClinic.doctorProfilePhotoUrl!
-                                        .contains('?')
-                                    ? currentClinic.doctorProfilePhotoUrl!
-                                          .split('?')
-                                          .first
-                                    : currentClinic.doctorProfilePhotoUrl!,
-                              )
-                            : const AssetImage(
-                                    'assets/images/user_placeholder.jpg',
-                                  )
-                                  as ImageProvider,
+                        url: currentClinic.doctorProfilePhotoUrl,
                       ),
                     ),
                     SizedBox(width: 12.w),

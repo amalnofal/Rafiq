@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ConversationTile extends StatelessWidget {
   final String name;
@@ -49,21 +49,7 @@ class ConversationTile extends StatelessWidget {
                         width: 2.w,
                       ),
                     ),
-                    child: CircleAvatar(
-                      radius: 25.r,
-                      backgroundColor: Colors.grey[100],
-                      backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
-                          ? CachedNetworkImageProvider(
-                              photoUrl!,
-                              cacheKey: photoUrl!.contains('?')
-                                  ? photoUrl!.split('?').first
-                                  : photoUrl!,
-                            )
-                          : const AssetImage(
-                                  "assets/images/user_placeholder.jpg",
-                                )
-                                as ImageProvider,
-                    ),
+                    child: NetworkAvatar(radius: 25, backgroundColor: Colors.grey[100], url: photoUrl),
                   ),
                   if (isOnline)
                     Positioned(

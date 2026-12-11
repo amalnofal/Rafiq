@@ -1,4 +1,3 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -11,6 +10,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/core/widgets/network_avatar.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
@@ -53,24 +53,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 children: [
                   BlocBuilder<ProfileImagesCubit, ProfileImagesState>(
                     builder: (context, imagesState) {
-                      ImageProvider image;
-                      final localImage = imagesState.profileImage;
-
-                      if (isMe && localImage != null) {
-                        image = FileImage(localImage);
-                      } else if (currentUser.photoUrl != null &&
-                          currentUser.photoUrl!.isNotEmpty) {
-                        image = CachedNetworkImageProvider(
-                          currentUser.photoUrl!,
-                          cacheKey: currentUser.photoUrl!.contains('?')
-                              ? currentUser.photoUrl!.split('?').first
-                              : currentUser.photoUrl!,
-                        );
-                      } else {
-                        image = const AssetImage(
-                          "assets/images/user_placeholder.jpg",
-                        );
-                      }
+                      final localImage = isMe ? imagesState.profileImage : null;
 
                       return Container(
                         padding: EdgeInsets.all(3.r),
@@ -85,10 +68,11 @@ class ProfileHeaderCard extends StatelessWidget {
                             width: 2.w,
                           ),
                         ),
-                        child: CircleAvatar(
-                          radius: 28.r,
+                        child: NetworkAvatar(
+                          radius: 28,
                           backgroundColor: Colors.grey[100],
-                          backgroundImage: image,
+                          localFile: localImage,
+                          url: currentUser.photoUrl,
                         ),
                       );
                     },
