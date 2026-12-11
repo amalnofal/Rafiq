@@ -1089,6 +1089,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retryBtn => 'Retry';
 
   @override
+  String get noInternetTitle => 'No internet connection';
+
+  @override
+  String get noInternetMessage => 'Check your connection, then try again.';
+
+  @override
   String get cancelUploadBtn => 'Cancel';
 
   @override

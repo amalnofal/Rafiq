@@ -1157,6 +1157,10 @@
   "@uploadPostFailed": {},
   "retryBtn": "إعادة المحاولة",
   "@retryBtn": {},
+  "noInternetTitle": "لا يوجد اتصال بالإنترنت",
+  "@noInternetTitle": {},
+  "noInternetMessage": "تأكد من اتصالك بالشبكة ثم حاول مرة أخرى.",
+  "@noInternetMessage": {},
   "cancelUploadBtn": "إلغاء النشر",
   "@cancelUploadBtn": {},
 

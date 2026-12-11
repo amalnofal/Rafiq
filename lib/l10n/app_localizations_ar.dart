@@ -1096,6 +1096,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get retryBtn => 'إعادة المحاولة';
 
   @override
+  String get noInternetTitle => 'لا يوجد اتصال بالإنترنت';
+
+  @override
+  String get noInternetMessage => 'تأكد من اتصالك بالشبكة ثم حاول مرة أخرى.';
+
+  @override
   String get cancelUploadBtn => 'إلغاء النشر';
 
   @override

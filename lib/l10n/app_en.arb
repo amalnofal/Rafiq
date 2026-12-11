@@ -1183,6 +1183,10 @@
   "@uploadPostFailed": {},
   "retryBtn": "Retry",
   "@retryBtn": {},
+  "noInternetTitle": "No internet connection",
+  "@noInternetTitle": {},
+  "noInternetMessage": "Check your connection, then try again.",
+  "@noInternetMessage": {},
   "cancelUploadBtn": "Cancel",
   "@cancelUploadBtn": {},
 

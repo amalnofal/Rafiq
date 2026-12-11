@@ -43,7 +43,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double headerHeight = 120.h;
+    // Follows the status bar height so the header content never overflows.
+    final double headerHeight = MediaQuery.of(context).padding.top + 90.h;
     final double overlap = 15.h;
 
     final provider = context.watch<CommunityProvider>();

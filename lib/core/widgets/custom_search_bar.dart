@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
+import 'package:rafiq/core/helper/l10n_extension.dart';
 
 class CustomSearchBar extends StatelessWidget {
   final String? hintText;
@@ -25,7 +26,7 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // التحقق هل اليوزر كاتب كلام عشان نظهر علامة X ولا أيقونة البحث
+    // Show the clear (X) button when there is text, the search icon otherwise.
     bool hasText = controller != null && controller!.text.isNotEmpty;
 
     return Padding(
@@ -46,7 +47,7 @@ class CustomSearchBar extends StatelessWidget {
             horizontal: 20.w,
             vertical: 12.h,
           ),
-          hintText: hintText ?? "ابحث هنا...",
+          hintText: hintText ?? context.l10n.search,
           hintStyle: Theme.of(context).textTheme.labelLarge,
 
           border: OutlineInputBorder(
@@ -62,7 +63,6 @@ class CustomSearchBar extends StatelessWidget {
             borderSide: BorderSide.none,
           ),
 
-          // تغيير الأيقونة ديناميكياً
           suffixIcon: hasText
               ? IconButton(
                   icon: const Icon(Icons.close, color: Colors.grey),
@@ -72,9 +72,11 @@ class CustomSearchBar extends StatelessWidget {
                   },
                 )
               : Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 12.h),
+                  padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
                   child: SvgPicture.asset(
                     "assets/icons/search.svg",
+                    width: 22.w,
+                    height: 22.w,
                     colorFilter: ColorFilter.mode(
                       Theme.of(context).colorScheme.onSecondary,
                       BlendMode.srcIn,

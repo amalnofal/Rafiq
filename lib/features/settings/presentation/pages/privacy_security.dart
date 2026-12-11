@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/error_message.dart';
@@ -32,10 +32,10 @@ class PrivacySecurity extends StatelessWidget {
           PrivacySettingsLoading() => const Center(
             child: CircularProgressIndicator(),
           ),
-          PrivacySettingsError(:final errorKey) => _ErrorView(
-            message: settingsErrorMessage(context, errorKey),
-            onRetry: () => context.read<PrivacySettingsCubit>().load(),
-          ),
+          PrivacySettingsError(:final errorKey) => ErrorStateView(
+              errorKey: errorKey,
+              onRetry: () => context.read<PrivacySettingsCubit>().load(),
+            ),
           PrivacySettingsLoaded(:final settings) => SingleChildScrollView(
             clipBehavior: Clip.none,
             child: Column(
@@ -58,29 +58,6 @@ class PrivacySecurity extends StatelessWidget {
             ),
           ),
         },
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppDimensions.padding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            TextButton(onPressed: onRetry, child: Text(context.l10n.retryBtn)),
-          ],
-        ),
       ),
     );
   }

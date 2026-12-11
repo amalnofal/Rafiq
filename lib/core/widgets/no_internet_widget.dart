@@ -1,19 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 
+/// Full-area message for a failed load, with a retry button.
+/// Use [NoInternetWidget] directly for a connection problem, or
+/// [ErrorStateView] when you only have an error key.
 class NoInternetWidget extends StatelessWidget {
   final VoidCallback onRetry;
 
-  const NoInternetWidget({super.key, required this.onRetry});
+  /// Shown instead of the default "no internet" texts, for other errors.
+  final String? title;
+  final String? message;
+  final IconData icon;
+
+  const NoInternetWidget({
+    super.key,
+    required this.onRetry,
+    this.title,
+    this.message,
+    this.icon = Icons.wifi_off_rounded,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final textStyle = Theme.of(
+      context,
+    ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500);
+
+    final bodyText = message ?? context.l10n.noInternetMessage;
+
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 24.w),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Container(
               padding: EdgeInsets.all(24.w),
@@ -22,27 +43,23 @@ class NoInternetWidget extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               child: Icon(
-                Icons.wifi_off_rounded,
+                icon,
                 size: 80.w,
                 color: Theme.of(context).colorScheme.onTertiary,
               ),
             ),
             SizedBox(height: 32.h),
             Text(
-              'لا يوجد اتصال بالإنترنت',
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w500),
+              title ?? context.l10n.noInternetTitle,
+              textAlign: TextAlign.center,
+              style: textStyle,
             ),
-            SizedBox(height: 12.h),
-            Text(
-              'تأكد من اتصالك بالشبكة ثم قم بتحديث الصفحة.',
-              style: Theme.of(
-                context,
-              ).textTheme.labelMedium!.copyWith(fontWeight: FontWeight.w500),
-            ),
+            if (bodyText.isNotEmpty) ...[
+              SizedBox(height: 12.h),
+              Text(bodyText, textAlign: TextAlign.center, style: textStyle),
+            ],
             SizedBox(height: 32.h),
-            CustomButton(title: 'تحديث'),
+            CustomButton(title: context.l10n.retryBtn, onPressed: onRetry),
           ],
         ),
       ),

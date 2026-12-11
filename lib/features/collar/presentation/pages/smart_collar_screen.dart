@@ -125,7 +125,6 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
               _connectedCollars.length,
             ),
             icon: 'assets/icons/add.svg',
-            height: 130.h,
             onIconTap: _showLinkDialog,
           ),
 

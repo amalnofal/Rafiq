@@ -2174,6 +2174,18 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retryBtn;
 
+  /// No description provided for @noInternetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternetTitle;
+
+  /// No description provided for @noInternetMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection, then try again.'**
+  String get noInternetMessage;
+
   /// No description provided for @cancelUploadBtn.
   ///
   /// In en, this message translates to:

@@ -4,6 +4,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
@@ -95,8 +96,8 @@ class _AccountManagementViewState extends State<_AccountManagementView> {
             AccountInfoLoading() => const Center(
               child: CircularProgressIndicator(),
             ),
-            AccountInfoError(:final errorKey) => _ErrorView(
-              message: settingsErrorMessage(context, errorKey),
+            AccountInfoError(:final errorKey) => ErrorStateView(
+              errorKey: errorKey,
               onRetry: () => context.read<AccountInfoCubit>().load(),
             ),
             AccountInfoLoaded(:final isSaving) => Stack(
@@ -125,29 +126,6 @@ class _AccountManagementViewState extends State<_AccountManagementView> {
               ],
             ),
           },
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-
-  final String message;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(AppDimensions.padding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(message, textAlign: TextAlign.center),
-            TextButton(onPressed: onRetry, child: Text(context.l10n.retryBtn)),
-          ],
         ),
       ),
     );

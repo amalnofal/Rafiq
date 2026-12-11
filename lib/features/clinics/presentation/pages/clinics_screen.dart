@@ -74,7 +74,6 @@ class _ClinicsScreenState extends State<ClinicsScreen> {
           MainHeader(
             title: context.l10n.vetClinicsTitle,
             icon: "assets/icons/calendar.svg",
-            height: 195.h,
             onIconTap: () {
               Navigator.push(
                 context,

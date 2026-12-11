@@ -7,7 +7,6 @@ class MainHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
   final String icon;
-  final double? height;
 
   final double? iconSize;
   final VoidCallback? onIconTap;
@@ -30,7 +29,6 @@ class MainHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.icon,
-    this.height,
     this.iconSize,
     this.onIconTap,
     this.secondIcon,
@@ -51,7 +49,6 @@ class MainHeader extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      height: height,
       padding: EdgeInsets.only(
         top: MediaQuery.of(context).padding.top + 20.h,
         left: 20.w,

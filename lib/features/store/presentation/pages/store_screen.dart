@@ -184,7 +184,6 @@ class _StoreScreenState extends State<StoreScreen> {
               );
             },
             searchHintText: context.l10n.searchProductHint,
-            height: 195.h,
             onSearchChanged: (value) {
               if (_debounce?.isActive ?? false) _debounce!.cancel();
               _debounce = Timer(const Duration(milliseconds: 500), () {
@@ -230,7 +229,7 @@ class _StoreScreenState extends State<StoreScreen> {
                             ),
                           );
                         },
-                        onCartTap: () => debugPrint("إضافة للسلة"),
+                        onCartTap: () => debugPrint("add to cart tapped"),
                         onDelete: () => _onDeleteProduct(_products[index]),
                         onEdit: () async {
                           final result = await showDialog(
