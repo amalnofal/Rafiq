@@ -1,30 +1,20 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
+import 'package:rafiq/features/community/data/models/post_model.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 
 part 'profile_state.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
-  /// Temporary: UserProvider writes its edits here until it is removed.
-  void setUser(UserModel user) => emit(ProfileLoaded(user));
-
   /// Called on logout so the next user never sees this one's data.
-  void clear() {
-    _hasFreshProfile = false;
-    emit(ProfileInitial());
-  }
+  void clear() => emit(ProfileInitial());
 
   ProfileCubit(this._repository) : super(ProfileInitial());
   UserModel? get user => state.user;
 
   final ProfileRepository _repository;
-
-  /// True once the profile was loaded from the server in this session.
-  /// A cached profile is not fresh: it may miss counts and posts.
-  bool _hasFreshProfile = false;
-  bool get hasFreshProfile => _hasFreshProfile;
 
   /// Shows the cached profile at once, if there is one.
   void loadFromCache() {
@@ -39,7 +29,6 @@ class ProfileCubit extends Cubit<ProfileState> {
     if (state is! ProfileLoaded) emit(ProfileLoading());
     try {
       emit(ProfileLoaded(await _repository.fetchMyProfile()));
-      _hasFreshProfile = true;
       return null;
     } on Failure catch (f) {
       if (state is! ProfileLoaded) emit(ProfileError(_errorKey(f)));
@@ -67,6 +56,49 @@ class ProfileCubit extends Cubit<ProfileState> {
     );
     emit(ProfileLoaded(updated));
     await _repository.cacheProfile(updated);
+  }
+
+  /// Adds a new post of mine at the top of my profile posts.
+  void addPost(PostModel post) {
+    final current = user;
+    if (current == null) return;
+    final posts = current.posts ?? <PostModel>[];
+    if (posts.any((p) => p.id == post.id)) return;
+    emit(
+      ProfileLoaded(
+        current.copyWith(
+          posts: [post, ...posts],
+          postsCount: current.postsCount + 1,
+        ),
+      ),
+    );
+  }
+
+  /// Removes one of my posts from my profile.
+  void removePost(String postId) {
+    final current = user;
+    final posts = current?.posts;
+    if (current == null || posts == null) return;
+    if (!posts.any((p) => p.id == postId)) return;
+    emit(
+      ProfileLoaded(
+        current.copyWith(
+          posts: posts.where((p) => p.id != postId).toList(),
+          postsCount: (current.postsCount - 1).clamp(0, 999999),
+        ),
+      ),
+    );
+  }
+
+  /// Replaces a post in my profile (edit, like). Does nothing if it is not there.
+  void updatePost(PostModel updated) {
+    final current = user;
+    final posts = current?.posts;
+    if (current == null || posts == null) return;
+    final index = posts.indexWhere((p) => p.id == updated.id);
+    if (index == -1) return;
+    final next = List<PostModel>.of(posts)..[index] = updated;
+    emit(ProfileLoaded(current.copyWith(posts: next)));
   }
 
   String _errorKey(Failure f) => switch (f) {

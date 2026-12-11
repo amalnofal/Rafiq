@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
@@ -12,6 +11,7 @@ import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/auth/presentation/cubit/login_cubit/login_cubit.dart';
 import 'package:rafiq/features/auth/presentation/widgets/email_field.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -57,7 +57,7 @@ class _LoginScreenState extends State<LoginScreen> {
             isError: false,
           );
 
-          await context.read<UserProvider>().loadUserData();
+          await context.read<ProfileCubit>().refresh();
 
           if (context.mounted) {
             Navigator.pushNamedAndRemoveUntil(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
@@ -12,7 +13,6 @@ import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -35,6 +35,7 @@ import 'package:rafiq/features/community/presentation/pages/community_screen.dar
 import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart';
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
@@ -65,13 +66,35 @@ void _showNetworkError() {
   } catch (_) {}
 }
 
+/// Pets and clinics still come inside the profile response.
+void _syncPetsAndClinics(
+  UserModel user, {
+  required PetProvider pets,
+  required ClinicProvider clinics,
+}) {
+  final raw = <String, dynamic>{
+    'petOwnerDetails': user.petOwnerDetails,
+    'doctorDetails': user.doctorDetails,
+  };
+  pets.setPetsFromProfile(raw);
+  clinics.setClinicsFromProfile(raw);
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await CacheHelper.init();
 
   await setupServiceLocator(onNetworkError: _showNetworkError);
-  getIt<UserProvider>().loadDataFromCache();
+  final profileCubit = getIt<ProfileCubit>()..loadFromCache();
+  final cachedUser = profileCubit.user;
+  if (cachedUser != null) {
+    _syncPetsAndClinics(
+      cachedUser,
+      pets: getIt<PetProvider>(),
+      clinics: getIt<ClinicProvider>(),
+    );
+  }
 
   timeago.setLocaleMessages('ar', timeago.ArMessages());
   timeago.setLocaleMessages('en', timeago.EnMessages());
@@ -85,6 +108,9 @@ void main() async {
   if (onBoardingSeen) {
     startRoute = isAuth ? '/home' : '/login';
   }
+
+  // Reload the profile in the background, only when someone is logged in.
+  if (isAuth) unawaited(profileCubit.refresh());
 
   runApp(
     MultiBlocProvider(
@@ -100,9 +126,6 @@ void main() async {
 
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider(
-            create: (_) => getIt<UserProvider>()..loadUserData(),
-          ),
           ChangeNotifierProvider(create: (_) => getIt<PetProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<ClinicProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
@@ -151,13 +174,11 @@ class RafiqApp extends StatelessWidget {
                     curr.user!.doctorDetails,
                   )),
           listener: (context, state) {
-            final user = state.user!;
-            final raw = <String, dynamic>{
-              'petOwnerDetails': user.petOwnerDetails,
-              'doctorDetails': user.doctorDetails,
-            };
-            context.read<PetProvider>().setPetsFromProfile(raw);
-            context.read<ClinicProvider>().setClinicsFromProfile(raw);
+            _syncPetsAndClinics(
+              state.user!,
+              pets: context.read<PetProvider>(),
+              clinics: context.read<ClinicProvider>(),
+            );
           },
         ),
       ],

@@ -3,13 +3,13 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/services/community_service.dart';
 import 'package:rafiq/features/community/data/models/comment_model.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class CommunityProvider extends ChangeNotifier {
   final CommunityService _communityService;
@@ -245,8 +245,7 @@ class CommunityProvider extends ChangeNotifier {
 
       _posts.removeWhere((p) => p.id == post.id);
 
-      final userProv = getIt<UserProvider>();
-      userProv.removePostLocally(post.id);
+      getIt<ProfileCubit>().removePost(post.id);
 
       return true;
     } catch (e) {
@@ -265,9 +264,9 @@ class CommunityProvider extends ChangeNotifier {
     _posts.insert(0, post);
     notifyListeners();
 
-    final userProv = getIt<UserProvider>();
-    if (userProv.user != null && post.userId == userProv.user!.id) {
-      userProv.addPostLocally(post);
+    final profile = getIt<ProfileCubit>();
+    if (profile.user != null && post.userId == profile.user!.id) {
+      profile.addPost(post);
     }
   }
 
@@ -279,7 +278,7 @@ class CommunityProvider extends ChangeNotifier {
       notifyListeners();
     }
 
-    getIt<UserProvider>().updatePostLocally(updatedPost);
+    getIt<ProfileCubit>().updatePost(updatedPost);
   }
 
   void clearError() {
@@ -328,7 +327,7 @@ class CommunityProvider extends ChangeNotifier {
             _posts.insert(0, realPost);
           }
 
-          getIt<UserProvider>().addPostLocally(realPost);
+          getIt<ProfileCubit>().addPost(realPost);
           notifyListeners();
         } else {
           log("⚠️ Backend returned text instead of post object: $rawData");
@@ -342,7 +341,7 @@ class CommunityProvider extends ChangeNotifier {
           fetchPosts();
 
           // 3. نحدث بيانات المستخدم عشان يظهر في بروفايله
-          getIt<UserProvider>().loadUserData();
+          getIt<ProfileCubit>().refresh();
         }
       } else {
         throw Exception("Server returned ${response.statusCode}");
@@ -401,9 +400,9 @@ class CommunityProvider extends ChangeNotifier {
   Future<void> toggleLike(String postId, bool isCurrentlyLiked) async {
     // 1. البحث عن البوست في الخلاصة أو البروفايل
     int feedIndex = _posts.indexWhere((p) => p.id == postId);
-    final userProv = getIt<UserProvider>();
+    final profile = getIt<ProfileCubit>();
     int profileIndex =
-        userProv.user?.posts?.indexWhere((p) => p.id == postId) ?? -1;
+        profile.user?.posts?.indexWhere((p) => p.id == postId) ?? -1;
 
     // لو البوست مش موجود في أي مكان، نتوقف
     if (feedIndex == -1 && profileIndex == -1) return;
@@ -413,7 +412,7 @@ class CommunityProvider extends ChangeNotifier {
     if (feedIndex != -1) {
       originalPost = _posts[feedIndex];
     } else if (profileIndex != -1) {
-      originalPost = userProv.user!.posts![profileIndex];
+      originalPost = profile.user!.posts![profileIndex];
     }
 
     if (originalPost == null) return;
@@ -432,7 +431,7 @@ class CommunityProvider extends ChangeNotifier {
       notifyListeners();
     }
 
-    userProv.updatePostLocally(updatedPost);
+    profile.updatePost(updatedPost);
 
     // 4. إرسال الطلب للسيرفر في الخلفية
     try {
@@ -447,7 +446,7 @@ class CommunityProvider extends ChangeNotifier {
         _posts[feedIndex] = originalPost;
         notifyListeners();
       }
-      userProv.updatePostLocally(originalPost);
+      profile.updatePost(originalPost);
     }
   }
 

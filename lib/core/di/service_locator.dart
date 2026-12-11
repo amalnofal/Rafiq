@@ -7,7 +7,6 @@ import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/services/appointment_service.dart';
@@ -52,7 +51,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => UserProvider());
   getIt.registerLazySingleton(() => PetService(getIt()));
   getIt.registerLazySingleton(() => PetProvider());
   getIt.registerLazySingleton(() => ClinicService(getIt()));
@@ -135,13 +133,14 @@ Future<void> setupServiceLocator({
   );
 }
 
-// Clears all user data after the server rejected the session.
+// Clears all user data when the session ends (logout, delete, expired).
 Future<void> _clearLocalSession() async {
-  getIt<ProfileImagesCubit>().clear();
   try {
-    await getIt<UserProvider>().logout();
-  } catch (e) {
-    log('[Session]: logout cleanup failed: $e');
+    // Clear all local data except device preferences (whitelist).
     await CacheHelper.clearSession();
+  } catch (e) {
+    log('[Session]: clearing the cache failed: $e');
   }
+  getIt<ProfileCubit>().clear();
+  getIt<ProfileImagesCubit>().clear();
 }

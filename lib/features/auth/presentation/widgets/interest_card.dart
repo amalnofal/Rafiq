@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/enums/post_category.dart';
+import 'package:rafiq/core/helper/post_category_ui.dart';
 
 class InterestCard extends StatelessWidget {
   const InterestCard({

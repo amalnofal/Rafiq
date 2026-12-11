@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -16,6 +15,7 @@ import 'package:rafiq/features/community/presentation/widgets/create_post_trigge
 import 'package:rafiq/features/community/presentation/widgets/post_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_shimmer_item.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key});
@@ -81,7 +81,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       provider.addPost(newPost);
 
                       if (context.mounted) {
-                        context.read<UserProvider>().addPostLocally(newPost);
+                        context.read<ProfileCubit>().addPost(newPost);
 
                         showSnackBar(context, context.l10n.postCreatedSuccess);
                       }

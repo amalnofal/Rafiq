@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
@@ -72,9 +71,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     }
 
-    final userProvider = context.read<UserProvider>();
-    final errorKey = await userProvider.loadUserData();
-    if (errorKey == null) await _loadPostDetails(userProvider);
+    final profileCubit = context.read<ProfileCubit>();
+    final errorKey = await profileCubit.refresh();
+    if (errorKey == null) await _loadPostDetails(profileCubit);
 
     if (!mounted) return;
     setState(() {
@@ -83,8 +82,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  Future<void> _loadPostDetails(UserProvider userProvider) async {
-    final posts = userProvider.user?.posts;
+  Future<void> _loadPostDetails(ProfileCubit profileCubit) async {
+    final posts = profileCubit.user?.posts;
     if (posts == null || !mounted) return;
 
     final communityProvider = context.read<CommunityProvider>();

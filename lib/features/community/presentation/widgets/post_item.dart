@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -79,7 +78,6 @@ class _PostItemState extends State<PostItem> {
             updatedPost is PostModel &&
             context.mounted) {
           context.read<CommunityProvider>().updateLocalPost(updatedPost);
-          context.read<UserProvider>().updatePostLocally(updatedPost);
 
           if (widget.onEdit != null) {
             widget.onEdit!(updatedPost);
