@@ -4,15 +4,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
 
-// ==========================================
-//  مدير الذاكرة المؤقتة للفيديوهات (LRU Cache)
-// بيحفظ آخر 15 فيديو عشان مايحملوش من الصفر كل شوية
-// ==========================================
+// Keeps the last 15 video controllers so a video does not reload each time.
 class VideoCacheManager {
   static final Map<String, VideoPlayerController> _cache = {};
   static final List<String> _queue = [];
 
-  // دالة لتنظيف الذاكرة بالكامل (مهمة جداً عند تسجيل الخروج)
+  // Disposes everything (called on logout).
   static void clearAllCache() {
     for (var controller in _cache.values) {
       controller.dispose();
@@ -21,15 +18,21 @@ class VideoCacheManager {
     _queue.clear();
   }
 
+  /// Drops a controller that failed, so the next try builds a fresh one.
+  static void remove(String url) {
+    _queue.remove(url);
+    _cache.remove(url)?.dispose();
+  }
+
   static VideoPlayerController getController(String url, bool isLocal) {
-    // 1. لو الكنترولر موجود في الذاكرة، نرجعه فوراً (ده اللي بيمنع التحميل التاني)
+    // 1. Reuse the controller if we already have one.
     if (_cache.containsKey(url)) {
       _queue.remove(url);
-      _queue.add(url); // نخليه الأحدث عشان ماينمسحش
+      _queue.add(url); // now the newest, so it is evicted last
       return _cache[url]!;
     }
 
-    // 2. لو مش موجود، نعمل واحد جديد
+    // 2. Otherwise create a new one.
     final controller = isLocal
         ? VideoPlayerController.file(File(url))
         : VideoPlayerController.networkUrl(Uri.parse(url));
@@ -37,7 +40,7 @@ class VideoCacheManager {
     _cache[url] = controller;
     _queue.add(url);
 
-    // 3. حماية للميموري: لو زادوا عن 15 فيديو، ندمر أقدم واحد عشان الموبايل ميهنجش
+    // 3. Over 15 controllers: dispose the oldest one.
     if (_queue.length > 15) {
       final oldestUrl = _queue.removeAt(0);
       _cache[oldestUrl]?.dispose();
@@ -87,6 +90,7 @@ class _PostVideoPlayerState extends State<PostVideoPlayer> {
     } else {
       _controller
           .initialize()
+          .timeout(const Duration(seconds: 15))
           .then((_) {
             if (mounted) {
               setState(() {
@@ -98,6 +102,7 @@ class _PostVideoPlayerState extends State<PostVideoPlayer> {
             }
           })
           .catchError((error) {
+            VideoCacheManager.remove(widget.videoUrl);
             if (mounted) {
               setState(() {
                 _hasError = true;
@@ -108,9 +113,10 @@ class _PostVideoPlayerState extends State<PostVideoPlayer> {
     }
   }
 
-  // دالة لمراقبة أي خطأ يحصل أثناء تشغيل الفيديو
+  // Watches for errors while the video is playing.
   void _videoErrorListener() {
     if (_controller.value.hasError && !_hasError) {
+      VideoCacheManager.remove(widget.videoUrl);
       if (mounted) {
         setState(() {
           _hasError = true;
@@ -138,13 +144,14 @@ class _PostVideoPlayerState extends State<PostVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     if (_hasError) {
+      // Same look as a failed image, so both errors feel the same.
       return Container(
-        color: Colors.grey.shade900,
+        color: Colors.grey.shade200,
         child: Center(
           child: Icon(
-            Icons.broken_image_outlined,
-            color: Colors.white54,
-            size: widget.isPreview ? 30.sp : 50.sp,
+            Icons.videocam_off_outlined,
+            color: Colors.grey.shade400,
+            size: widget.isPreview ? 30.sp : 48.sp,
           ),
         ),
       );
