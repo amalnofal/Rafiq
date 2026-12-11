@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
@@ -22,7 +22,6 @@ class PostUserHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.read<UserProvider>();
     final isMe =
         user.id.isNotEmpty && user.id == context.read<ProfileCubit>().user?.id;
 
@@ -41,12 +40,12 @@ class PostUserHeader extends StatelessWidget {
             borderRadius: BorderRadius.circular(8.r),
             child: Row(
               children: [
-                // الصورة الشخصية
-                _buildAvatar(isMe, userProvider),
+                // Avatar
+                _buildAvatar(context, isMe),
 
                 SizedBox(width: 12.w),
 
-                // الاسم والوصف (أو الوقت)
+                // Name and subtitle
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,12 +90,15 @@ class PostUserHeader extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(bool isMe, UserProvider userProvider) {
-    if (isMe && userProvider.localProfileImage != null) {
+  Widget _buildAvatar(BuildContext context, bool isMe) {
+    final localImage = isMe
+        ? context.watch<ProfileImagesCubit>().state.profileImage
+        : null;
+    if (localImage != null) {
       return CircleAvatar(
         radius: 20.r,
         backgroundColor: Colors.grey[200],
-        backgroundImage: FileImage(userProvider.localProfileImage!),
+        backgroundImage: FileImage(localImage),
       );
     } else if (user.photoUrl != null &&
         user.photoUrl!.isNotEmpty &&

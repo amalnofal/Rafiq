@@ -1,12 +1,9 @@
 import 'dart:developer';
-import 'dart:io';
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
-import 'package:rafiq/core/services/user_service.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
@@ -22,11 +19,6 @@ class UserProvider extends ChangeNotifier {
   UserModel? get user => _user;
   bool get isAuth => _user != null;
 
-  File? _localProfileImage;
-  File? get localProfileImage => _localProfileImage;
-  File? _localCoverImage;
-  File? get localCoverImage => _localCoverImage;
-
   void loadDataFromCache() {
     getIt<ProfileCubit>().loadFromCache();
     final user = _user;
@@ -39,9 +31,6 @@ class UserProvider extends ChangeNotifier {
 
   /// Reloads the profile. Returns null on success, or an error key.
   Future<String?> loadUserData() async {
-    _localProfileImage = null;
-    _localCoverImage = null;
-
     final errorKey = await getIt<ProfileCubit>().refresh();
 
     notifyListeners();
@@ -66,8 +55,6 @@ class UserProvider extends ChangeNotifier {
     await CacheHelper.clearSession();
 
     getIt<ProfileCubit>().clear();
-    _localProfileImage = null;
-    _localCoverImage = null;
 
     notifyListeners();
   }
@@ -96,64 +83,6 @@ class UserProvider extends ChangeNotifier {
   Future<void> _saveDataToPrefs() async {
     if (_user == null) return;
     await getIt<ProfileLocalDataSource>().write(_user!.toJson());
-  }
-
-  Future<void> uploadProfileImage(File file) async {
-    try {
-      updateLocalProfileImage(file);
-      final userService = getIt<UserService>();
-      await userService.uploadProfilePhoto(file);
-      await loadUserData();
-    } catch (e) {
-      _localProfileImage = null;
-      notifyListeners();
-
-      if (e is DioException) {
-        if (e.type == DioExceptionType.connectionError ||
-            e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.receiveTimeout) {
-          throw Exception("connectionError");
-        }
-
-        if (e.response != null) {
-          final statusCode = e.response!.statusCode;
-          if (statusCode == 400) throw Exception("imageUpdateFailed");
-          if (statusCode == 401) throw Exception("sessionExpired");
-          if (statusCode! >= 500) throw Exception("serverError");
-        }
-      }
-      throw Exception("unexpectedError");
-    }
-  }
-
-  void updateLocalProfileImage(File file) {
-    _localProfileImage = file;
-    notifyListeners();
-  }
-
-  Future<void> uploadCoverImage(File file) async {
-    try {
-      _localCoverImage = file;
-      notifyListeners();
-
-      final userService = getIt<UserService>();
-      await userService.uploadCoverPhoto(file);
-      await loadUserData();
-    } catch (e) {
-      _localCoverImage = null;
-      notifyListeners();
-
-      if (e is DioException) {
-        if (e.response?.statusCode == 400) throw Exception("imageUpdateFailed");
-        if (e.response?.statusCode == 401) throw Exception("sessionExpired");
-      }
-      throw Exception("unexpectedError");
-    }
-  }
-
-  void updateLocalCoverImage(File file) {
-    _localCoverImage = file;
-    notifyListeners();
   }
 
   void addPostLocally(PostModel newPost) {

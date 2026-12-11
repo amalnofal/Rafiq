@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 
 class ProfileRemoteDataSource {
@@ -48,5 +49,21 @@ class ProfileRemoteDataSource {
     final body = response.data;
     final data = (body is Map ? body['data'] : null) as List? ?? [];
     return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<void> uploadProfilePhoto(File file) =>
+      _uploadPhoto('/User/profile-photo', file);
+
+  Future<void> uploadCoverPhoto(File file) =>
+      _uploadPhoto('/User/cover-photo', file);
+
+  Future<void> _uploadPhoto(String path, File file) async {
+    final formData = FormData.fromMap({
+      'file': await MultipartFile.fromFile(
+        file.path,
+        filename: file.path.split('/').last,
+      ),
+    });
+    await _dio.post(path, data: formData);
   }
 }

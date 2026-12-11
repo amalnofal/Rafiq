@@ -36,6 +36,7 @@ import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
@@ -90,6 +91,7 @@ void main() async {
       providers: [
         BlocProvider.value(value: getIt<SessionCubit>()),
         BlocProvider.value(value: getIt<ProfileCubit>()),
+        BlocProvider.value(value: getIt<ProfileImagesCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),

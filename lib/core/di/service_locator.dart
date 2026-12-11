@@ -17,7 +17,6 @@ import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/services/community_service.dart';
 import 'package:rafiq/core/services/pet_service.dart';
 import 'package:rafiq/core/services/store_service.dart';
-import 'package:rafiq/core/services/user_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:rafiq/features/auth/data/repositories/auth_repository_impl.dart';
@@ -33,6 +32,7 @@ import 'package:rafiq/features/profile/data/datasources/profile_local_data_sourc
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/public_profile_cubit.dart';
 import 'package:rafiq/features/settings/data/datasources/account_remote_data_source.dart';
 import 'package:rafiq/features/settings/data/datasources/privacy_remote_data_source.dart';
@@ -53,7 +53,6 @@ Future<void> setupServiceLocator({
 }) async {
   // ---------- Services & providers ----------
   getIt.registerLazySingleton(() => UserProvider());
-  getIt.registerLazySingleton(() => UserService(getIt()));
   getIt.registerLazySingleton(() => PetService(getIt()));
   getIt.registerLazySingleton(() => PetProvider());
   getIt.registerLazySingleton(() => ClinicService(getIt()));
@@ -78,6 +77,7 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => ProfileLocalDataSource());
   getIt.registerLazySingleton(() => ProfileRepository(getIt(), getIt()));
   getIt.registerLazySingleton(() => ProfileCubit(getIt()));
+  getIt.registerLazySingleton(() => ProfileImagesCubit(getIt(), getIt()));
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());
   getIt.registerLazySingleton(() => SettingsCubit(getIt()));
@@ -137,6 +137,7 @@ Future<void> setupServiceLocator({
 
 // Clears all user data after the server rejected the session.
 Future<void> _clearLocalSession() async {
+  getIt<ProfileImagesCubit>().clear();
   try {
     await getIt<UserProvider>().logout();
   } catch (e) {

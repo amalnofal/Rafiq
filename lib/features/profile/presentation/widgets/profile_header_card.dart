@@ -2,9 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
@@ -17,6 +15,8 @@ import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   final UserModel user;
@@ -34,8 +34,6 @@ class ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final userProvider = context.read<UserProvider>();
-
     final myUser = context.watch<ProfileCubit>().user;
     final currentUser = isMe && myUser != null ? myUser : user;
 
@@ -53,12 +51,13 @@ class ProfileHeaderCard extends StatelessWidget {
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  Consumer<UserProvider>(
-                    builder: (context, userProvider, _) {
+                  BlocBuilder<ProfileImagesCubit, ProfileImagesState>(
+                    builder: (context, imagesState) {
                       ImageProvider image;
+                      final localImage = imagesState.profileImage;
 
-                      if (isMe && userProvider.localProfileImage != null) {
-                        image = FileImage(userProvider.localProfileImage!);
+                      if (isMe && localImage != null) {
+                        image = FileImage(localImage);
                       } else if (currentUser.photoUrl != null &&
                           currentUser.photoUrl!.isNotEmpty) {
                         image = CachedNetworkImageProvider(
@@ -110,43 +109,18 @@ class ProfileHeaderCard extends StatelessWidget {
                           ImagePickerHelper.showOptionSheet(context, (
                             file,
                           ) async {
-                            try {
-                              await userProvider.uploadProfileImage(file);
+                            final errorKey = await context
+                                .read<ProfileImagesCubit>()
+                                .uploadProfileImage(file);
+                            if (!context.mounted) return;
 
-                              if (!context.mounted) return;
-
+                            if (errorKey == null) {
                               showSnackBar(context, context.l10n.imageUpdated);
-                            } catch (e) {
-                              if (!context.mounted) return;
-
-                              final String errorKey = e
-                                  .toString()
-                                  .replaceAll("Exception: ", "")
-                                  .trim();
-
-                              final local = context.l10n;
-
-                              String message;
-
-                              if (errorKey == "imageUpdateFailed") {
-                                message = local.imageUpdateFailed;
-                              } else if (errorKey == "sessionExpired") {
-                                message = local.sessionExpired;
-                              } else if (errorKey == "serverError") {
-                                message = local.serverError;
-                              } else if (errorKey == "connectionError") {
-                                message = local.connectionError;
-                              } else {
-                                message = local.unexpectedError;
-                              }
-
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(message),
-                                  backgroundColor: Theme.of(
-                                    context,
-                                  ).colorScheme.error,
-                                ),
+                            } else {
+                              showSnackBar(
+                                context,
+                                imageUploadErrorMessage(context, errorKey),
+                                isError: true,
                               );
                             }
                           });

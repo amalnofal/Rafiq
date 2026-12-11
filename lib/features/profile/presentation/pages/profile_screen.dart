@@ -17,6 +17,8 @@ import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/profile/presentation/cubit/public_profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/all_posts_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/profile_header_card.dart';
@@ -37,21 +39,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   /// Only used when showing another user's profile.
   PublicProfileCubit? _publicCubit;
 
-  // Only used for my own profile. The first time, the page waits for the
-  // profile and the post details together. After that it shows what it has
-  // and refreshes quietly.
-  late bool _isLoadingMine;
+  // Only used for my own profile: the page waits for the profile and the
+  // post details together, then shows everything at once.
+  bool _isLoadingMine = true;
   String? _myErrorKey;
 
   @override
   void initState() {
     super.initState();
     if (widget.isMe) {
-      final hasFreshProfile = context.read<ProfileCubit>().hasFreshProfile;
-      _isLoadingMine = !hasFreshProfile;
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _loadMyProfile(refresh: hasFreshProfile),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadMyProfile());
     } else {
       _publicCubit = getIt<PublicProfileCubit>(
         param1: widget.user.id,
@@ -104,14 +101,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     if (widget.isMe) {
       return BlocBuilder<ProfileCubit, ProfileState>(
-        builder: (context, state) =>
-            _buildPage(
-              context,
-              currentUser: state.user ?? widget.user,
-              isLoading: _isLoadingMine,
-              errorKey: _myErrorKey,
-              onRetry: _loadMyProfile,
-            ),
+        builder: (context, state) => _buildPage(
+          context,
+          currentUser: state.user ?? widget.user,
+          isLoading: _isLoadingMine,
+          errorKey: _myErrorKey,
+          onRetry: _loadMyProfile,
+        ),
       );
     }
 
@@ -167,10 +163,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
 
-    final userProvider = context.read<UserProvider>();
     String? coverPath;
-    if (widget.isMe && userProvider.localCoverImage != null) {
-      coverPath = userProvider.localCoverImage!.path;
+    final localCover = widget.isMe
+        ? context.watch<ProfileImagesCubit>().state.coverImage
+        : null;
+    if (localCover != null) {
+      coverPath = localCover.path;
     } else {
       coverPath = currentUser.coverUrl;
     }
@@ -220,22 +218,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ImagePickerHelper.showOptionSheet(context, (
                               file,
                             ) async {
-                              try {
-                                await userProvider.uploadCoverImage(file);
-                                if (context.mounted) {
-                                  showSnackBar(
-                                    context,
-                                    context.l10n.imageUpdated,
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  showSnackBar(
-                                    context,
-                                    context.l10n.unexpectedError,
-                                    isError: true,
-                                  );
-                                }
+                              final errorKey = await context
+                                  .read<ProfileImagesCubit>()
+                                  .uploadCoverImage(file);
+                              if (!context.mounted) return;
+
+                              if (errorKey == null) {
+                                showSnackBar(context, context.l10n.imageUpdated);
+                              } else {
+                                showSnackBar(
+                                  context,
+                                  imageUploadErrorMessage(context, errorKey),
+                                  isError: true,
+                                );
                               }
                             });
                           },
@@ -270,8 +265,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Builder(
                     builder: (context) {
-                      final List<PostModel> userPosts =
-                          currentUser.posts ?? [];
+                      final List<PostModel> userPosts = currentUser.posts ?? [];
 
                       return Column(
                         children: [

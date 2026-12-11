@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
@@ -50,6 +51,14 @@ class ProfileRepository {
         final raw = await _remote.searchUsers(query, pageNumber: pageNumber);
         return raw.map(UserModel.fromJson).toList();
       });
+
+  /// Uploads a new profile photo. Throws a [Failure].
+  Future<void> uploadProfilePhoto(File file) =>
+      _guard(() => _remote.uploadProfilePhoto(file));
+
+  /// Uploads a new cover photo. Throws a [Failure].
+  Future<void> uploadCoverPhoto(File file) =>
+      _guard(() => _remote.uploadCoverPhoto(file));
 
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {

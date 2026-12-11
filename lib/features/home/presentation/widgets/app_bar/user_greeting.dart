@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/user_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class UserGreeting extends StatelessWidget {
@@ -16,8 +16,7 @@ class UserGreeting extends StatelessWidget {
     return BlocBuilder<ProfileCubit, ProfileState>(
       builder: (context, state) {
         final user = state.user;
-        // Still in UserProvider until the Profile Images step (1F).
-        final localImage = context.watch<UserProvider>().localProfileImage;
+        final localImage = context.watch<ProfileImagesCubit>().state.profileImage;
 
         return GestureDetector(
           onTap: () {
