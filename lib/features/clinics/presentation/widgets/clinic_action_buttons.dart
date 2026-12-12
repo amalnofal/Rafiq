@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +9,8 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/book_clinic_appointment_dialog.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ClinicActionButtons extends StatelessWidget {
   final ClinicModel clinic;
@@ -71,7 +72,7 @@ class ClinicActionButtons extends StatelessWidget {
             height: 48.h,
             fontWeight: FontWeight.w500,
             onPressed: () {
-              final petProvider = context.read<PetProvider>();
+              final pets = context.read<PetsCubit>().state.pets;
 
               void showEmptyAlert({
                 required String title,
@@ -94,8 +95,8 @@ class ClinicActionButtons extends StatelessWidget {
                 );
               }
 
-              if (petProvider.pets.isEmpty) {
-                // لو مفيش حيوانات، نظهر الديالوج
+              if (pets.isEmpty) {
+                // No pets: show the dialog
                 showEmptyAlert(
                   title: context.l10n.noPetsFoundTitle,
                   description: context.l10n.noPetsFoundDescription,

@@ -5,7 +5,6 @@ import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
@@ -48,6 +47,8 @@ import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
+import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -55,7 +56,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => PetProvider());
   getIt.registerLazySingleton(() => ClinicService(getIt()));
   getIt.registerLazySingleton(() => ClinicProvider(getIt()));
   getIt.registerLazySingleton(() => AppointmentService(getIt()));
@@ -81,10 +81,12 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => ProfileImagesCubit(getIt(), getIt()));
 
   getIt.registerLazySingleton(() => PetRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => PetCollarLinksLocalDataSource());
   getIt.registerLazySingleton<PetRepository>(
     () => PetRepositoryImpl(getIt()),
   );
   getIt.registerLazySingleton(() => PetActionsCubit(getIt(), getIt()));
+  getIt.registerLazySingleton(() => PetsCubit(getIt(), getIt()));
   getIt.registerFactory(() => PetProfileCubit(getIt()));
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());

@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -21,6 +20,8 @@ import 'package:rafiq/features/clinics/presentation/widgets/appointments/availab
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -50,7 +51,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     final primaryColor = theme.colorScheme.primary;
     final provider = context.watch<AppointmentProvider>();
 
-    // تجهيز الداتا لليوم المحدد
+    // Data for the selected day
     final selectedDateStr =
         "${_selectedDay!.year}-${_selectedDay!.month.toString().padLeft(2, '0')}-${_selectedDay!.day.toString().padLeft(2, '0')}";
 
@@ -58,7 +59,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       return app.date.startsWith(selectedDateStr);
     }).toList();
 
-    // حساب أرقام الفلاتر لليوم ده بس
+    // Filter counts for this day only
     final pendingCount = dayAppointments.where((app) {
       final s = app.status.toLowerCase();
       return s == 'pending' || s == 'pendingapproval';
@@ -105,7 +106,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       },
     ];
 
-    // تطبيق الفلتر على المواعيد بتاعة اليوم
+    // Apply the filter to this day's appointments
     final filteredAppointments = dayAppointments.where((app) {
       final s = app.status.toLowerCase();
       if (_selectedFilterIndex == 1) {
@@ -135,7 +136,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               bgColor: theme.colorScheme.primary,
               color: theme.colorScheme.onPrimary,
               onTap: () {
-                final petProvider = context.read<PetProvider>();
+                final pets = context.read<PetsCubit>().state.pets;
                 final clinicProvider = context.read<ClinicProvider>();
 
                 final isDoctor =
@@ -170,7 +171,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                       onPetAppointmentTap: () {
                         Navigator.pop(dialogContext);
 
-                        if (petProvider.pets.isEmpty) {
+                        if (pets.isEmpty) {
                           showEmptyAlert(
                             title: context.l10n.noPetsFoundTitle,
                             description: context.l10n.noPetsFoundDescription,
@@ -211,7 +212,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     ),
                   );
                 } else {
-                  if (petProvider.pets.isEmpty) {
+                  if (pets.isEmpty) {
                     showEmptyAlert(
                       title: context.l10n.noPetsFoundTitle,
                       description: context.l10n.noPetsFoundDescription,
@@ -241,7 +242,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  // 1. التقويم (Calendar)
+                  // 1. Calendar
                   SliverToBoxAdapter(
                     child: CustomContainer(
                       margin: EdgeInsets.all(AppDimensions.padding),
@@ -294,7 +295,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                     ),
                   ),
 
-                  // 2. عنوان التاريخ وزرار المتاح
+                  // 2. Date title and the available-slots button
                   SliverToBoxAdapter(
                     child: Padding(
                       padding: EdgeInsets.symmetric(
@@ -361,7 +362,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
                   SliverToBoxAdapter(child: SizedBox(height: 16.h)),
 
-                  // 3. الفلاتر
+                  // 3. Filters
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 38.h,
@@ -408,7 +409,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
                   SliverToBoxAdapter(child: SizedBox(height: 16.h)),
 
-                  // 4. لستة المواعيد
+                  // 4. Appointments list
                   if (filteredAppointments.isEmpty)
                     SliverFillRemaining(
                       hasScrollBody: false,

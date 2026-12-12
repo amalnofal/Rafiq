@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart'; 
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LinkCollarDialog extends StatefulWidget {
   const LinkCollarDialog({super.key});
@@ -33,7 +34,7 @@ class _LinkCollarDialogState extends State<LinkCollarDialog> {
       return;
     }
 
-    final petsList = context.read<PetProvider>().pets;
+    final petsList = context.read<PetsCubit>().state.pets;
     final selectedPet = petsList.firstWhere((pet) => pet.id == _selectedPetId);
 
     Navigator.pop(context, {'collarId': _validCollarId, 'pet': selectedPet});
@@ -47,7 +48,7 @@ class _LinkCollarDialogState extends State<LinkCollarDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final petsList = context.watch<PetProvider>().pets;
+    final petsList = context.watch<PetsCubit>().state.pets;
 
     return SingleChildScrollView(
       child: Column(

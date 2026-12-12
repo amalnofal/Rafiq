@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
@@ -9,6 +8,8 @@ import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/empty_state_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_card.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PetsSection extends StatefulWidget {
   final bool isMe;
@@ -25,11 +26,11 @@ class _PetsSectionState extends State<PetsSection> {
 
   @override
   Widget build(BuildContext context) {
-    final petProvider = context.watch<PetProvider>();
+    final myPets = context.watch<PetsCubit>().state.pets;
 
     List<dynamic> petsList = [];
     if (widget.isMe) {
-      petsList = petProvider.pets;
+      petsList = myPets;
     } else {
       if (widget.user != null &&
           widget.user!.petOwnerDetails != null &&
@@ -67,8 +68,8 @@ class _PetsSectionState extends State<PetsSection> {
                       builder: (context) => const AddPetScreen(),
                     ),
                   );
+                  // AddPetScreen already reloaded the profile.
                   if (result == true && context.mounted) {
-                    await context.read<PetProvider>().fetchMyPets(context);
                     setState(() => _visibleCount++);
                   }
                 },
@@ -77,14 +78,14 @@ class _PetsSectionState extends State<PetsSection> {
         ),
         SizedBox(height: 12.h),
 
-        // 1. لو اليوزر خافي حيواناته أو القائمة فاضية
+        // 1. The user hides their pets, or the list is empty
         if (petsList.isEmpty)
           EmptyStateCard(
             message: widget.isMe
                 ? AppLocalizations.of(context)!.noPetsAdded
                 : AppLocalizations.of(context)!.petsHidden,
           )
-        // 2. عرض الحيوانات لو مفيش أي موانع
+        // 2. Show the pets when nothing blocks it
         else
           AnimatedSize(
             duration: const Duration(milliseconds: 300),

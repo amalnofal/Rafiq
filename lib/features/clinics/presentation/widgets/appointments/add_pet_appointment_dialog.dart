@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
@@ -10,6 +9,8 @@ import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddPetAppointmentDialog extends StatefulWidget {
   final AppointmentModel? appointment;
@@ -32,7 +33,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
     super.initState();
     if (widget.appointment != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final pets = context.read<PetProvider>().pets;
+        final pets = context.read<PetsCubit>().state.pets;
         if (pets.isNotEmpty) {
           final pet = pets.firstWhere(
             (p) => p.name == widget.appointment!.petName,
@@ -55,11 +56,11 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
     }
 
     // ==========================================
-    // 🚨 فحص تعارض المواعيد (مع حساب مدة الجلسة 30 دقيقة) 🚨
+    // Appointment conflict check (a session lasts 30 minutes)
     // ==========================================
     final appointments = context.read<AppointmentProvider>().appointments;
     final hasConflict = appointments.any((app) {
-      // تجاهل الموعد الحالي لو في وضع التعديل
+      // Ignore the current appointment in edit mode
       if (widget.appointment != null && app.id == widget.appointment!.id) {
         return false;
       }
@@ -68,14 +69,14 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       final formDate = _formData["Date"] ?? "";
       final isSameDate = appDate == formDate;
 
-      // لو مش نفس اليوم، يبقى مفيش تعارض
+      // A different day cannot conflict
       if (!isSameDate) return false;
 
       final isFinished =
           app.status.toLowerCase() == 'completed' ||
           app.status.toLowerCase() == 'cancelled';
 
-      // لو الموعد القديم خلصان أو ملغي، يبقى مفيش تعارض
+      // A finished or cancelled appointment cannot conflict
       if (isFinished) return false;
 
       final appTimeStr = app.time;
@@ -83,7 +84,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
 
       if (appTimeStr.isEmpty || formTimeStr.isEmpty) return false;
 
-      // دالة داخلية لتحويل الوقت (ساعات ودقائق) إلى إجمالي الدقائق
+      // Converts a time (hours and minutes) to total minutes
       int timeToMinutes(String t) {
         final parts = t.split(':');
         if (parts.length >= 2) {
@@ -96,7 +97,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       final appMinutes = timeToMinutes(appTimeStr);
       final formMinutes = timeToMinutes(formTimeStr);
 
-      // الجلسة مدتها 30 دقيقة، لو الفرق الزمني أقل من 30، إذن هناك تداخل (Conflict)!
+      // A session lasts 30 minutes: less than 30 minutes apart is a conflict
       final isTimeConflict = (appMinutes - formMinutes).abs() < 30;
 
       return isTimeConflict;
@@ -181,7 +182,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
                           ),
                           SizedBox(height: 4.h),
                           PetSelectorWidget(
-                            pets: context.watch<PetProvider>().pets,
+                            pets: context.watch<PetsCubit>().state.pets,
                             selectedPetId: _selectedPetId,
                             onPetSelected: (id) {
                               setState(() => _selectedPetId = id);
@@ -193,7 +194,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
                       onDataReady: (data) => _formData = data,
                     ),
                     SizedBox(height: 16.h),
-                    // زر الحفظ
+                    // Save button
                     CustomButton(
                       title: context.l10n.save,
                       elevation: 0,

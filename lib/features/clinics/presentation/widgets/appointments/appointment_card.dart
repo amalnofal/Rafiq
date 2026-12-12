@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -23,6 +22,8 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart'
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentModel appointment;
@@ -137,16 +138,16 @@ class _AppointmentCardState extends State<AppointmentCard> {
     final theme = Theme.of(context);
     final bool isDarkMode = theme.brightness == Brightness.dark;
 
-    final petProvider = context.watch<PetProvider>();
+    final myPets = context.watch<PetsCubit>().state.pets;
     final bool isDoctor =
         context.watch<ProfileCubit>().user?.role == UserType.vet;
 
-    // هل الحيوان المحجوز ليه ده من ضمن حيوانات اليوزر الحالي؟
-    final bool isMyPet = petProvider.pets.any(
+    // Is the booked pet one of the current user's pets?
+    final bool isMyPet = myPets.any(
       (p) => p.id.toString() == widget.appointment.petId.toString(),
     );
 
-    // إنت بتتعامل كدكتور (وتقدر تقبل وترفض) فقط لو إنت دكتور + الحيوان ده مش بتاعك!
+    // Act as a doctor (accept/reject) only if you are a doctor and the pet is not yours
     final bool actingAsDoctor = isDoctor && !isMyPet;
 
     final bool hasPet =
@@ -171,7 +172,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // الهيدر
+          // Header
           isVisuallyPrivate
               ? PrivateAppointmentHeader(
                   status: widget.appointment.status,
@@ -206,7 +207,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
             color: isDarkMode ? Colors.grey[800] : Colors.grey[200],
           ),
 
-          // المحتوى المتغير (كارت العيادة أو كارت الحيوان)
+          // The changing content (clinic card or pet card)
           if (isDoctorClinicBlock)
             Card(
               child: Padding(
@@ -243,7 +244,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                 padding: EdgeInsets.all(AppDimensions.paddingM),
                 child: Column(
                   children: [
-                    // 1. بيانات الحيوان الأليف (الجزء العلوي)
+                    // 1. Pet data (top part)
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -267,7 +268,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                     if (actingAsDoctor && !isVisuallyPrivate) ...[
                       SizedBox(height: 12.h),
 
-                      // 2. بيانات المالك
+                      // 2. Owner data
                       Card(
                         color: Theme.of(context).cardColor,
                         child: Padding(
@@ -327,11 +328,11 @@ class _AppointmentCardState extends State<AppointmentCard> {
 
           SizedBox(height: 12.h),
 
-          // كارت التاريخ والوقت
+          // Date and time card
           DateTimeCard(appointment: widget.appointment),
           SizedBox(height: 6.h),
 
-          // سبب الزيارة والملاحظات
+          // Visit reason and notes
           _buildInfoBox(
             label: context.l10n.visitReasonLabel,
             value: widget.appointment.visitReason,
@@ -367,10 +368,10 @@ class _AppointmentCardState extends State<AppointmentCard> {
             ),
           SizedBox(height: 8.h),
 
-          // منطقة الأزرار (Action Buttons)
+          // Action buttons
           if (status != 'completed' && status != 'cancelled') ...[
             if (isVisuallyPrivate) ...[
-              // 1. الموعد الخاص: بيظهر له دايماً زرار "مكتمل"
+              // 1. Private appointment: always shows the "Complete" button
               AppointmentActionButtons(
                 primaryText: context.l10n.markAsCompleted,
                 onPrimaryPressed: () async {
@@ -394,7 +395,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                 },
               ),
             ] else ...[
-              // 2. مواعيد العيادة
+              // 2. Clinic appointments
               if (isPending) ...[
                 if (actingAsDoctor) ...[
                   AppointmentActionButtons(
@@ -441,7 +442,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                     },
                   ),
                 ] else ...[
-                  // ب- الموعد معلق والمالك بيشوفه: تعديل / إلغاء
+                  // b. Pending appointment seen by the owner: edit / cancel
                   AppointmentActionButtons(
                     primaryText: context.l10n.editAction,
                     onPrimaryPressed: _onEdit,
@@ -451,7 +452,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                   ),
                 ],
               ] else if (status == 'confirmed') ...[
-                // ج- الموعد مؤكد (للاتنين دكتور أو مالك): مكتمل / إلغاء
+                // c. Confirmed appointment (doctor or owner): complete / cancel
                 AppointmentActionButtons(
                   primaryText: context.l10n.markAsCompleted,
                   onPrimaryPressed: () async {

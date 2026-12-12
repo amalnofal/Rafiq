@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
@@ -13,6 +12,8 @@ import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BookClinicAppointmentDialog extends StatefulWidget {
   final ClinicModel clinic;
@@ -62,7 +63,7 @@ class _BookClinicAppointmentDialogState
     }
 
     // ==========================================
-    // فحص تعارض المواعيد
+    // Appointment conflict check
     // ==========================================
     final appointments = context.read<AppointmentProvider>().appointments;
     final hasConflict = appointments.any((app) {
@@ -193,9 +194,9 @@ class _BookClinicAppointmentDialogState
                           SizedBox(height: 8.h),
                           Builder(
                             builder: (context) {
-                              final pets = context.watch<PetProvider>().pets;
+                              final pets = context.watch<PetsCubit>().state.pets;
 
-                              // هندلة حالة لو مفيش حيوانات
+                              // Handle the case of no pets
                               if (pets.isEmpty) {
                                 return SizedBox(
                                   height: 90.h,
@@ -241,7 +242,7 @@ class _BookClinicAppointmentDialogState
 
                     SizedBox(height: 16.h),
 
-                    // زر الحفظ / التأكيد
+                    // Save / confirm button
                     CustomButton(
                       title: widget.appointment == null
                           ? context.l10n.confirmBooking

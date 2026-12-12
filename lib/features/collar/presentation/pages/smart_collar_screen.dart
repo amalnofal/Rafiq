@@ -9,9 +9,10 @@ import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/collar/presentation/widgets/smart_collar_card.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/features/collar/presentation/widgets/link_collar_dialog.dart';
 import 'collar_detail_screen.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SmartCollarScreen extends StatefulWidget {
   const SmartCollarScreen({super.key});
@@ -35,18 +36,6 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
       final List<dynamic> decoded = jsonDecode(savedData);
       setState(() {
         _connectedCollars = List<Map<String, dynamic>>.from(decoded);
-      });
-
-      // أول ما نقرا الداتا من الكاش، نبلغ البروفايدر عشان يسمع في الداشبورد
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          final petProvider = context.read<PetProvider>();
-          for (var collar in _connectedCollars) {
-            if (collar['petId'] != null) {
-              petProvider.linkCollarLocally(collar['petId'], collar['id']);
-            }
-          }
-        }
       });
     }
   }
@@ -88,11 +77,8 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
         });
       });
 
-      // إرسال أمر الربط للداشبورد فوراً
-      context.read<PetProvider>().linkCollarLocally(
-        selectedPet.id,
-        newCollarId,
-      );
+      // Show the collar on the home dashboard at once.
+      context.read<PetsCubit>().linkCollar(selectedPet.id, newCollarId);
 
       _saveCollarsToLocal();
     }
@@ -101,9 +87,8 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
   void _removeCollar(int index) {
     final collar = _connectedCollars[index];
 
-    // إرسال أمر فك الربط للداشبورد
     if (collar['petId'] != null) {
-      context.read<PetProvider>().unlinkCollarLocally(collar['petId']);
+      context.read<PetsCubit>().unlinkCollar(collar['petId'].toString());
     }
 
     setState(() {

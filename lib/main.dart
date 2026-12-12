@@ -11,7 +11,6 @@ import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
@@ -45,6 +44,7 @@ import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/layout/main_layout.dart';
 import 'package:timeago/timeago.dart' as timeago;
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<ScaffoldMessengerState> snackbarKey =
@@ -67,18 +67,12 @@ void _showNetworkError() {
   } catch (_) {}
 }
 
-/// Pets and clinics still come inside the profile response.
-void _syncPetsAndClinics(
-  UserModel user, {
-  required PetProvider pets,
-  required ClinicProvider clinics,
-}) {
-  final raw = <String, dynamic>{
+/// Clinics still come inside the profile response.
+void _syncClinics(UserModel user, ClinicProvider clinics) {
+  clinics.setClinicsFromProfile(<String, dynamic>{
     'petOwnerDetails': user.petOwnerDetails,
     'doctorDetails': user.doctorDetails,
-  };
-  pets.setPetsFromProfile(raw);
-  clinics.setClinicsFromProfile(raw);
+  });
 }
 
 void main() async {
@@ -90,11 +84,7 @@ void main() async {
   final profileCubit = getIt<ProfileCubit>()..loadFromCache();
   final cachedUser = profileCubit.user;
   if (cachedUser != null) {
-    _syncPetsAndClinics(
-      cachedUser,
-      pets: getIt<PetProvider>(),
-      clinics: getIt<ClinicProvider>(),
-    );
+    _syncClinics(cachedUser, getIt<ClinicProvider>());
   }
 
   timeago.setLocaleMessages('ar', timeago.ArMessages());
@@ -120,6 +110,7 @@ void main() async {
         BlocProvider.value(value: getIt<ProfileCubit>()),
         BlocProvider.value(value: getIt<ProfileImagesCubit>()),
         BlocProvider.value(value: getIt<PetActionsCubit>()),
+        BlocProvider.value(value: getIt<PetsCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
@@ -128,7 +119,6 @@ void main() async {
 
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => getIt<PetProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<ClinicProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<AppointmentProvider>()),
@@ -176,11 +166,7 @@ class RafiqApp extends StatelessWidget {
                     curr.user!.doctorDetails,
                   )),
           listener: (context, state) {
-            _syncPetsAndClinics(
-              state.user!,
-              pets: context.read<PetProvider>(),
-              clinics: context.read<ClinicProvider>(),
-            );
+            _syncClinics(state.user!, context.read<ClinicProvider>());
           },
         ),
       ],
