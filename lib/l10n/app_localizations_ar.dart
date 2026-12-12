@@ -997,6 +997,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteCommentMessage => 'سيتم إزالة هذا التعليق نهائياً.';
 
   @override
+  String get deleteReviewTitle => 'حذف التقييم؟';
+
+  @override
+  String get deleteReviewMessage => 'سيتم إزالة هذا التقييم نهائياً.';
+
+  @override
   String get commentAction => 'تعليق';
 
   @override

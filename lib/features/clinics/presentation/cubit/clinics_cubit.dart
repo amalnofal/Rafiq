@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_error_key.dart';
 
 part 'clinics_state.dart';
 
@@ -31,7 +31,7 @@ class ClinicsCubit extends Cubit<ClinicsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.clinics.isEmpty ? _errorKey(e) : null,
+          errorKey: state.clinics.isEmpty ? clinicErrorKey(e) : null,
         ),
       );
     }
@@ -64,13 +64,6 @@ class ClinicsCubit extends Cubit<ClinicsState> {
       ),
     );
   }
-
-  String _errorKey(Object e) => switch (e) {
-    NetworkFailure() => 'connectionError',
-    UnauthorizedFailure() => 'sessionExpired',
-    ServerFailure() => 'serverError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

@@ -4,7 +4,8 @@ import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -21,7 +22,6 @@ import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentsScreen extends StatefulWidget {
   const AppointmentsScreen({super.key});
@@ -137,7 +137,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               color: theme.colorScheme.onPrimary,
               onTap: () {
                 final pets = context.read<PetsCubit>().state.pets;
-                final clinicProvider = context.read<ClinicProvider>();
+                final myClinics = context.read<MyClinicsCubit>().state.clinics;
 
                 final isDoctor =
                     context.read<ProfileCubit>().user?.role == UserType.vet;
@@ -190,7 +190,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                       onClinicAppointmentTap: () {
                         Navigator.pop(dialogContext);
 
-                        if (clinicProvider.clinics.isEmpty) {
+                        if (myClinics.isEmpty) {
                           showEmptyAlert(
                             title: context.l10n.noClinicsFoundTitle,
                             description: context.l10n.noClinicsFoundDescription,
@@ -338,7 +338,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                               title: context.l10n.available,
                               onPressed: () {
                                 final clinics = context
-                                    .read<ClinicProvider>()
+                                    .read<MyClinicsCubit>()
+                                    .state
                                     .clinics;
                                 final doctorClinic = clinics.isNotEmpty
                                     ? clinics.first

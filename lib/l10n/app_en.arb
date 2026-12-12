@@ -1073,6 +1073,16 @@
     "description": "Content message of the delete comment confirmation dialog"
   },
 
+  "deleteReviewTitle": "Delete Review?",
+  "@deleteReviewTitle": {
+    "description": "Title of the delete review confirmation dialog"
+  },
+
+  "deleteReviewMessage": "This review will be permanently removed.",
+  "@deleteReviewMessage": {
+    "description": "Content message of the delete review confirmation dialog"
+  },
+
   "commentAction": "Comment",
   "@commentAction": {
     "description": "Label for the comment button on a post"

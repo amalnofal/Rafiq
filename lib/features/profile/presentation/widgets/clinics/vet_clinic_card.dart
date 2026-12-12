@@ -6,13 +6,13 @@ import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/pages/clinic_profile_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 
 class VetClinicCard extends StatelessWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
   final bool isMe;
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
@@ -53,7 +53,6 @@ class VetClinicCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // اسم العيادة
                     Text(
                       clinic.name,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -64,14 +63,12 @@ class VetClinicCard extends StatelessWidget {
                     ),
                     SizedBox(height: 8.h),
 
-                    // العنوان
                     IconTextRow(
                       iconPath: "assets/icons/location.svg",
                       text: clinic.address,
                     ),
                     SizedBox(height: 8.h),
 
-                    // ساعات العمل
                     IconTextRow(
                       iconPath: "assets/icons/clock.svg",
                       text:

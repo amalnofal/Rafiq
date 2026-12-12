@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -11,6 +11,7 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class ClinicRatingCard extends StatelessWidget {
   final ClinicEntity clinic;
@@ -146,7 +147,6 @@ class ClinicRatingCard extends StatelessWidget {
                 height: 48.h,
                 fontWeight: FontWeight.w500,
                 onPressed: () {
-                  final provider = context.read<ClinicProvider>();
                   final details = context.read<ClinicDetailsCubit>();
                   showModalBottomSheet(
                     context: context,
@@ -158,12 +158,17 @@ class ClinicRatingCard extends StatelessWidget {
                           Navigator.pop(context);
 
                           if (clinic.id != 0) {
-                            final ok = await provider.submitReview(
-                              clinic.id,
-                              rating.toDouble(),
+                            final errorKey = await details.addReview(
+                              rating,
                               comment,
                             );
-                            if (ok) await details.load();
+                            if (errorKey != null && context.mounted) {
+                              showSnackBar(
+                                context,
+                                imageUploadErrorMessage(context, errorKey),
+                                isError: true,
+                              );
+                            }
                           }
                         },
                       );

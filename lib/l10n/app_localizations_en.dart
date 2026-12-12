@@ -990,6 +990,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteCommentMessage => 'This comment will be permanently removed.';
 
   @override
+  String get deleteReviewTitle => 'Delete Review?';
+
+  @override
+  String get deleteReviewMessage => 'This review will be permanently removed.';
+
+  @override
   String get commentAction => 'Comment';
 
   @override

@@ -88,28 +88,6 @@ class ClinicModel extends ClinicEntity {
           [],
     );
   }
-
-  /// Body for add/update clinic requests (not a cache format).
-  Map<String, dynamic> toRequestJson() {
-    return {
-      if (id != 0) 'id': id,
-      'ClinicName': name,
-      'Specialization': specialization,
-      if (description != null && description!.isNotEmpty)
-        'Description': description,
-      'Address': address,
-      'PhoneNumber': phone,
-      'OpeningTime': openingTime,
-      'ClosingTime': closingTime,
-      'Saturday': workingDays['Saturday'],
-      'Sunday': workingDays['Sunday'],
-      'Monday': workingDays['Monday'],
-      'Tuesday': workingDays['Tuesday'],
-      'Wednesday': workingDays['Wednesday'],
-      'Thursday': workingDays['Thursday'],
-      'Friday': workingDays['Friday'],
-    };
-  }
 }
 
 class ReviewModel extends ReviewEntity {

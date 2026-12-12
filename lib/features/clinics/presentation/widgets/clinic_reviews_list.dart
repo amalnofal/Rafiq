@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
+import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -12,6 +13,7 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 
@@ -185,7 +187,6 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
   }
 
     void _showEditReviewSheet(BuildContext context, ReviewEntity review) {
-    final provider = context.read<ClinicProvider>();
     final details = context.read<ClinicDetailsCubit>();
     showModalBottomSheet(
       context: context,
@@ -197,32 +198,39 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
         isEdit: true,
         onSubmit: (rating, comment) async {
           Navigator.pop(ctx);
-          final ok = await provider.updateReview(
+          final errorKey = await details.updateReview(
             review.id,
-            rating.toDouble(),
+            rating,
             comment,
           );
-          if (ok) await details.load();
+          if (errorKey != null && context.mounted) _showError(context, errorKey);
         },
       ),
     );
   }
 
     void _confirmDelete(BuildContext context, int reviewId) {
-    final provider = context.read<ClinicProvider>();
     final details = context.read<ClinicDetailsCubit>();
     showDialog(
       context: context,
       builder: (ctx) => CustomInfoDialog(
-        title: "حذف التقييم",
-        description: "هل أنت متأكد من حذف هذا التقييم؟ لا يمكن التراجع عن ذلك.",
-        confirmBtnText: "حذف",
+        title: context.l10n.deleteReviewTitle,
+        description: context.l10n.deleteReviewMessage,
+        confirmBtnText: context.l10n.deleteAction,
         onConfirm: () async {
           Navigator.pop(ctx);
-          final ok = await provider.deleteReview(reviewId);
-          if (ok) await details.load();
+          final errorKey = await details.deleteReview(reviewId);
+          if (errorKey != null && context.mounted) _showError(context, errorKey);
         },
       ),
+    );
+  }
+
+  void _showError(BuildContext context, String errorKey) {
+    showSnackBar(
+      context,
+      imageUploadErrorMessage(context, errorKey),
+      isError: true,
     );
   }
 }

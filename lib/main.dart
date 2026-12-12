@@ -8,7 +8,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
@@ -34,7 +33,6 @@ import 'package:rafiq/features/community/presentation/pages/community_screen.dar
 import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart';
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
-import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
@@ -43,6 +41,8 @@ import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/layout/main_layout.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
@@ -67,14 +67,6 @@ void _showNetworkError() {
   } catch (_) {}
 }
 
-/// Clinics still come inside the profile response.
-void _syncClinics(UserModel user, ClinicProvider clinics) {
-  clinics.setClinicsFromProfile(<String, dynamic>{
-    'petOwnerDetails': user.petOwnerDetails,
-    'doctorDetails': user.doctorDetails,
-  });
-}
-
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -82,10 +74,6 @@ void main() async {
 
   await setupServiceLocator(onNetworkError: _showNetworkError);
   final profileCubit = getIt<ProfileCubit>()..loadFromCache();
-  final cachedUser = profileCubit.user;
-  if (cachedUser != null) {
-    _syncClinics(cachedUser, getIt<ClinicProvider>());
-  }
 
   timeago.setLocaleMessages('ar', timeago.ArMessages());
   timeago.setLocaleMessages('en', timeago.EnMessages());
@@ -111,6 +99,8 @@ void main() async {
         BlocProvider.value(value: getIt<ProfileImagesCubit>()),
         BlocProvider.value(value: getIt<PetActionsCubit>()),
         BlocProvider.value(value: getIt<PetsCubit>()),
+        BlocProvider.value(value: getIt<ClinicActionsCubit>()),
+        BlocProvider.value(value: getIt<MyClinicsCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
@@ -119,7 +109,6 @@ void main() async {
 
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => getIt<ClinicProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<AppointmentProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CollarProvider>()),
@@ -151,22 +140,6 @@ class RafiqApp extends StatelessWidget {
               return;
             }
             showSessionExpiredDialog(navContext);
-          },
-        ),
-        BlocListener<ProfileCubit, ProfileState>(
-          listenWhen: (prev, curr) =>
-              curr.user != null &&
-              (prev.user == null ||
-                  !identical(
-                    prev.user!.petOwnerDetails,
-                    curr.user!.petOwnerDetails,
-                  ) ||
-                  !identical(
-                    prev.user!.doctorDetails,
-                    curr.user!.doctorDetails,
-                  )),
-          listener: (context, state) {
-            _syncClinics(state.user!, context.read<ClinicProvider>());
           },
         ),
       ],

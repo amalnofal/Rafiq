@@ -1,21 +1,22 @@
-import 'dart:developer';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_input.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/clinics/clinic_schedule_section.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class AddClinicScreen extends StatefulWidget {
-  final ClinicModel? clinicToEdit;
+  final ClinicEntity? clinicToEdit;
   const AddClinicScreen({super.key, this.clinicToEdit});
 
   @override
@@ -35,7 +36,6 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
   TimeOfDay? _openingTime;
   TimeOfDay? _closingTime;
 
-  // 🚨 المتغير بتاعنا
   bool _is24Hours = false;
 
   final Map<String, bool> _days = {
@@ -62,64 +62,50 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
   }
 
   Future<void> _fetchFullClinicData() async {
-    try {
-      final clinicProvider = context.read<ClinicProvider>();
-      final fullClinic = await clinicProvider.fetchClinicForEdit(
-        widget.clinicToEdit!.id,
-      );
+    final fullClinic = await context.read<ClinicActionsCubit>().loadForEdit(
+      widget.clinicToEdit!.id,
+    );
+    if (!mounted) return;
 
-      if (mounted) {
-        setState(() {
-          _nameController.text = fullClinic.name;
-          _specializationController.text = fullClinic.specialization;
-          _descController.text = fullClinic.description ?? "";
-          _addressController.text = fullClinic.address;
-          _phoneController.text = fullClinic.phone;
-
-          _days['Saturday'] = fullClinic.workingDays['Saturday'] ?? false;
-          _days['Sunday'] = fullClinic.workingDays['Sunday'] ?? false;
-          _days['Monday'] = fullClinic.workingDays['Monday'] ?? false;
-          _days['Tuesday'] = fullClinic.workingDays['Tuesday'] ?? false;
-          _days['Wednesday'] = fullClinic.workingDays['Wednesday'] ?? false;
-          _days['Thursday'] = fullClinic.workingDays['Thursday'] ?? false;
-          _days['Friday'] = fullClinic.workingDays['Friday'] ?? false;
-
-          if (fullClinic.openingTime.isNotEmpty) {
-            final parts = fullClinic.openingTime.split(':');
-            _openingTime = TimeOfDay(
-              hour: int.parse(parts[0]),
-              minute: int.parse(parts[1]),
-            );
-          }
-
-          if (fullClinic.closingTime.isNotEmpty) {
-            final parts = fullClinic.closingTime.split(':');
-            _closingTime = TimeOfDay(
-              hour: int.parse(parts[0]),
-              minute: int.parse(parts[1]),
-            );
-          }
-
-          // 🚨 لو هو بيعدل عيادة، بنكتشف هل هي 24 ساعة ولا لأ عشان نفعل الـ Checkbox
-          if (_openingTime != null && _closingTime != null) {
-            if (_openingTime!.hour == 0 &&
-                _openingTime!.minute == 0 &&
-                _closingTime!.hour == 23 &&
-                _closingTime!.minute == 59) {
-              _is24Hours = true;
-            }
-          }
-
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      log("فشل جلب بيانات العيادة للتعديل: $e");
-      if (mounted) {
-        Navigator.pop(context);
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      }
+    if (fullClinic == null) {
+      Navigator.pop(context);
+      showSnackBar(context, context.l10n.unexpectedError, isError: true);
+      return;
     }
+
+    setState(() {
+      _nameController.text = fullClinic.name;
+      _specializationController.text = fullClinic.specialization;
+      _descController.text = fullClinic.description ?? "";
+      _addressController.text = fullClinic.address;
+      _phoneController.text = fullClinic.phone;
+
+      for (final day in _days.keys) {
+        _days[day] = fullClinic.workingDays[day] ?? false;
+      }
+
+      _openingTime = _parseTime(fullClinic.openingTime);
+      _closingTime = _parseTime(fullClinic.closingTime);
+
+      // An edited clinic that is open all day turns the 24 hours switch on.
+      _is24Hours =
+          _openingTime?.hour == 0 &&
+          _openingTime?.minute == 0 &&
+          _closingTime?.hour == 23 &&
+          _closingTime?.minute == 59;
+
+      _isLoading = false;
+    });
+  }
+
+  /// Reads "HH:mm" (or "HH:mm:ss"). Returns null when it is empty or bad.
+  TimeOfDay? _parseTime(String value) {
+    final parts = value.split(':');
+    if (parts.length < 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    return TimeOfDay(hour: hour, minute: minute);
   }
 
   @override
@@ -192,7 +178,6 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
                     ),
                     SizedBox(height: 20.h),
 
-                    // مواعيد العمل
                     ClinicScheduleSection(
                       selectedDays: _days,
                       openingTime: _openingTime,
@@ -207,7 +192,6 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
                       onClosingTimeChanged: (newTime) {
                         setState(() => _closingTime = newTime);
                       },
-                      //  اللوجيك بتاع تشغيل الـ 24 ساعة
                       on24HoursToggled: (val) {
                         setState(() {
                           _is24Hours = val;
@@ -246,7 +230,7 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
     );
   }
 
-  void _submitForm() {
+  Future<void> _submitForm() async {
     if (!_days.values.contains(true)) {
       showSnackBar(context, context.l10n.selectAtLeastOneDay, isError: true);
       return;
@@ -257,31 +241,40 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
       return;
     }
 
-    if (_formKey.currentState!.validate()) {
-      final desc = _descController.text.trim();
+    if (!_formKey.currentState!.validate()) return;
 
-      // دالة الإرسال زي ما هي (الباك إند هيستقبلها صح 00:00 و 23:59)
-      final clinicData = {
-        "id": widget.clinicToEdit?.id,
-        "name": _nameController.text.trim(),
-        "specialization": _specializationController.text.trim(),
-        "description": desc.isEmpty ? null : desc,
-        "address": _addressController.text.trim(),
-        "phone": _phoneController.text.trim(),
-        "OpeningTime":
-            "${_openingTime!.hour.toString().padLeft(2, '0')}:${_openingTime!.minute.toString().padLeft(2, '0')}",
-        "ClosingTime":
-            "${_closingTime!.hour.toString().padLeft(2, '0')}:${_closingTime!.minute.toString().padLeft(2, '0')}",
-        "Saturday": _days['Saturday'],
-        "Sunday": _days['Sunday'],
-        "Monday": _days['Monday'],
-        "Tuesday": _days['Tuesday'],
-        "Wednesday": _days['Wednesday'],
-        "Thursday": _days['Thursday'],
-        "Friday": _days['Friday'],
-      };
+    final desc = _descController.text.trim();
+    final input = ClinicInput(
+      name: _nameController.text.trim(),
+      specialization: _specializationController.text.trim(),
+      description: desc.isEmpty ? null : desc,
+      address: _addressController.text.trim(),
+      phone: _phoneController.text.trim(),
+      openingTime: _formatTime(_openingTime!),
+      closingTime: _formatTime(_closingTime!),
+      workingDays: Map.of(_days),
+    );
 
-      Navigator.pop(context, clinicData);
+    setState(() => _isLoading = true);
+    final errorKey = await context.read<ClinicActionsCubit>().save(
+      input,
+      clinicId: widget.clinicToEdit?.id,
+    );
+    if (!mounted) return;
+
+    if (errorKey == null) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() => _isLoading = false);
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
     }
   }
+
+  String _formatTime(TimeOfDay time) =>
+      '${time.hour.toString().padLeft(2, '0')}:'
+      '${time.minute.toString().padLeft(2, '0')}';
 }

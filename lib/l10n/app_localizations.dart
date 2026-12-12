@@ -1976,6 +1976,18 @@ abstract class AppLocalizations {
   /// **'This comment will be permanently removed.'**
   String get deleteCommentMessage;
 
+  /// Title of the delete review confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Review?'**
+  String get deleteReviewTitle;
+
+  /// Content message of the delete review confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'This review will be permanently removed.'**
+  String get deleteReviewMessage;
+
   /// Label for the comment button on a post
   ///
   /// In en, this message translates to:

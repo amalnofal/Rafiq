@@ -2,7 +2,6 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
@@ -10,7 +9,6 @@ import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/services/appointment_service.dart';
 import 'package:rafiq/core/services/chat_service.dart';
-import 'package:rafiq/core/services/clinic_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/services/community_service.dart';
 import 'package:rafiq/core/services/store_service.dart';
@@ -54,8 +52,10 @@ import 'package:rafiq/features/clinics/data/datasources/clinic_local_data_source
 import 'package:rafiq/features/clinics/data/datasources/clinic_remote_data_source.dart';
 import 'package:rafiq/features/clinics/data/repositories/clinic_repository_impl.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -63,8 +63,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => ClinicService(getIt()));
-  getIt.registerLazySingleton(() => ClinicProvider(getIt()));
   getIt.registerLazySingleton(() => AppointmentService(getIt()));
   getIt.registerLazySingleton(() => AppointmentProvider());
   getIt.registerLazySingleton(() => CommunityService(getIt()));
@@ -102,6 +100,8 @@ Future<void> setupServiceLocator({
     () => ClinicRepositoryImpl(getIt(), getIt()),
   );
   getIt.registerFactory(() => ClinicsCubit(getIt()));
+  getIt.registerLazySingleton(() => ClinicActionsCubit(getIt(), getIt()));
+  getIt.registerLazySingleton(() => MyClinicsCubit(getIt()));
   getIt.registerFactoryParam<ClinicDetailsCubit, int, void>(
     (clinicId, _) => ClinicDetailsCubit(getIt(), clinicId: clinicId),
   );
@@ -172,4 +172,5 @@ Future<void> _clearLocalSession() async {
   }
   getIt<ProfileCubit>().clear();
   getIt<ProfileImagesCubit>().clear();
+  getIt<ClinicActionsCubit>().clear();
 }

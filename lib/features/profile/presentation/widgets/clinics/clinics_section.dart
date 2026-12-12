@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/data/models/clinic_list_parser.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/clinics/vet_clinic_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/empty_state_card.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ClinicsSection extends StatefulWidget {
@@ -25,20 +28,33 @@ class ClinicsSection extends StatefulWidget {
 class _ClinicsSectionState extends State<ClinicsSection> {
   int _visibleCount = 2;
 
+  Future<void> _deleteClinic(int clinicId) async {
+    final actions = context.read<ClinicActionsCubit>();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(child: LoadingOverlay()),
+    );
+
+    final errorKey = await actions.delete(clinicId);
+    if (!mounted) return;
+
+    Navigator.pop(context);
+    showSnackBar(
+      context,
+      errorKey == null
+          ? AppLocalizations.of(context)!.deleteClinicSuccess
+          : imageUploadErrorMessage(context, errorKey),
+      isError: errorKey != null,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final clinicProvider = context.watch<ClinicProvider>();
-
-    List<dynamic> clinicsList = [];
-    if (widget.isMe) {
-      clinicsList = clinicProvider.clinics;
-    } else {
-      if (widget.user?.doctorDetails != null &&
-          widget.user!.doctorDetails!['clinics'] != null) {
-        final List rawClinics = widget.user!.doctorDetails!['clinics'];
-        clinicsList = rawClinics.map((c) => ClinicModel.fromJson(c)).toList();
-      }
-    }
+    // My own clinics come from MyClinicsCubit, other doctors' from their profile.
+    final List<ClinicEntity> clinicsList = widget.isMe
+        ? context.watch<MyClinicsCubit>().state.clinics
+        : parseClinics(widget.user?.doctorDetails);
 
     String title = widget.isMe
         ? AppLocalizations.of(context)!.myClinicsTitle
@@ -63,42 +79,18 @@ class _ClinicsSectionState extends State<ClinicsSection> {
                 bgColor: Theme.of(context).colorScheme.primary,
                 color: Colors.white,
                 onTap: () async {
-                  final newClinicData = await Navigator.push(
+                  final saved = await Navigator.push<bool>(
                     context,
                     MaterialPageRoute(
                       builder: (context) => const AddClinicScreen(),
                     ),
                   );
 
-                  if (newClinicData != null && context.mounted) {
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (_) => const Center(child: LoadingOverlay()),
+                  if (saved == true && context.mounted) {
+                    showSnackBar(
+                      context,
+                      AppLocalizations.of(context)!.addClinicSuccess,
                     );
-
-                    try {
-                      await context.read<ClinicProvider>().addClinicToServer(
-                        context,
-                        newClinicData,
-                      );
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        showSnackBar(
-                          context,
-                          AppLocalizations.of(context)!.addClinicSuccess,
-                        );
-                      }
-                    } catch (e) {
-                      if (context.mounted) {
-                        Navigator.pop(context);
-                        showSnackBar(
-                          context,
-                          AppLocalizations.of(context)!.unexpectedError,
-                          isError: true,
-                        );
-                      }
-                    }
                   }
                 },
               ),
@@ -122,9 +114,8 @@ class _ClinicsSectionState extends State<ClinicsSection> {
                           (clinic) => VetClinicCard(
                             clinic: clinic,
                             isMe: widget.isMe,
-                            // 1. التعديل (Edit)
                             onEdit: () async {
-                              final editedData = await Navigator.push(
+                              final saved = await Navigator.push<bool>(
                                 context,
                                 MaterialPageRoute(
                                   builder: (context) =>
@@ -132,82 +123,14 @@ class _ClinicsSectionState extends State<ClinicsSection> {
                                 ),
                               );
 
-                              if (editedData != null && context.mounted) {
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) =>
-                                      const Center(child: LoadingOverlay()),
+                              if (saved == true && context.mounted) {
+                                showSnackBar(
+                                  context,
+                                  AppLocalizations.of(context)!.changes_saved,
                                 );
-
-                                try {
-                                  await context
-                                      .read<ClinicProvider>()
-                                      .updateClinicInServer(
-                                        context,
-                                        clinic.id,
-                                        editedData,
-                                      );
-
-                                  if (context.mounted) {
-                                    Navigator.pop(context);
-                                    showSnackBar(
-                                      context,
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.changes_saved,
-                                    );
-                                  }
-                                } catch (e) {
-                                  if (context.mounted) {
-                                    Navigator.pop(context);
-                                    showSnackBar(
-                                      context,
-                                      AppLocalizations.of(
-                                        context,
-                                      )!.unexpectedError,
-                                      isError: true,
-                                    );
-                                  }
-                                }
                               }
                             },
-                            // 2. الحذف (Delete)
-                            onDelete: () async {
-                              showDialog(
-                                context: context,
-                                barrierDismissible: false,
-                                builder: (_) =>
-                                    const Center(child: LoadingOverlay()),
-                              );
-
-                              try {
-                                await context
-                                    .read<ClinicProvider>()
-                                    .deleteClinicFromServer(context, clinic.id);
-
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                  showSnackBar(
-                                    context,
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.deleteClinicSuccess,
-                                  );
-                                }
-                              } catch (e) {
-                                if (context.mounted) {
-                                  Navigator.pop(context);
-                                  showSnackBar(
-                                    context,
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.unexpectedError,
-                                    isError: true,
-                                  );
-                                }
-                              }
-                            },
+                            onDelete: () => _deleteClinic(clinic.id),
                           ),
                         ),
                     if (clinicsList.length > 2)

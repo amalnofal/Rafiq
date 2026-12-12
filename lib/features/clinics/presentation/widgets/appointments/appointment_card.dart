@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -23,7 +24,6 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.d
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentModel appointment;
@@ -91,12 +91,12 @@ class _AppointmentCardState extends State<AppointmentCard> {
             AddPetAppointmentDialog(appointment: widget.appointment),
       );
     } else {
-      final clinicProvider = context.read<ClinicProvider>();
+      final myClinics = context.read<MyClinicsCubit>().state.clinics;
 
       ClinicEntity targetClinic;
 
       try {
-        targetClinic = clinicProvider.clinics.firstWhere(
+        targetClinic = myClinics.firstWhere(
           (c) => c.id == widget.appointment.clinicId,
         );
       } catch (_) {

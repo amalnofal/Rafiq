@@ -1024,6 +1024,16 @@
     "description": "Content message of the delete comment confirmation dialog"
   },
 
+  "deleteReviewTitle": "حذف التقييم؟",
+  "@deleteReviewTitle": {
+    "description": "Title of the delete review confirmation dialog"
+  },
+
+  "deleteReviewMessage": "سيتم إزالة هذا التقييم نهائياً.",
+  "@deleteReviewMessage": {
+    "description": "Content message of the delete review confirmation dialog"
+  },
+
   "commentAction": "تعليق",
   "@commentAction": {
     "description": "Label for the comment button on a post"

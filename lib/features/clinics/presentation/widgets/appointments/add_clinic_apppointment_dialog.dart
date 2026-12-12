@@ -3,7 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
-import 'package:rafiq/core/controller/clinic_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
@@ -32,7 +33,7 @@ class _AddClinicApppointmentDialogState
     super.initState();
     if (widget.appointment != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        final clinics = context.read<ClinicProvider>().clinics;
+        final clinics = context.read<MyClinicsCubit>().state.clinics;
         if (clinics.isNotEmpty) {
           final clinic = clinics.firstWhere(
             (c) => c.name == widget.appointment!.clinicName,
@@ -54,12 +55,8 @@ class _AddClinicApppointmentDialogState
       return;
     }
 
-    // ==========================================
-    // 🚨 فحص تعارض المواعيد (مع حساب مدة الجلسة 30 دقيقة) 🚨
-    // ==========================================
     final appointments = context.read<AppointmentProvider>().appointments;
     final hasConflict = appointments.any((app) {
-      // تجاهل الموعد الحالي لو في وضع التعديل
       if (widget.appointment != null && app.id == widget.appointment!.id) {
         return false;
       }
@@ -68,14 +65,12 @@ class _AddClinicApppointmentDialogState
       final formDate = _formData["Date"] ?? "";
       final isSameDate = appDate == formDate;
 
-      // لو مش نفس اليوم، يبقى مفيش تعارض
       if (!isSameDate) return false;
 
       final isFinished =
           app.status.toLowerCase() == 'completed' ||
           app.status.toLowerCase() == 'cancelled';
       
-      // لو الموعد القديم خلصان أو ملغي، يبقى مفيش تعارض
       if (isFinished) return false;
 
       final appTimeStr = app.time; 
@@ -83,7 +78,6 @@ class _AddClinicApppointmentDialogState
 
       if (appTimeStr.isEmpty || formTimeStr.isEmpty) return false;
 
-      // دالة داخلية لتحويل الوقت (ساعات ودقائق) إلى إجمالي الدقائق
       int timeToMinutes(String t) {
         final parts = t.split(':');
         if (parts.length >= 2) {
@@ -95,7 +89,6 @@ class _AddClinicApppointmentDialogState
       final appMinutes = timeToMinutes(appTimeStr);
       final formMinutes = timeToMinutes(formTimeStr);
 
-      // الجلسة مدتها 30 دقيقة، لو الفرق الزمني أقل من 30، إذن هناك تداخل (Conflict)!
       final isTimeConflict = (appMinutes - formMinutes).abs() < 30;
 
       return isTimeConflict;
@@ -109,7 +102,6 @@ class _AddClinicApppointmentDialogState
       );
       return;
     }
-    // ==========================================
 
     setState(() => _isLoading = true);
 
@@ -146,7 +138,7 @@ class _AddClinicApppointmentDialogState
   }
 
   Widget _buildClinicSelector() {
-    final clinics = context.watch<ClinicProvider>().clinics;
+    final clinics = context.watch<MyClinicsCubit>().state.clinics;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +242,6 @@ class _AddClinicApppointmentDialogState
                       onDataReady: (data) => _formData = data,
                     ),
                     SizedBox(height: 16.h),
-                    // زر الحفظ
                     CustomButton(
                       title: context.l10n.save,
                       elevation: 0,
