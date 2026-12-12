@@ -1,11 +1,9 @@
 import 'dart:convert';
 import 'dart:developer';
-import 'dart:io';
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/services/pet_service.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
@@ -16,9 +14,6 @@ class PetProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool get isLoading => _isLoading;
 
-  bool _isAddingPet = false;
-  bool get isAddingPet => _isAddingPet;
-
   Map<String, dynamic>? _currentPetProfile;
   Map<String, dynamic>? get currentPetProfile => _currentPetProfile;
 
@@ -27,9 +22,7 @@ class PetProvider extends ChangeNotifier {
   List<dynamic> get medicalRecords =>
       _currentPetProfile?['medicalRecord'] ?? [];
 
-  // ==========================================
-  // 1. استقبال وتحديث لستة الحيوانات
-  // ==========================================
+  // Receives the pets list from the profile response.
   void setPetsFromProfile(dynamic responseData) {
     if (responseData == null) return;
 
@@ -65,25 +58,7 @@ class PetProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ==========================================
-  // جلب حيوان للتعديل (بترجع PetModel)
-  // ==========================================
-  Future<PetModel> fetchPetForEdit(String petId) async {
-    try {
-      final response = await getIt<PetService>().getPetForEdit(petId);
-
-      final data = response.data['data'] ?? response.data;
-
-      return PetModel.fromJson(data);
-    } catch (e) {
-      log("[PetProvider]: فشل جلب بيانات الحيوان للتعديل: $e");
-      throw Exception("fetch_pet_failed");
-    }
-  }
-
-  // ==========================================
-  // 2. طلب تحديث بيانات الحيوانات
-  // ==========================================
+  // Reloads the profile, which carries the pets list.
   Future<void> fetchMyPets(BuildContext context) async {
     _isLoading = true;
     notifyListeners();
@@ -91,141 +66,16 @@ class PetProvider extends ChangeNotifier {
     try {
       await getIt<ProfileCubit>().refresh();
 
-      log("[PetProvider]: تم سحب بيانات الحيوانات من ريكويست البروفايل بنجاح.");
+      log("[PetProvider]: pets reloaded from the profile.");
     } catch (e) {
-      log("[PetProvider]: فشل طلب التحديث: $e");
+      log("[PetProvider]: reload failed: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  // ==========================================
-  // 3. إضافة حيوان أليف (نصوص ثم صورة)
-  // ==========================================
-  Future<void> addPet(
-    BuildContext context,
-    Map<String, dynamic> petData,
-    File? imageFile,
-  ) async {
-    _isAddingPet = true;
-    notifyListeners();
-
-    try {
-      final response = await getIt<PetService>().addPet(petData);
-
-      String? newPetId;
-      if (response.data != null) {
-        newPetId = response.data['data']?.toString();
-      }
-
-      if (imageFile != null && newPetId != null) {
-        await uploadPetPhoto(newPetId, imageFile);
-      }
-
-      if (context.mounted) {
-        await fetchMyPets(context);
-      }
-
-      log("[PetProvider]: تم إضافة الحيوان بنجاح.");
-    } catch (e, stackTrace) {
-      if (e is DioException) {
-        log("[Backend Error] Server response: ${e.response?.data}");
-        if (e.response?.statusCode == 400) throw Exception("validationError");
-        if (e.response?.statusCode == 401) throw Exception("sessionExpired");
-        if (e.response?.statusCode == 500) throw Exception("serverError");
-      }
-
-      log("[Runtime Error] Exception details: $e");
-      log("[Stack Trace] Execution path: $stackTrace");
-
-      throw Exception("unexpectedError");
-    } finally {
-      _isAddingPet = false;
-      notifyListeners();
-    }
-  }
-
-  // ==========================================
-  // 4. رفع أو تحديث صورة الحيوان
-  // ==========================================
-  Future<void> uploadPetPhoto(String petId, File imageFile) async {
-    try {
-      FormData formData = FormData.fromMap({
-        "file": await MultipartFile.fromFile(
-          imageFile.path,
-          filename: imageFile.path.split('/').last,
-        ),
-      });
-
-      await getIt<Dio>().post('/Pet/$petId/photo', data: formData);
-      log("[PetProvider]: تم تحديث صورة الحيوان بنجاح على السيرفر.");
-    } catch (e) {
-      log("[PetProvider]: فشل تحديث الصورة: $e");
-      throw Exception("photo_upload_failed");
-    }
-  }
-
-  // ==========================================
-  // 5. تعديل بيانات الحيوان
-  // ==========================================
-  Future<void> updatePetInfo(
-    BuildContext context,
-    String petId,
-    Map<String, dynamic> updatedData,
-  ) async {
-    _isAddingPet = true;
-    notifyListeners();
-
-    try {
-      await getIt<PetService>().updatePet(petId, updatedData);
-
-      if (context.mounted) {
-        await fetchMyPets(context);
-      }
-
-      log("[PetProvider]: تم تعديل بيانات الحيوان بنجاح.");
-    } catch (e) {
-      if (e is DioException) {
-        log("[PetProvider]: Dio Error Status: ${e.response?.statusCode}");
-        log("[PetProvider]: Dio Error Data: ${e.response?.data}");
-      }
-      log("[PetProvider]: فشل التعديل: $e");
-      throw Exception("failed_to_update");
-    } finally {
-      _isAddingPet = false;
-      notifyListeners();
-    }
-  }
-
-  // ==========================================
-  // 6. مسح الحيوان
-  // ==========================================
-  Future<void> deletePet(String petId) async {
-    int? parsedId = int.tryParse(petId.trim());
-    if (parsedId == null) throw Exception("invalid_id");
-
-    try {
-      await getIt<PetService>()
-          .deletePet(parsedId)
-          .timeout(
-            const Duration(seconds: 5),
-            onTimeout: () {
-              throw Exception("timeout");
-            },
-          );
-
-      _pets.removeWhere((p) => p.id == petId);
-      notifyListeners();
-    } catch (e) {
-      log("[PetProvider]: فشل الحذف: $e");
-      throw Exception("failed_to_delete");
-    }
-  }
-
-  // ==========================================
-  // 7. عرض بروفايل الحيوان
-  // ==========================================
+  // Pet profile (moves to its own Cubit in the next slice).
   Future<void> fetchPetProfile(String petId) async {
     final currentId =
         _currentPetProfile?['id']?.toString() ??
@@ -241,19 +91,16 @@ class PetProvider extends ChangeNotifier {
       final response = await getIt<PetService>().getPetProfile(petId);
 
       _currentPetProfile = response.data['data'] ?? response.data;
-      log("[PetProvider]: تم جلب بروفايل الحيوان الشامل بنجاح.");
+      log("[PetProvider]: pet profile loaded.");
     } catch (e) {
-      log("[PetProvider]: فشل جلب بروفايل الحيوان: $e");
+      log("[PetProvider]: loading the pet profile failed: $e");
     } finally {
       _isLoading = false;
       notifyListeners();
     }
   }
 
-  // ==========================================
-  // 8. محاكاة ربط الطوق محلياً (عشان يسمع في الداشبورد)
-  // ==========================================
-
+  // Collar link is local only for now (Phase 7).
   void linkCollarLocally(dynamic petId, String collarId) {
     final index = _pets.indexWhere((p) => p.id.toString() == petId.toString());
     if (index != -1) {
@@ -290,7 +137,7 @@ class PetProvider extends ChangeNotifier {
         notifyListeners();
       }
     } catch (e) {
-      log("[PetProvider]: خطأ أثناء مزامنة الأطواق المحلية: $e");
+      log("[PetProvider]: syncing local collars failed: $e");
     }
   }
 }

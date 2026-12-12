@@ -2,12 +2,13 @@ import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/widgets/back_button.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -19,6 +20,8 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart'
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PetProfileScreen extends StatefulWidget {
   final PetModel pet;
@@ -85,7 +88,7 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                 SizedBox(height: 12.h),
 
                 // ==========================================
-                // 1. حالة التحميل (استخدمنا isInitialLoading)
+                // 1. Loading state
                 // ==========================================
                 if (isInitialLoading)
                   Expanded(
@@ -95,9 +98,7 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                       ),
                     ),
                   )
-                // ==========================================
-                // 2. عرض الداتا (شيلنا شاشة الإيرور خالص)
-                // ==========================================
+                // The data view (no separate error screen).
                 else
                   Expanded(
                     child: RefreshIndicator(
@@ -160,14 +161,33 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                                                       });
 
                                                       try {
-                                                        await context
-                                                            .read<PetProvider>()
-                                                            .uploadPetPhoto(
-                                                              widget.pet.id,
-                                                              file,
-                                                            );
-
+                                                        final errorKey =
+                                                            await context
+                                                                .read<
+                                                                  PetActionsCubit
+                                                                >()
+                                                                .changePhoto(
+                                                                  widget.pet.id,
+                                                                  file,
+                                                                );
                                                         if (!context.mounted) {
+                                                          return;
+                                                        }
+
+                                                        if (errorKey != null) {
+                                                          setState(
+                                                            () =>
+                                                                _localPetImage =
+                                                                    null,
+                                                          );
+                                                          showSnackBar(
+                                                            context,
+                                                            imageUploadErrorMessage(
+                                                              context,
+                                                              errorKey,
+                                                            ),
+                                                            isError: true,
+                                                          );
                                                           return;
                                                         }
 
@@ -176,7 +196,6 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                                                             .fetchPetProfile(
                                                               widget.pet.id,
                                                             );
-
                                                         if (!context.mounted) {
                                                           return;
                                                         }
@@ -185,19 +204,6 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                                                           context,
                                                           l10n.imageUpdated,
                                                           isError: false,
-                                                        );
-                                                      } catch (e) {
-                                                        setState(() {
-                                                          _localPetImage = null;
-                                                        });
-
-                                                        if (!context.mounted) {
-                                                          return;
-                                                        }
-                                                        showSnackBar(
-                                                          context,
-                                                          l10n.unexpectedError,
-                                                          isError: true,
                                                         );
                                                       } finally {
                                                         if (mounted) {
@@ -251,13 +257,13 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                             ),
                             SizedBox(height: 8.h),
 
-                            // 1. السجل الطبي
+                            // 1. Medical record
                             LatestMedicalRecordCard(
                               records: medicalRecords,
                               showOnlyLatest: false,
                             ),
 
-                            // 2. المواعيد القادمة
+                            // 2. Upcoming appointments
                             UpcomingAppointmentCard(
                               appointments: upcomingAppointments,
                               showOnlyNext: false,

@@ -3,7 +3,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 

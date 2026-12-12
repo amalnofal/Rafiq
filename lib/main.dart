@@ -44,6 +44,7 @@ import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/layout/main_layout.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<ScaffoldMessengerState> snackbarKey =
@@ -118,6 +119,7 @@ void main() async {
         BlocProvider.value(value: getIt<SessionCubit>()),
         BlocProvider.value(value: getIt<ProfileCubit>()),
         BlocProvider.value(value: getIt<ProfileImagesCubit>()),
+        BlocProvider.value(value: getIt<PetActionsCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),

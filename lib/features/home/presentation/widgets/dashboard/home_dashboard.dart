@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/location_detailed_card.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/latest_medical_record_card.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/upcoming_appointment_card.dart';

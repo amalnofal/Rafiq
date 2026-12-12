@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PetInfoCard extends StatelessWidget {

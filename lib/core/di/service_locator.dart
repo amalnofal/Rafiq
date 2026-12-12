@@ -44,6 +44,10 @@ import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.da
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/delete_account_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:rafiq/features/pets/data/datasources/pet_remote_data_source.dart';
+import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
+import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -76,6 +80,12 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => ProfileRepository(getIt(), getIt()));
   getIt.registerLazySingleton(() => ProfileCubit(getIt()));
   getIt.registerLazySingleton(() => ProfileImagesCubit(getIt(), getIt()));
+
+  getIt.registerLazySingleton(() => PetRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<PetRepository>(
+    () => PetRepositoryImpl(getIt()),
+  );
+  getIt.registerLazySingleton(() => PetActionsCubit(getIt(), getIt()));
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());
   getIt.registerLazySingleton(() => SettingsCubit(getIt()));

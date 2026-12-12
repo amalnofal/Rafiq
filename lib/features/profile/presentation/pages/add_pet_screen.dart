@@ -1,13 +1,11 @@
-import 'dart:developer';
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/auth/presentation/widgets/custom_date_picker.dart';
@@ -17,6 +15,10 @@ import 'package:rafiq/features/auth/presentation/widgets/custom_gender_selector.
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_specs_row.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_type_selector.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_input.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class AddPetScreen extends StatefulWidget {
   final PetModel? petToEdit;
@@ -71,27 +73,18 @@ class _AddPetScreenState extends State<AddPetScreen> {
   }
 
   Future<void> _loadPetFullDetails() async {
-    try {
-      final fullPetData = await context.read<PetProvider>().fetchPetForEdit(
-        widget.petToEdit!.id,
-      );
+    final fullPetData = await context.read<PetActionsCubit>().loadForEdit(
+      widget.petToEdit!.id,
+    );
+    if (!mounted) return;
 
-      if (mounted) {
-        setState(() {
-          _fillFields(fullPetData);
-          _isFetchingDetails = false;
-        });
-        log("[AddPetScreen]: Data synced with Edit-View successfully.");
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _isFetchingDetails = false);
-        log("[AddPetScreen]: Failed to sync with Edit-View: $e");
-      }
-    }
+    setState(() {
+      if (fullPetData != null) _fillFields(fullPetData);
+      _isFetchingDetails = false;
+    });
   }
 
-  void _fillFields(PetModel pet) {
+  void _fillFields(PetEntity pet) {
     _nameController.text = pet.name;
     _breedController.text = pet.breed;
     _colorController.text = pet.color;
@@ -125,7 +118,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    final isAdding = context.watch<PetProvider>().isAddingPet;
+    final isAdding = context.watch<PetActionsCubit>().state.isBusy;
 
     return RafiqScaffold(
       appBar: AppBar(
@@ -262,7 +255,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
 
                         SizedBox(height: 24.h),
 
-                        // زرار الحفظ
+                        // Save button
                         CustomButton(
                           title: widget.petToEdit == null
                               ? l10n.addPetBtn
@@ -294,35 +287,45 @@ class _AddPetScreenState extends State<AddPetScreen> {
         _genderError == null &&
         _weightError == null &&
         _selectedDate != null) {
-      final petData = {
-        "name": _nameController.text.trim(),
-        "type": _selectedType,
-        "breed": _breedController.text.trim(),
-        "dob": _selectedDate,
-        "gender": _selectedGender,
-        "weight": currentWeight,
-        "color": _colorController.text.trim(),
-      };
+      final input = PetInput(
+        name: _nameController.text.trim(),
+        type: _selectedType!,
+        gender: _selectedGender!,
+        breed: _breedController.text.trim(),
+        dob: _selectedDate!,
+        weight: currentWeight,
+        color: _colorController.text.trim(),
+      );
 
-      if (widget.petToEdit == null) {
-        await context.read<PetProvider>().addPet(context, petData, _petImage);
+      final petToEdit = widget.petToEdit;
+      // In edit mode the old local photo is not uploaded again.
+      final photo = (petToEdit != null && _petImage?.path == petToEdit.imageUrl)
+          ? null
+          : _petImage;
 
-        if (mounted) {
-          showSnackBar(context, l10n.addPetSuccess, isError: false);
-          Navigator.pop(context, true);
-        }
-      } else {
-        await context.read<PetProvider>().updatePetInfo(
+      final result = await context.read<PetActionsCubit>().save(
+        input,
+        petId: petToEdit?.id,
+        photo: photo,
+      );
+      if (!mounted) return;
+
+      final errorKey = result.errorKey;
+      if (errorKey != null) {
+        showSnackBar(
           context,
-          widget.petToEdit!.id,
-          petData,
+          imageUploadErrorMessage(context, errorKey),
+          isError: true,
         );
-
-        if (mounted) {
-          showSnackBar(context, l10n.save_changes, isError: false);
-          Navigator.pop(context, true);
-        }
+      } else {
+        showSnackBar(
+          context,
+          petToEdit == null ? l10n.addPetSuccess : l10n.save_changes,
+          isError: false,
+        );
       }
+      // The pet exists on the server, even if only its photo failed.
+      if (result.saved) Navigator.pop(context, true);
     }
   }
 }

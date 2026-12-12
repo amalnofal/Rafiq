@@ -2,17 +2,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_pet_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/pet_profile_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PetCard extends StatelessWidget {
   final PetModel pet;
@@ -71,19 +72,13 @@ class PetCard extends StatelessWidget {
                       context,
                       details.globalPosition,
 
-                      onEdit: () async {
-                        final result = await Navigator.push(
+                      onEdit: () {
+                        Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => AddPetScreen(petToEdit: pet),
                           ),
                         );
-
-                        if (result == true && context.mounted) {
-                          await context.read<PetProvider>().fetchMyPets(
-                            context,
-                          );
-                        }
                       },
                       onDelete: () {
                         showDialog(
@@ -107,29 +102,21 @@ class PetCard extends StatelessWidget {
                                       const Center(child: LoadingOverlay()),
                                 );
 
-                                try {
-                                  await context.read<PetProvider>().deletePet(
-                                    pet.id,
+                                final errorKey = await context
+                                    .read<PetActionsCubit>()
+                                    .delete(pet.id);
+
+                                navigator.pop();
+                                if (!context.mounted) return;
+
+                                if (errorKey == null) {
+                                  showSnackBar(context, l10n.removePetSuccess);
+                                } else {
+                                  showSnackBar(
+                                    context,
+                                    imageUploadErrorMessage(context, errorKey),
+                                    isError: true,
                                   );
-
-                                  navigator.pop();
-
-                                  if (context.mounted) {
-                                    showSnackBar(
-                                      context,
-                                      l10n.removePetSuccess,
-                                    );
-                                  }
-                                } catch (e) {
-                                  navigator.pop();
-
-                                  if (context.mounted) {
-                                    showSnackBar(
-                                      context,
-                                      l10n.unexpectedError,
-                                      isError: true,
-                                    );
-                                  }
                                 }
                               },
                             );

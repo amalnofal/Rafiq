@@ -1,43 +1,18 @@
-class PetModel {
-  final String id;
-  final String name;
-  final int type;
-  final int gender;
-  final double weight;
-  final String breed;
-  final String color;
-  final DateTime dob;
-  final String? imageUrl;
-  final String? collarId;
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 
-  // حقول إضافية للمواعيد والتذكيرات
-  final String lastVaccine;
-  final String lastVaccineDate;
-  final String nextAppointment;
-  final String nextAppointmentDate;
-  final String reminderTitle;
-  final String reminderDesc;
-
-  PetModel({
-    required this.id,
-    required this.name,
-    required this.type,
-    required this.breed,
-    required this.gender,
-    required this.weight,
-    required this.color,
-    required this.dob,
-    this.imageUrl,
-    this.collarId,
-    this.lastVaccine = "",
-    this.lastVaccineDate = "",
-    this.nextAppointment = "",
-    this.nextAppointmentDate = "",
-    this.reminderTitle = "",
-    this.reminderDesc = "",
+class PetModel extends PetEntity {
+  const PetModel({
+    required super.id,
+    required super.name,
+    required super.type,
+    required super.gender,
+    required super.weight,
+    required super.breed,
+    required super.color,
+    required super.dob,
+    super.imageUrl,
+    super.collarId,
   });
-
-  bool get hasImage => imageUrl != null && imageUrl!.isNotEmpty;
 
   factory PetModel.fromJson(Map<String, dynamic> json) {
     int safeInt(dynamic val) {
@@ -49,14 +24,14 @@ class PetModel {
 
         final lower = val.toLowerCase().trim();
 
-        // ظبط أرقام الأنواع
+        // Pet type ids
         if (lower == 'dog') return 1;
         if (lower == 'cat') return 2;
         if (lower == 'bird') return 3;
         if (lower == 'rabbit') return 4;
         if (lower == 'turtle') return 5;
 
-        // ظبط أرقام الجنس (1 للذكر، و 0 للأنثى)
+        // Gender ids: 1 male, 0 female
         if (lower == 'male') return 1;
         if (lower == 'female') return 0;
       }

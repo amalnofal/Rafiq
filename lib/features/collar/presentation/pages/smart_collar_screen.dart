@@ -8,7 +8,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/collar/presentation/widgets/smart_collar_card.dart';
-import 'package:rafiq/core/models/pet_model.dart';
+import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/features/collar/presentation/widgets/link_collar_dialog.dart';
 import 'collar_detail_screen.dart';
