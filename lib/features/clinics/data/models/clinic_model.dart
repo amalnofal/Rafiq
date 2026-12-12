@@ -1,48 +1,26 @@
-class ClinicModel {
-  final int id;
-  final String name;
-  final String specialization;
-  final String? description;
-  final String address;
-  final String phone;
-  final String? imageUrl;
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 
-  final String openingTime;
-  final String closingTime;
-  final Map<String, bool> workingDays;
-
-  final String? doctorId;
-  final String? doctorName;
-  final String? doctorProfilePhotoUrl;
-  final String? doctorSpecialization;
-  final String? doctorSubSpecialization;
-
-  final double averageRating;
-  final int totalReviews;
-  final List<ReviewModel> reviews;
-
-  ClinicModel({
-    required this.id,
-    required this.name,
-    required this.specialization,
-    this.description,
-    required this.address,
-    required this.phone,
-    required this.openingTime,
-    required this.closingTime,
-    required this.workingDays,
-    this.imageUrl,
-    this.doctorId,
-    required this.doctorName,
-    this.doctorProfilePhotoUrl,
-    required this.doctorSpecialization,
-    required this.doctorSubSpecialization,
-    this.averageRating = 0.0,
-    this.totalReviews = 0,
-    this.reviews = const [],
+class ClinicModel extends ClinicEntity {
+  const ClinicModel({
+    required super.id,
+    required super.name,
+    required super.specialization,
+    required super.address,
+    required super.phone,
+    required super.openingTime,
+    required super.closingTime,
+    required super.workingDays,
+    super.description,
+    super.imageUrl,
+    super.doctorId,
+    super.doctorName,
+    super.doctorProfilePhotoUrl,
+    super.doctorSpecialization,
+    super.doctorSubSpecialization,
+    super.averageRating,
+    super.totalReviews,
+    super.reviews,
   });
-
-  bool get hasImage => imageUrl != null && imageUrl!.isNotEmpty;
 
   factory ClinicModel.fromJson(Map<String, dynamic> json) {
     return ClinicModel(
@@ -111,7 +89,8 @@ class ClinicModel {
     );
   }
 
-  Map<String, dynamic> toJson() {
+  /// Body for add/update clinic requests (not a cache format).
+  Map<String, dynamic> toRequestJson() {
     return {
       if (id != 0) 'id': id,
       'ClinicName': name,
@@ -133,28 +112,16 @@ class ClinicModel {
   }
 }
 
-// ==========================================
-// Review Model
-// ==========================================
-class ReviewModel {
-  final int id;
-  final String reviewerId;
-  final String userName;
-  final String? userImageUrl;
-  final double rating;
-  final String comment;
-  final String timeAgo;
-  final bool isOwner;
-
-  ReviewModel({
-    required this.id,
-    required this.reviewerId,
-    required this.userName,
-    this.userImageUrl,
-    required this.rating,
-    required this.comment,
-    required this.timeAgo,
-    this.isOwner = false,
+class ReviewModel extends ReviewEntity {
+  const ReviewModel({
+    required super.id,
+    required super.reviewerId,
+    required super.userName,
+    required super.rating,
+    required super.comment,
+    required super.timeAgo,
+    super.userImageUrl,
+    super.isOwner,
   });
 
   factory ReviewModel.fromJson(Map<String, dynamic> json) {

@@ -3,13 +3,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 
 class AvailableSlotsDialog extends StatelessWidget {
   final DateTime selectedDate;
   final List<AppointmentModel> dayAppointments;
-  final ClinicModel? clinic;
+  final ClinicEntity? clinic;
 
   const AvailableSlotsDialog({
     super.key,
@@ -18,7 +18,6 @@ class AvailableSlotsDialog extends StatelessWidget {
     this.clinic,
   });
 
-  // دالة توليد المواعيد (كل 30 دقيقة)
   List<DateTime> _generateAllSlots() {
     String openTime = clinic?.openingTime ?? "08:00";
     String closeTime = clinic?.closingTime ?? "22:00";
@@ -59,7 +58,6 @@ class AvailableSlotsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final slots = _generateAllSlots();
-    // عرض التاريخ زي الفيجما (مثال: 2 مارس)
     final dateFormatted = DateHelper.formatDayMonth(selectedDate, context);
 
     return Dialog(
@@ -77,23 +75,19 @@ class AvailableSlotsDialog extends StatelessWidget {
             DialogHeader(
               title: "${context.l10n.availableSlots} - $dateFormatted",
             ),
-            //=====================================
-            // 2. شبكة المواعيد (للعرض فقط)
-            // =====================================
             Flexible(
               child: Padding(
                 padding: EdgeInsets.all(20.w),
-                // استخدمنا GridView عشان يطلعوا 3 أعمدة متساوية بالظبط
                 child: GridView.builder(
                   shrinkWrap: true,
                   physics: const BouncingScrollPhysics(),
                   itemCount: slots.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3, // 3 أعمدة
-                    crossAxisSpacing: 10.w, // المسافة الأفقية
-                    mainAxisSpacing: 12.h, // المسافة الرأسية
+                    crossAxisCount: 3,
+                    crossAxisSpacing: 10.w,
+                    mainAxisSpacing: 12.h,
                     childAspectRatio:
-                        2.0, // نسبة العرض للطول عشان المستطيل يطلع مظبوط
+                        2.0,
                   ),
                   itemBuilder: (context, index) {
                     final slotTime = slots[index];
@@ -114,7 +108,6 @@ class AvailableSlotsDialog extends StatelessWidget {
                       context,
                     );
 
-                    // المربعات هنا Container للعرض فقط (بدون أي أزرار)
                     return Card(
                       elevation: 0,
                       child: Column(

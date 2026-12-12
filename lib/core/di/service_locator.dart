@@ -50,6 +50,13 @@ import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
+import 'package:rafiq/features/clinics/data/datasources/clinic_local_data_source.dart';
+import 'package:rafiq/features/clinics/data/datasources/clinic_remote_data_source.dart';
+import 'package:rafiq/features/clinics/data/repositories/clinic_repository_impl.dart';
+import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
+
 final getIt = GetIt.instance;
 
 Future<void> setupServiceLocator({
@@ -88,6 +95,16 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => PetActionsCubit(getIt(), getIt()));
   getIt.registerLazySingleton(() => PetsCubit(getIt(), getIt()));
   getIt.registerFactory(() => PetProfileCubit(getIt()));
+
+  getIt.registerLazySingleton(() => ClinicRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => ClinicLocalDataSource());
+  getIt.registerLazySingleton<ClinicRepository>(
+    () => ClinicRepositoryImpl(getIt(), getIt()),
+  );
+  getIt.registerFactory(() => ClinicsCubit(getIt()));
+  getIt.registerFactoryParam<ClinicDetailsCubit, int, void>(
+    (clinicId, _) => ClinicDetailsCubit(getIt(), clinicId: clinicId),
+  );
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());
   getIt.registerLazySingleton(() => SettingsCubit(getIt()));

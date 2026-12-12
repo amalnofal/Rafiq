@@ -8,14 +8,15 @@ import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ClinicReviewsList extends StatefulWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
 
   const ClinicReviewsList({super.key, required this.clinic});
 
@@ -46,7 +47,6 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
         final review = widget.clinic.reviews[index];
         final bool isMyReview = review.isOwner;
 
-        // تنسيق الوقت (منذ أسبوع مثلاً)
         String formattedTime = review.timeAgo;
         DateTime? parsedDate = DateTime.tryParse(review.timeAgo);
         if (parsedDate != null) {
@@ -62,21 +62,18 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 🚨 التعديل: غلفنا الصورة والاسم بـ Expanded و InkWell عشان يبقوا قابلين للضغط
                   Expanded(
                     child: InkWell(
                       onTap: () {
-                        // 1. بنجهز User Model مبدئي بالبيانات المتاحة من التقييم
                         final reviewUser = UserModel(
                           id: review.reviewerId,
                           firstName: review.userName,
                           lastName: "",
                           email: "",
-                          role: UserType.petOwner, // افتراضي
+                          role: UserType.petOwner,
                           photoUrl: review.userImageUrl,
                         );
 
-                        // 2. بنفتح شاشة البروفايل
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -90,11 +87,9 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                       borderRadius: BorderRadius.circular(8.r),
                       child: Row(
                         children: [
-                          // 1. الصورة الشخصية
                           NetworkAvatar(radius: 26, url: review.userImageUrl),
                           SizedBox(width: 12.w),
 
-                          // 2. الاسم والنجوم
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +143,6 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                     ),
                   ),
 
-                  // 3. المنيو (أقصى الشمال)
                   if (isMyReview) ...[
                     SizedBox(width: 8.w),
                     GestureDetector(
@@ -173,7 +167,6 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                 ],
               ),
 
-              // 4. التعليق
               if (review.comment.isNotEmpty)
                 Padding(
                   padding: EdgeInsetsDirectional.only(top: 4.h, start: 64.w),
@@ -191,8 +184,9 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
     );
   }
 
-  // دالة تعديل التقييم
-  void _showEditReviewSheet(BuildContext context, ReviewModel review) {
+    void _showEditReviewSheet(BuildContext context, ReviewEntity review) {
+    final provider = context.read<ClinicProvider>();
+    final details = context.read<ClinicDetailsCubit>();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -203,19 +197,20 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
         isEdit: true,
         onSubmit: (rating, comment) async {
           Navigator.pop(ctx);
-          await context.read<ClinicProvider>().updateReview(
+          final ok = await provider.updateReview(
             review.id,
-            widget.clinic.id,
             rating.toDouble(),
             comment,
           );
+          if (ok) await details.load();
         },
       ),
     );
   }
 
-  // دالة حذف التقييم
-  void _confirmDelete(BuildContext context, int reviewId) {
+    void _confirmDelete(BuildContext context, int reviewId) {
+    final provider = context.read<ClinicProvider>();
+    final details = context.read<ClinicDetailsCubit>();
     showDialog(
       context: context,
       builder: (ctx) => CustomInfoDialog(
@@ -224,11 +219,8 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
         confirmBtnText: "حذف",
         onConfirm: () async {
           Navigator.pop(ctx);
-          if (!mounted) return;
-          await context.read<ClinicProvider>().deleteReview(
-            reviewId,
-            widget.clinic.id,
-          );
+          final ok = await provider.deleteReview(reviewId);
+          if (ok) await details.load();
         },
       ),
     );

@@ -1,18 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 
 class ClinicInfo extends StatelessWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
   const ClinicInfo({super.key, required this.clinic});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // العنوان والمواعيد والتخصص
         IconTextRow(
           iconPath: "assets/icons/location.svg",
           text: clinic.address,

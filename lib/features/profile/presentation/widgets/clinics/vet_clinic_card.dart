@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/pages/clinic_profile_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 
@@ -33,8 +36,11 @@ class VetClinicCard extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (context) =>
-                  ClinicProfileScreen(clinic: clinic, isMe: isMe),
+              builder: (context) => BlocProvider(
+                create: (_) =>
+                    getIt<ClinicDetailsCubit>(param1: clinic.id)..load(),
+                child: ClinicProfileScreen(clinic: clinic, isMe: isMe),
+              ),
             ),
           );
         },

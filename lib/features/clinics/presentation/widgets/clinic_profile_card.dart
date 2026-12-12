@@ -6,7 +6,7 @@ import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
@@ -14,7 +14,7 @@ import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class ClinicProfileCard extends StatelessWidget {
-  final ClinicModel currentClinic;
+  final ClinicEntity currentClinic;
   final dynamic currentUser;
   final bool isMe;
 
@@ -77,7 +77,6 @@ class ClinicProfileCard extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
 
-            //  الجزء اللي اتعدل بتاع الدكتور عشان يفتح البروفايل
             InkWell(
               onTap: () {
                 if (currentClinic.doctorId != null &&
@@ -86,7 +85,6 @@ class ClinicProfileCard extends StatelessWidget {
                       currentUser != null &&
                       currentUser!.id == currentClinic.doctorId;
 
-                  // بنجهز User Model مبدئي (Dummy User)
                   final doctorUser = UserModel(
                     id: currentClinic.doctorId!,
                     firstName: currentClinic.doctorName ?? "Rafiq Vet",
@@ -98,7 +96,6 @@ class ClinicProfileCard extends StatelessWidget {
                     subSpecialization: currentClinic.doctorSubSpecialization,
                   );
 
-                  // بنفتح شاشة البروفايل مع تمرير القيمة الصحيحة لـ isMe
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -177,11 +174,9 @@ class ClinicProfileCard extends StatelessWidget {
               SizedBox(height: 16.h),
             ],
 
-            // العنوان والمواعيد والتخصص
             ClinicInfo(clinic: currentClinic),
             SizedBox(height: 16.h),
 
-            // أزرار الاتصال والحجز
             ClinicActionButtons(clinic: currentClinic),
           ],
         ),

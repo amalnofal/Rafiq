@@ -7,13 +7,13 @@ import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/book_clinic_appointment_dialog.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ClinicActionButtons extends StatelessWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
 
   const ClinicActionButtons({super.key, required this.clinic});
 

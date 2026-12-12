@@ -7,9 +7,6 @@ class ClinicService {
 
   ClinicService(this._dio);
 
-  // ==========================================
-  // إضافة عيادة جديدة
-  // ==========================================
   Future<Response> addClinic(Map<String, dynamic> data) async {
     try {
       FormData formData = FormData.fromMap(data);
@@ -22,9 +19,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // جلب بيانات العيادة الكاملة للتعديل
-  // ==========================================
   Future<Response> getClinicForEdit(String id) async {
     try {
       final response = await _dio.get('/Clinic/edit-view/$id');
@@ -36,9 +30,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // تعديل عيادة
-  // ==========================================
   Future<Response> updateClinic(String id, Map<String, dynamic> data) async {
     try {
       FormData formData = FormData.fromMap(data);
@@ -54,9 +45,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // رفع صورة العيادة
-  // ==========================================
   Future<void> uploadClinicPhoto(String clinicId, File file) async {
     try {
       String fileName = file.path.split('/').last;
@@ -71,9 +59,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // حذف عيادة
-  // ==========================================
   Future<Response> deleteClinic(String id) async {
     try {
       final response = await _dio.delete('/Clinic/delete-clinic/$id');
@@ -87,43 +72,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // جلب تفاصيل العيادة بالكامل (مع التقييمات)
-  // ==========================================
-  Future<Response> getClinicDetails(int clinicId) async {
-    try {
-      final response = await _dio.get('/Clinic/$clinicId');
-
-      log("✅ [ClinicService] Clinic Data from Backend: ${response.data}");
-      return response;
-    } on DioException catch (e) {
-      log("❌ [ClinicService] Get Details Error Body: ${e.response?.data}");
-      rethrow;
-    } catch (e) {
-      log("[ClinicService]: فشل جلب بيانات العيادة: $e");
-      rethrow;
-    }
-  }
-
-  // ==========================================
-  // جلب كل العيادات للزوار
-  // ==========================================
-  Future<Response> getAllClinics({int skip = 1, int take = 10}) async {
-    try {
-      final response = await _dio.get(
-        '/Clinic/all',
-        queryParameters: {'skip': skip, 'take': take},
-      );
-      return response;
-    } catch (e) {
-      log("[ClinicService]: فشل جلب كل العيادات: $e");
-      rethrow;
-    }
-  }
-
-  // ==========================================
-  // إضافة تقييم لعيادة
-  // =========================================
   Future<Response> addReview(Map<String, dynamic> data) async {
     try {
       FormData formData = FormData.fromMap(data);
@@ -137,9 +85,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // تعديل تقييم
-  // ==========================================
   Future<Response> updateReview(int reviewId, Map<String, dynamic> data) async {
     try {
       FormData formData = FormData.fromMap(data);
@@ -154,9 +99,6 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // حذف تقييم
-  // ==========================================
   Future<Response> deleteReview(int reviewId) async {
     try {
       final response = await _dio.delete('/Review/delete/$reviewId');
@@ -167,23 +109,4 @@ class ClinicService {
     }
   }
 
-  // ==========================================
-  // البحث عن عيادات بالاسم أو العنوان
-  // ==========================================
-  Future<Response> searchClinics(
-    String keyword, {
-    int skip = 1,
-    int take = 50,
-  }) async {
-    try {
-      final response = await _dio.get(
-        '/Clinic/search',
-        queryParameters: {'keyword': keyword, 'skip': skip, 'take': take},
-      );
-      return response;
-    } catch (e) {
-      log("[ClinicService]: فشل البحث عن عيادات: $e");
-      rethrow;
-    }
-  }
 }

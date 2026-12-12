@@ -8,7 +8,7 @@ import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_clinic_apppointment_dialog.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_pet_appointment_dialog.dart';
@@ -93,14 +93,14 @@ class _AppointmentCardState extends State<AppointmentCard> {
     } else {
       final clinicProvider = context.read<ClinicProvider>();
 
-      ClinicModel targetClinic;
+      ClinicEntity targetClinic;
 
       try {
         targetClinic = clinicProvider.clinics.firstWhere(
           (c) => c.id == widget.appointment.clinicId,
         );
       } catch (_) {
-        targetClinic = ClinicModel(
+        targetClinic = ClinicEntity(
           id: widget.appointment.clinicId ?? 0,
           name: widget.appointment.clinicName ?? "عيادة بيطرية",
           address: widget.appointment.clinicAddress ?? "",

@@ -5,12 +5,12 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
 
 class ClinicCard extends StatelessWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
   final VoidCallback onTap;
 
   const ClinicCard({super.key, required this.clinic, required this.onTap});
@@ -26,7 +26,6 @@ class ClinicCard extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: 4.h, vertical: 8.h),
         child: Column(
           children: [
-            //  1. صورة العيادة فوق
             ClipRRect(
               borderRadius: BorderRadius.vertical(
                 top: Radius.circular(AppDimensions.radius),
@@ -46,7 +45,6 @@ class ClinicCard extends StatelessWidget {
               ),
             ),
 
-            // 2. تفاصيل العيادة
             Padding(
               padding: EdgeInsets.all(16.r),
               child: Column(
@@ -62,7 +60,6 @@ class ClinicCard extends StatelessWidget {
                   ),
                   SizedBox(height: 8.h),
 
-                  // التقييم
                   Row(
                     children: [
                       SizedBox(height: 20.h),
@@ -94,12 +91,10 @@ class ClinicCard extends StatelessWidget {
                   ),
                   SizedBox(height: 10.h),
 
-                  // العنوان والمواعيد والتخصص
                   ClinicInfo(clinic: clinic),
 
                   SizedBox(height: 16.h),
 
-                  // 3. زراير الأكشن
                   ClinicActionButtons(clinic: clinic),
                 ],
               ),

@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -9,7 +12,8 @@ import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_profile_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_rating_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_reviews_list.dart';
@@ -17,8 +21,10 @@ import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
-class ClinicProfileScreen extends StatefulWidget {
-  final ClinicModel clinic;
+/// Needs a [ClinicDetailsCubit] above it (create one per push).
+class ClinicProfileScreen extends StatelessWidget {
+  /// Shown until the full data loads, and kept if the load fails.
+  final ClinicEntity clinic;
   final bool isMe;
 
   const ClinicProfileScreen({
@@ -28,37 +34,17 @@ class ClinicProfileScreen extends StatefulWidget {
   });
 
   @override
-  State<ClinicProfileScreen> createState() => _ClinicProfileScreenState();
-}
-
-class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _refreshData();
-    });
-  }
-
-  Future<void> _refreshData() async {
-    final clinicId = widget.clinic.id;
-
-    if (clinicId != 0) {
-      await context.read<ClinicProvider>().fetchClinicDetails(clinicId);
-    } else {
-      debugPrint("Warning: Clinic ID is invalid or empty");
-    }
-  }
-
-  @override
   Widget build(BuildContext context) {
     final currentUser = context.read<ProfileCubit>().user;
-    final clinicProvider = context.watch<ClinicProvider>();
+    final detailsState = context.watch<ClinicDetailsCubit>().state;
 
     final bool isInitialLoading =
-        clinicProvider.isLoading && clinicProvider.currentClinicDetails == null;
+        detailsState.isLoading && detailsState.details == null;
 
-    final currentClinic = clinicProvider.currentClinicDetails ?? widget.clinic;
+    final currentClinic = detailsState.details ?? clinic;
+    final localImage = context.select<ClinicProvider, File?>(
+      (p) => p.getLocalClinicImage(currentClinic.id),
+    );
 
     return RafiqScaffold(
       padding: EdgeInsets.zero,
@@ -81,7 +67,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
             : Stack(
                 children: [
                   RefreshIndicator(
-                    onRefresh: _refreshData,
+                    onRefresh: () => context.read<ClinicDetailsCubit>().load(),
                     color: Theme.of(context).colorScheme.primary,
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
@@ -92,9 +78,6 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                             children: [
                               Builder(
                                 builder: (context) {
-                                  final localImage = clinicProvider
-                                      .getLocalClinicImage(currentClinic.id);
-
                                   String? coverPath;
                                   if (localImage != null) {
                                     coverPath = localImage.path;
@@ -125,7 +108,7 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                                 },
                               ),
 
-                              if (widget.isMe)
+                              if (isMe)
                                 PositionedDirectional(
                                   top: 16.h,
                                   end: 16.w,
@@ -134,6 +117,10 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                                     "assets/icons/camera.svg",
                                     size: 35.h,
                                     onTap: () {
+                                      final provider = context
+                                          .read<ClinicProvider>();
+                                      final details = context
+                                          .read<ClinicDetailsCubit>();
                                       ImagePickerHelper.showOptionSheet(
                                         context,
                                         (file) async {
@@ -146,13 +133,12 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                                               ),
                                             );
 
-                                            await context
-                                                .read<ClinicProvider>()
-                                                .uploadClinicPhoto(
-                                                  context,
-                                                  currentClinic.id,
-                                                  file,
-                                                );
+                                            await provider.uploadClinicPhoto(
+                                              context,
+                                              currentClinic.id,
+                                              file,
+                                            );
+                                            await details.load();
 
                                             if (context.mounted) {
                                               Navigator.pop(context);
@@ -187,18 +173,17 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                                 child: const BackButtonWidget(),
                               ),
 
-                              // العنوان والمواعيد والتخصص
-                              ClinicProfileCard(
+                                                            ClinicProfileCard(
                                 currentClinic: currentClinic,
                                 currentUser: currentUser,
-                                isMe: widget.isMe,
+                                isMe: isMe,
                               ),
                             ],
                           ),
 
                           ClinicRatingCard(
                             clinic: currentClinic,
-                            isMe: widget.isMe,
+                            isMe: isMe,
                             isDoctor: currentUser?.role == UserType.vet,
                           ),
 
@@ -209,10 +194,6 @@ class _ClinicProfileScreenState extends State<ClinicProfileScreen> {
                       ),
                     ),
                   ),
-
-                  if (clinicProvider.isLoading &&
-                      clinicProvider.currentClinicDetails != null)
-                    const Positioned.fill(child: LoadingOverlay()),
                 ],
               ),
       ),

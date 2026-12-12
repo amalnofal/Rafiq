@@ -7,12 +7,13 @@ import 'package:rafiq/core/controller/clinic_provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class ClinicRatingCard extends StatelessWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
   final bool isMe;
   final bool isDoctor;
 
@@ -145,6 +146,8 @@ class ClinicRatingCard extends StatelessWidget {
                 height: 48.h,
                 fontWeight: FontWeight.w500,
                 onPressed: () {
+                  final provider = context.read<ClinicProvider>();
+                  final details = context.read<ClinicDetailsCubit>();
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
@@ -155,11 +158,12 @@ class ClinicRatingCard extends StatelessWidget {
                           Navigator.pop(context);
 
                           if (clinic.id != 0) {
-                            await context.read<ClinicProvider>().submitReview(
+                            final ok = await provider.submitReview(
                               clinic.id,
                               rating.toDouble(),
                               comment,
                             );
+                            if (ok) await details.load();
                           }
                         },
                       );

@@ -8,7 +8,7 @@ import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
-import 'package:rafiq/features/clinics/data/models/clinic_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
@@ -16,7 +16,7 @@ import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BookClinicAppointmentDialog extends StatefulWidget {
-  final ClinicModel clinic;
+  final ClinicEntity clinic;
   final AppointmentModel? appointment;
 
   const BookClinicAppointmentDialog({
@@ -62,9 +62,7 @@ class _BookClinicAppointmentDialogState
       return;
     }
 
-    // ==========================================
     // Appointment conflict check
-    // ==========================================
     final appointments = context.read<AppointmentProvider>().appointments;
     final hasConflict = appointments.any((app) {
       if (widget.appointment != null && app.id == widget.appointment!.id) {
@@ -113,7 +111,6 @@ class _BookClinicAppointmentDialogState
       );
       return;
     }
-    // ==========================================
 
     final finalAppointmentData = {
       ..._formData,
@@ -217,7 +214,6 @@ class _BookClinicAppointmentDialogState
                         ],
                       ),
 
-                      // ====================================
                       idKey: "PetId",
                       onDataReady: (data) => _formData = data,
                       middleContent: Column(
