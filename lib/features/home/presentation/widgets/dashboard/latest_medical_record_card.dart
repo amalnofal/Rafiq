@@ -6,9 +6,10 @@ import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/medical_record_item.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_visit.dart';
 
 class LatestMedicalRecordCard extends StatelessWidget {
-  final List<dynamic> records;
+  final List<PetVisit> records;
   final bool showOnlyLatest;
 
   const LatestMedicalRecordCard({
@@ -38,14 +39,18 @@ class LatestMedicalRecordCard extends StatelessWidget {
             const MedicalRecordItem(vaccineName: "", date: "")
           else if (showOnlyLatest)
             MedicalRecordItem(
-              vaccineName: records.first['visitReason']?.toString() ?? "",
-              date: DateHelper.formatRecordDateAndTime(records.first, context),
+              vaccineName: records.first.visitReason,
+              date: DateHelper.formatDateAndTime(
+                records.first.date,
+                records.first.time,
+                context,
+              ),
             )
           else
             ...records.map((rec) {
               return MedicalRecordItem(
-                vaccineName: rec['visitReason']?.toString() ?? "",
-                date: DateHelper.formatRecordDateAndTime(rec, context),
+                vaccineName: rec.visitReason,
+                date: DateHelper.formatDateAndTime(rec.date, rec.time, context),
               );
             }),
         ],

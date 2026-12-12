@@ -7,6 +7,7 @@ import 'package:rafiq/features/pets/data/datasources/pet_remote_data_source.dart
 import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_input.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_profile.dart';
 
 class PetRepositoryImpl implements PetRepository {
   PetRepositoryImpl(this._remote);
@@ -16,6 +17,10 @@ class PetRepositoryImpl implements PetRepository {
   @override
   Future<PetEntity> getPetForEdit(String petId) =>
       _guard(() => _remote.getPetForEdit(petId));
+
+  @override
+  Future<PetProfile> getPetProfile(String petId) =>
+      _guard(() => _remote.getPetProfile(petId));
 
   @override
   Future<String?> addPet(PetInput input) => _guard(() => _remote.addPet(input));

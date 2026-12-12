@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:intl/intl.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_input.dart';
+import 'package:rafiq/features/pets/data/models/pet_profile_model.dart';
 
 class PetRemoteDataSource {
   PetRemoteDataSource(this._dio);
@@ -15,6 +16,13 @@ class PetRemoteDataSource {
     final body = response.data;
     final data = (body is Map && body['data'] != null) ? body['data'] : body;
     return PetModel.fromJson(Map<String, dynamic>.from(data as Map));
+  }
+
+  Future<PetProfileModel> getPetProfile(String petId) async {
+    final response = await _dio.get('/Pet/$petId/profile');
+    final body = response.data;
+    final data = (body is Map && body['data'] != null) ? body['data'] : body;
+    return PetProfileModel.fromJson(Map<String, dynamic>.from(data as Map));
   }
 
   /// Returns the new pet id.

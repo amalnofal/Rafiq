@@ -7,6 +7,8 @@ import 'package:rafiq/features/community/presentation/pages/community_screen.dar
 import 'package:rafiq/features/collar/presentation/pages/smart_collar_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/layout/navigation_cubit.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
 class MainLayout extends StatelessWidget {
   const MainLayout({super.key});
@@ -21,8 +23,12 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => NavigationCubit(),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => NavigationCubit()),
+        // The pet profile shown on the home dashboard.
+        BlocProvider(create: (_) => getIt<PetProfileCubit>()),
+      ],
       child: BlocBuilder<NavigationCubit, int>(
         builder: (context, index) {
           final navigation = context.read<NavigationCubit>();

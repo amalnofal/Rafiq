@@ -5,9 +5,10 @@ import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/upcoming_appointment_item.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_visit.dart';
 
 class UpcomingAppointmentCard extends StatelessWidget {
-  final List<dynamic> appointments;
+  final List<PetVisit> appointments;
   final bool showOnlyNext;
 
   const UpcomingAppointmentCard({
@@ -40,17 +41,18 @@ class UpcomingAppointmentCard extends StatelessWidget {
             const UpcomingAppointmentItem(title: "", time: "")
           else if (showOnlyNext)
             UpcomingAppointmentItem(
-              title: appointments.first['visitReason']?.toString() ?? "",
-              time: DateHelper.formatRecordDateAndTime(
-                appointments.first,
+              title: appointments.first.visitReason,
+              time: DateHelper.formatDateAndTime(
+                appointments.first.date,
+                appointments.first.time,
                 context,
               ),
             )
           else
             ...appointments.map((app) {
               return UpcomingAppointmentItem(
-                title: app['visitReason']?.toString() ?? "",
-                time: DateHelper.formatRecordDateAndTime(app, context),
+                title: app.visitReason,
+                time: DateHelper.formatDateAndTime(app.date, app.time, context),
               );
             }),
         ],

@@ -3,12 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/features/pets/data/models/pet_model.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 import 'package:rafiq/core/widgets/back_button.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -24,7 +23,7 @@ import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PetProfileScreen extends StatefulWidget {
-  final PetModel pet;
+  final PetEntity pet;
   final bool isMe;
 
   const PetProfileScreen({super.key, required this.pet, this.isMe = true});
@@ -41,32 +40,20 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PetProvider>().fetchPetProfile(widget.pet.id);
+      context.read<PetProfileCubit>().load(widget.pet.id);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final petProvider = context.watch<PetProvider>();
+    final profileState = context.watch<PetProfileCubit>().state;
+    final profile = profileState.profile;
 
-    final isProfileLoading = petProvider.isLoading;
-    final profile = petProvider.currentPetProfile;
-    final upcomingAppointments = petProvider.upcomingAppointments;
-    final medicalRecords = petProvider.medicalRecords;
-
-    final isCurrentPetLoaded =
-        profile != null &&
-        (profile['petId']?.toString() == widget.pet.id ||
-            profile['id']?.toString() == widget.pet.id);
-
-    final isInitialLoading = isProfileLoading && !isCurrentPetLoaded;
-
-    PetModel displayPet = widget.pet;
-
-    if (isCurrentPetLoaded) {
-      displayPet = PetModel.fromJson(profile);
-    }
+    final isInitialLoading = profileState.isLoading && profile == null;
+    final PetEntity displayPet = profile?.pet ?? widget.pet;
+    final upcomingAppointments = profile?.upcomingAppointments ?? const [];
+    final medicalRecords = profile?.medicalRecords ?? const [];
 
     return RafiqScaffold(
       padding: EdgeInsets.symmetric(
@@ -104,7 +91,7 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                     child: RefreshIndicator(
                       onRefresh: () async {
                         if (context.mounted) {
-                          await context.read<PetProvider>().fetchPetProfile(
+                          await context.read<PetProfileCubit>().load(
                             widget.pet.id,
                           );
                         }
@@ -192,8 +179,10 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                                                         }
 
                                                         await context
-                                                            .read<PetProvider>()
-                                                            .fetchPetProfile(
+                                                            .read<
+                                                              PetProfileCubit
+                                                            >()
+                                                            .load(
                                                               widget.pet.id,
                                                             );
                                                         if (!context.mounted) {

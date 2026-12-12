@@ -9,6 +9,7 @@ import 'package:rafiq/features/home/presentation/widgets/empty_home/home_empty_s
 import 'package:rafiq/features/home/presentation/widgets/dashboard/home_dashboard.dart';
 import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -63,9 +64,9 @@ class _HomeScreenState extends State<HomeScreen> {
                 ? _selectedPetIndex
                 : 0;
 
-            final petId = petProvider.pets[indexToFetch].id;
-
-            await petProvider.fetchPetProfile(petId);
+            await context.read<PetProfileCubit>().load(
+              petProvider.pets[indexToFetch].id,
+            );
           }
         },
         child: SingleChildScrollView(
@@ -77,12 +78,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   pets: myPets,
                   currentPet: currentPet!,
                   onPetChanged: (index) {
+                    // The dashboard loads the profile of the new pet.
                     setState(() {
                       _selectedPetIndex = index;
                     });
-
-                    final petId = myPets[index].id;
-                    context.read<PetProvider>().fetchPetProfile(petId);
                   },
                 ),
         ),

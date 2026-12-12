@@ -14,7 +14,6 @@ import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/clinic_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/services/community_service.dart';
-import 'package:rafiq/core/services/pet_service.dart';
 import 'package:rafiq/core/services/store_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -48,6 +47,7 @@ import 'package:rafiq/features/pets/data/datasources/pet_remote_data_source.dart
 import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -55,7 +55,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => PetService(getIt()));
   getIt.registerLazySingleton(() => PetProvider());
   getIt.registerLazySingleton(() => ClinicService(getIt()));
   getIt.registerLazySingleton(() => ClinicProvider(getIt()));
@@ -86,6 +85,7 @@ Future<void> setupServiceLocator({
     () => PetRepositoryImpl(getIt()),
   );
   getIt.registerLazySingleton(() => PetActionsCubit(getIt(), getIt()));
+  getIt.registerFactory(() => PetProfileCubit(getIt()));
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());
   getIt.registerLazySingleton(() => SettingsCubit(getIt()));

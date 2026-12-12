@@ -14,6 +14,8 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart'
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
 class PetCard extends StatelessWidget {
   final PetModel pet;
@@ -40,7 +42,10 @@ class PetCard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => PetProfileScreen(pet: pet),
+                    builder: (_) => BlocProvider(
+                      create: (_) => getIt<PetProfileCubit>(),
+                      child: PetProfileScreen(pet: pet),
+                    ),
                   ),
                 );
               }

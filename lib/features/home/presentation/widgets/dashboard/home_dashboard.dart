@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/pet_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/location_detailed_card.dart';
@@ -11,6 +11,7 @@ import 'package:rafiq/features/home/presentation/widgets/dashboard/pets_carousel
 import 'package:rafiq/features/home/presentation/widgets/dashboard/pet_stats_row.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/no_collar_card.dart';
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_card.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
 class HomeDashboard extends StatefulWidget {
   final List<PetModel> pets;
@@ -35,7 +36,16 @@ class _HomeDashboardState extends State<HomeDashboard> {
   void initState() {
     super.initState();
     _collarProvider = context.read<CollarProvider>();
+    _loadPetProfile();
     _startPolling(widget.currentPet);
+  }
+
+  void _loadPetProfile() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<PetProfileCubit>().load(widget.currentPet.id);
+      }
+    });
   }
 
   void _startPolling(PetModel pet) {
@@ -53,6 +63,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
   @override
   void didUpdateWidget(covariant HomeDashboard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.currentPet.id != widget.currentPet.id) _loadPetProfile();
     final oldHasCollar =
         oldWidget.currentPet.collarId != null &&
         oldWidget.currentPet.collarId!.isNotEmpty;
@@ -75,7 +86,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final petProvider = context.watch<PetProvider>();
+    final petProfile = context.watch<PetProfileCubit>().state.profile;
     final collarProvider = context.watch<CollarProvider>();
 
     final bool hasCollar =
@@ -86,7 +97,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
       children: [
         SizedBox(height: 12.h),
 
-        // 1. الكاروسيل
+        // 1. Carousel
         PetsCarouselSection(
           pets: widget.pets,
           onPageChanged: (index) {
@@ -97,7 +108,7 @@ class _HomeDashboardState extends State<HomeDashboard> {
         ),
         SizedBox(height: 8.h),
 
-        // 2. كروت الطوق
+        // 2. Collar cards
         if (hasCollar) ...[
           const PetStatsRow(),
 
@@ -126,9 +137,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
           const NoCollarCard(),
         ],
 
-        // 3. السجلات والمواعيد
-        LatestMedicalRecordCard(records: petProvider.medicalRecords),
-        UpcomingAppointmentCard(appointments: petProvider.upcomingAppointments),
+        // 3. Records and appointments
+        LatestMedicalRecordCard(records: petProfile?.medicalRecords ?? const []),
+        UpcomingAppointmentCard(
+          appointments: petProfile?.upcomingAppointments ?? const [],
+        ),
       ],
     );
   }

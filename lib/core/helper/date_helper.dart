@@ -5,31 +5,31 @@ import 'package:timeago/timeago.dart' as timeago;
 
 class DateHelper {
   // ==========================================
-  // 1. تنسيق التاريخ (Date Formatting)
+  // 1. Date formatting
   // ==========================================
 
-  // تنسيق التاريخ الكامل (مثال: 11 مايو 2026)
+  // Full date (e.g. 11 May 2026)
   static String formatFullDate(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     String formatted = DateFormat('d MMMM yyyy', locale).format(date);
     return _convertToArabicNumerals(formatted);
   }
 
-  // تنسيق اليوم والشهر فقط (مثال: 5 مارس)
+  // Day and month only (e.g. 5 March)
   static String formatDayMonth(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     String formatted = DateFormat.MMMMd(locale).format(date);
     return _convertToArabicNumerals(formatted);
   }
 
-  // تنسيق الشهر والسنة فقط (مثال: يناير 2024)
+  // Month and year only (e.g. January 2024)
   static String formatYearMonth(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     String formatted = DateFormat.yMMMM(locale).format(date);
     return _convertToArabicNumerals(formatted);
   }
 
-  // دالة مساعدة لمنع تكرار كود تحويل الأرقام الهندية لإنجليزية
+  // Helper: converts Arabic-Indic digits to English digits
   static String _convertToArabicNumerals(String input) {
     return input.replaceAllMapped(RegExp(r'[٠-٩]'), (match) {
       const arabicNumbers = '٠١٢٣٤٥٦٧٨٩';
@@ -38,10 +38,10 @@ class DateHelper {
   }
 
   // ==========================================
-  // 2. تنسيق الوقت (Time Formatting)
+  // 2. Time formatting
   // ==========================================
 
-  // تحويل الوقت لتنسيق 12 ساعة (AM/PM) مترجم
+  // Converts a time to a localized 12-hour format (AM/PM)
   static String formatTime(String timeStr, BuildContext context) {
     try {
       final locale = Localizations.localeOf(context).languageCode;
@@ -52,13 +52,12 @@ class DateHelper {
     }
   }
 
-  // دالة مجمعة لتنسيق التاريخ والوقت للسجلات والمواعيد (مثال: 11 مايو 2026 - 10:30 ص)
-  static String formatRecordDateAndTime(dynamic data, BuildContext context) {
-    if (data == null) return "";
-    final rawDate = data['date']?.toString() ?? '';
-    final rawTime =
-        data['startTime']?.toString() ?? data['time']?.toString() ?? '';
-
+  // Formats a visit date and time, e.g. "11 May 2026  -  10:30 AM".
+  static String formatDateAndTime(
+    String rawDate,
+    String rawTime,
+    BuildContext context,
+  ) {
     String displayDate = rawDate;
     if (rawDate.isNotEmpty) {
       final parsedDate = DateTime.tryParse(rawDate.split('T')[0]);
@@ -78,16 +77,16 @@ class DateHelper {
   }
 
   // ==========================================
-  // 3. الوقت النسبي (Relative Time)
+  // 3. Relative time
   // ==========================================
 
-  // مثال: "منذ 5 دقائق"
+  // e.g. "5 minutes ago"
   static String timeAgo(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     return timeago.format(date, locale: locale);
   }
 
-  // الوقت النسبي المختصر ستايل انستجرام (مثال: 5د, 1س)
+  // Short relative time, Instagram style (e.g. 5m, 1h)
   static String timeAgoShort(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final difference = DateTime.now().difference(date);
@@ -113,10 +112,10 @@ class DateHelper {
   }
 
   // ==========================================
-  // 4. وظائف إضافية (Age, Working Days & Hours)
+  // 4. Extras (age, working days and hours)
   // ==========================================
 
-  // حساب العمر بشكل دقيق ومترجم (أيام، شهور، سنين)
+  // Exact, localized age (days, months, years)
   static String calculateAge(DateTime birthDate, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
@@ -124,7 +123,7 @@ class DateHelper {
     int years = now.year - birthDate.year;
     int months = now.month - birthDate.month;
 
-    // معالجة فرق الأيام والشهور
+    // Handle the day and month differences
     if (now.day < birthDate.day) months--;
     if (months < 0) {
       years--;
@@ -154,7 +153,7 @@ class DateHelper {
     }
   }
 
-  // تنسيق أيام العمل للعيادات (مثال: من الأحد إلى الخميس)
+  // Clinic working days (e.g. Sunday to Thursday)
   static String formatWorkingDays(
     Map<String, dynamic> daysMap,
     BuildContext context,
