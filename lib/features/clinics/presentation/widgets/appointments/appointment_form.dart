@@ -1,24 +1,28 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/core/widgets/custom_time_picker.dart';
 import 'package:rafiq/core/widgets/selection_chip.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/available_slots_cubit.dart';
 
 class AppointmentForm extends StatefulWidget {
   final GlobalKey<FormState> formKey;
-  final Function(Map<String, dynamic> data) onDataReady;
+
+  /// Called on every change with what the user filled so far. The caller adds
+  /// the ids (pet, clinic) and the phone.
+  final void Function(AppointmentInput input) onDataReady;
   final AppointmentEntity? appointment;
   final bool isClinicBooking;
 
   final Widget selectorWidget;
-  final dynamic selectedId;
-  final String idKey;
   final Widget? middleContent;
+
+  /// Needed when [isClinicBooking]: the clinic whose free times are shown.
   final int? clinicId;
 
   const AppointmentForm({
@@ -26,9 +30,7 @@ class AppointmentForm extends StatefulWidget {
     required this.formKey,
     required this.onDataReady,
     required this.selectorWidget,
-    required this.idKey,
     this.clinicId,
-    this.selectedId,
     this.appointment,
     this.middleContent,
     required this.isClinicBooking,
@@ -75,22 +77,15 @@ class _AppointmentFormState extends State<AppointmentForm> {
 
     if (widget.isClinicBooking && widget.clinicId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<AppointmentProvider>().fetchAvailableSlots(
+        context.read<AvailableSlotsCubit>().load(
           widget.clinicId!,
-          _apiDate,
+          _selectedDate!,
+          keepTime: widget.appointment?.time,
         );
       });
     }
 
     collectData();
-  }
-
-  @override
-  void didUpdateWidget(covariant AppointmentForm oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedId != widget.selectedId) {
-      collectData();
-    }
   }
 
   @override
@@ -117,28 +112,20 @@ class _AppointmentFormState extends State<AppointmentForm> {
     });
 
     if (widget.isClinicBooking && widget.clinicId != null) {
-      context.read<AppointmentProvider>().fetchAvailableSlots(
-        widget.clinicId!,
-        _apiDate,
-      );
+      context.read<AvailableSlotsCubit>().load(widget.clinicId!, pickedDate);
     }
     collectData();
   }
 
   void collectData() {
-    final Map<String, dynamic> data = {
-      "VisitReason": _reasonController.text.trim(),
-      "Date": _apiDate,
-      "StartTime": _timeController.text,
-      "DurationInMinutes": 30,
-      widget.idKey: widget.selectedId,
-    };
-
-    if (_notesController.text.trim().isNotEmpty) {
-      data["Notes"] = _notesController.text.trim();
-    }
-
-    widget.onDataReady(data);
+    widget.onDataReady(
+      AppointmentInput(
+        visitReason: _reasonController.text.trim(),
+        date: _apiDate,
+        startTime: _timeController.text,
+        notes: _notesController.text.trim(),
+      ),
+    );
   }
 
   Future<void> _pickTime() async {
@@ -259,83 +246,13 @@ class _AppointmentFormState extends State<AppointmentForm> {
               ],
             )
           else
-            Consumer<AppointmentProvider>(
-              builder: (context, provider, child) {
-                if (provider.isLoadingSlots) {
+            BlocBuilder<AvailableSlotsCubit, AvailableSlotsState>(
+              builder: (context, state) {
+                if (state.isLoading) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                List<String> allSlots = List.from(provider.availableSlots);
-
-                if (_selectedDate != null) {
-                  DateTime now = DateTime.now();
-                  bool isToday =
-                      _selectedDate!.year == now.year &&
-                      _selectedDate!.month == now.month &&
-                      _selectedDate!.day == now.day;
-
-                  if (isToday) {
-                    allSlots = allSlots.where((slot) {
-                      try {
-                        String cleanSlot = slot.trim().toLowerCase();
-
-                        bool isPM =
-                            cleanSlot.contains('pm') || cleanSlot.contains('م');
-                        bool isAM =
-                            cleanSlot.contains('am') || cleanSlot.contains('ص');
-
-                        String timeOnly = cleanSlot.replaceAll(
-                          RegExp(r'[^0-9:]'),
-                          '',
-                        );
-                        List<String> parts = timeOnly.split(':');
-
-                        if (parts.isNotEmpty) {
-                          int hour = int.tryParse(parts[0]) ?? 0;
-                          int minute = parts.length > 1
-                              ? (int.tryParse(parts[1]) ?? 0)
-                              : 0;
-
-                          if (isPM && hour < 12) {
-                            hour += 12;
-                          } else if (isAM && hour == 12) {
-                            hour = 0;
-                          }
-
-                          DateTime slotTime = DateTime(
-                            now.year,
-                            now.month,
-                            now.day,
-                            hour,
-                            minute,
-                          );
-
-                          return slotTime.isAfter(now);
-                        }
-                        return true;
-                      } catch (e) {
-                        return true;
-                      }
-                    }).toList();
-                  }
-                }
-
-                if (widget.appointment != null &&
-                    _timeController.text.isNotEmpty) {
-                  final currentTime = _timeController.text;
-
-                  bool exists = allSlots.any((s) {
-                    String sPrefix = s.length >= 5 ? s.substring(0, 5) : s;
-                    String cPrefix = currentTime.length >= 5
-                        ? currentTime.substring(0, 5)
-                        : currentTime;
-                    return sPrefix == cPrefix;
-                  });
-
-                  if (!exists) {
-                    allSlots.insert(0, currentTime);
-                  }
-                }
+                final allSlots = state.slots;
 
                 if (allSlots.isEmpty) {
                   return Text(

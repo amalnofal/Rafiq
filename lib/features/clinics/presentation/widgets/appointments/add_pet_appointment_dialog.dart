@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
@@ -24,7 +24,7 @@ class AddPetAppointmentDialog extends StatefulWidget {
 
 class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
   final _formKey = GlobalKey<FormState>();
-  Map<String, dynamic> _formData = {};
+  AppointmentInput? _input;
   bool _isLoading = false;
 
   String? _selectedPetId;
@@ -51,57 +51,19 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedPetId == null) {
+    final petId = int.tryParse(_selectedPetId ?? '');
+    final formInput = _input;
+    if (petId == null || formInput == null) {
       showSnackBar(context, context.l10n.selectPetLabel, isError: true);
       return;
     }
 
-    // Appointment conflict check (a session lasts 30 minutes)
-    final appointments = context.read<AppointmentsCubit>().state.appointments;
-    final hasConflict = appointments.any((app) {
-      // Ignore the current appointment in edit mode
-      if (widget.appointment != null && app.id == widget.appointment!.id) {
-        return false;
-      }
-
-      final appDate = app.date.split('T')[0];
-      final formDate = _formData["Date"] ?? "";
-      final isSameDate = appDate == formDate;
-
-      // A different day cannot conflict
-      if (!isSameDate) return false;
-
-      final isFinished =
-          app.status.isFinished;
-
-      // A finished or cancelled appointment cannot conflict
-      if (isFinished) return false;
-
-      final appTimeStr = app.time;
-      final formTimeStr = _formData["StartTime"] ?? "";
-
-      if (appTimeStr.isEmpty || formTimeStr.isEmpty) return false;
-
-      // Converts a time (hours and minutes) to total minutes
-      int timeToMinutes(String t) {
-        final parts = t.split(':');
-        if (parts.length >= 2) {
-          return (int.tryParse(parts[0]) ?? 0) * 60 +
-              (int.tryParse(parts[1]) ?? 0);
-        }
-        return 0;
-      }
-
-      final appMinutes = timeToMinutes(appTimeStr);
-      final formMinutes = timeToMinutes(formTimeStr);
-
-      // A session lasts 30 minutes: less than 30 minutes apart is a conflict
-      final isTimeConflict = (appMinutes - formMinutes).abs() < 30;
-
-      return isTimeConflict;
-    });
-
-    if (hasConflict) {
+    final input = formInput.copyWith(petId: petId);
+    final cubit = context.read<AppointmentsCubit>();
+    if (cubit.hasConflict(
+      input,
+      ignoreAppointmentId: widget.appointment?.id,
+    )) {
       showSnackBar(
         context,
         context.l10n.appointmentConflictError,
@@ -109,35 +71,30 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       );
       return;
     }
+
     setState(() => _isLoading = true);
+    final errorKey = await (widget.appointment == null
+        ? cubit.addPrivate(input)
+        : cubit.update(widget.appointment!.id, input));
+    if (!mounted) return;
+    setState(() => _isLoading = false);
 
-    try {
-      final provider = context.read<AppointmentProvider>();
-      final appointments = context.read<AppointmentsCubit>();
-
-      if (widget.appointment == null) {
-        await provider.addPrivateAppointment(_formData);
-      } else {
-        await provider.updateAppointment(widget.appointment!.id, _formData);
-      }
-      await appointments.load();
-
-      if (mounted) {
-        Navigator.pop(context);
-        showSnackBar(
-          context,
-          widget.appointment == null
-              ? context.l10n.appointmentAddedSuccess
-              : context.l10n.appointmentUpdatedSuccess,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    if (errorKey != null) {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
+      return;
     }
+
+    Navigator.pop(context);
+    showSnackBar(
+      context,
+      widget.appointment == null
+          ? context.l10n.appointmentAddedSuccess
+          : context.l10n.appointmentUpdatedSuccess,
+    );
   }
 
   @override
@@ -168,7 +125,6 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
                       isClinicBooking: false,
                       formKey: _formKey,
                       appointment: widget.appointment,
-                      selectedId: _selectedPetId,
                       selectorWidget: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -186,8 +142,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
                           ),
                         ],
                       ),
-                      idKey: "PetId",
-                      onDataReady: (data) => _formData = data,
+                      onDataReady: (input) => _input = input,
                     ),
                     SizedBox(height: 16.h),
                     // Save button

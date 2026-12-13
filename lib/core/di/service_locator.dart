@@ -1,13 +1,11 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
-import 'package:rafiq/core/services/appointment_service.dart';
 import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/services/community_service.dart';
@@ -56,7 +54,10 @@ import 'package:rafiq/features/clinics/data/repositories/appointment_repository_
 import 'package:rafiq/features/clinics/data/repositories/clinic_repository_impl.dart';
 import 'package:rafiq/features/clinics/domain/repositories/appointment_repository.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
+import 'package:rafiq/features/clinics/domain/usecases/check_appointment_conflict.dart';
+import 'package:rafiq/features/clinics/domain/usecases/filter_available_slots.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/available_slots_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
@@ -68,8 +69,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => AppointmentService(getIt()));
-  getIt.registerLazySingleton(() => AppointmentProvider());
   getIt.registerLazySingleton(() => CommunityService(getIt()));
   getIt.registerLazySingleton(() => CommunityProvider(getIt()));
   getIt.registerLazySingleton(() => ChatService(getIt<Dio>()));
@@ -109,7 +108,10 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<AppointmentRepository>(
     () => AppointmentRepositoryImpl(getIt(), getIt()),
   );
-  getIt.registerLazySingleton(() => AppointmentsCubit(getIt()));
+  getIt.registerLazySingleton(() => const CheckAppointmentConflict());
+  getIt.registerLazySingleton(() => const FilterAvailableSlots());
+  getIt.registerLazySingleton(() => AppointmentsCubit(getIt(), getIt()));
+  getIt.registerFactory(() => AvailableSlotsCubit(getIt(), getIt()));
   getIt.registerFactory(() => ClinicsCubit(getIt()));
   getIt.registerLazySingleton(() => ClinicActionsCubit(getIt(), getIt()));
   getIt.registerLazySingleton(() => MyClinicsCubit(getIt()));

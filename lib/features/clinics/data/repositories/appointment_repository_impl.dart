@@ -4,6 +4,7 @@ import 'package:rafiq/features/clinics/data/datasources/appointment_local_data_s
 import 'package:rafiq/features/clinics/data/datasources/appointment_remote_data_source.dart';
 import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/domain/repositories/appointment_repository.dart';
 
 class AppointmentRepositoryImpl implements AppointmentRepository {
@@ -46,6 +47,37 @@ class AppointmentRepositoryImpl implements AppointmentRepository {
   @override
   Future<void> delete(int appointmentId) =>
       _guard(() => _remote.delete(appointmentId));
+
+  @override
+  Future<void> addPrivateAppointment(AppointmentInput input) =>
+      _guard(() => _remote.addPrivateAppointment(input));
+
+  @override
+  Future<void> addDoctorClinicAppointment(AppointmentInput input) =>
+      _guard(() => _remote.addDoctorClinicAppointment(input));
+
+  @override
+  Future<void> bookClinicAppointment(
+    AppointmentInput input, {
+    bool approveAfterBooking = false,
+  }) => _guard(() async {
+    final newId = await _remote.bookClinicAppointment(input);
+    if (approveAfterBooking && newId != null) {
+      try {
+        await _remote.approve(newId);
+      } catch (_) {
+        // The booking is saved; it just stays Pending.
+      }
+    }
+  });
+
+  @override
+  Future<void> updateAppointment(int appointmentId, AppointmentInput input) =>
+      _guard(() => _remote.updateAppointment(appointmentId, input));
+
+  @override
+  Future<List<String>> getAvailableSlots(int clinicId, String date) =>
+      _guard(() => _remote.getAvailableSlots(clinicId, date));
 
   Future<T> _guard<T>(Future<T> Function() call) async {
     try {

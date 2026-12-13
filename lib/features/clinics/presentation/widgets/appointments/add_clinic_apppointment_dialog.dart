@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -24,7 +24,7 @@ class AddClinicApppointmentDialog extends StatefulWidget {
 class _AddClinicApppointmentDialogState
     extends State<AddClinicApppointmentDialog> {
   final _formKey = GlobalKey<FormState>();
-  Map<String, dynamic> _formData = {};
+  AppointmentInput? _input;
   bool _isLoading = false;
 
   int? _selectedClinicId;
@@ -51,50 +51,19 @@ class _AddClinicApppointmentDialogState
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedClinicId == null) {
+    final clinicId = _selectedClinicId;
+    final formInput = _input;
+    if (clinicId == null || formInput == null) {
       showSnackBar(context, context.l10n.selectClinicLabel, isError: true);
       return;
     }
 
-    final appointments = context.read<AppointmentsCubit>().state.appointments;
-    final hasConflict = appointments.any((app) {
-      if (widget.appointment != null && app.id == widget.appointment!.id) {
-        return false;
-      }
-
-      final appDate = app.date.split('T')[0];
-      final formDate = _formData["Date"] ?? "";
-      final isSameDate = appDate == formDate;
-
-      if (!isSameDate) return false;
-
-      final isFinished =
-          app.status.isFinished;
-      
-      if (isFinished) return false;
-
-      final appTimeStr = app.time; 
-      final formTimeStr = _formData["StartTime"] ?? "";
-
-      if (appTimeStr.isEmpty || formTimeStr.isEmpty) return false;
-
-      int timeToMinutes(String t) {
-        final parts = t.split(':');
-        if (parts.length >= 2) {
-          return (int.tryParse(parts[0]) ?? 0) * 60 + (int.tryParse(parts[1]) ?? 0);
-        }
-        return 0;
-      }
-
-      final appMinutes = timeToMinutes(appTimeStr);
-      final formMinutes = timeToMinutes(formTimeStr);
-
-      final isTimeConflict = (appMinutes - formMinutes).abs() < 30;
-
-      return isTimeConflict;
-    });
-
-    if (hasConflict) {
+    final input = formInput.copyWith(clinicId: clinicId);
+    final cubit = context.read<AppointmentsCubit>();
+    if (cubit.hasConflict(
+      input,
+      ignoreAppointmentId: widget.appointment?.id,
+    )) {
       showSnackBar(
         context,
         context.l10n.appointmentConflictError,
@@ -104,36 +73,28 @@ class _AddClinicApppointmentDialogState
     }
 
     setState(() => _isLoading = true);
+    final errorKey = await (widget.appointment == null
+        ? cubit.addDoctorBlock(input)
+        : cubit.update(widget.appointment!.id, input));
+    if (!mounted) return;
+    setState(() => _isLoading = false);
 
-    try {
-      final finalData = Map<String, dynamic>.from(_formData);
-
-      final provider = context.read<AppointmentProvider>();
-      final appointments = context.read<AppointmentsCubit>();
-
-      if (widget.appointment == null) {
-        await provider.createDoctorClinicAppointment(finalData);
-      } else {
-        await provider.updateAppointment(widget.appointment!.id, finalData);
-      }
-      await appointments.load();
-
-      if (mounted) {
-        Navigator.pop(context);
-        showSnackBar(
-          context,
-          widget.appointment == null
-              ? context.l10n.appointmentAddedSuccess
-              : context.l10n.appointmentUpdatedSuccess,
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    if (errorKey != null) {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
+      return;
     }
+
+    Navigator.pop(context);
+    showSnackBar(
+      context,
+      widget.appointment == null
+          ? context.l10n.appointmentAddedSuccess
+          : context.l10n.appointmentUpdatedSuccess,
+    );
   }
 
   Widget _buildClinicSelector() {
@@ -235,10 +196,8 @@ class _AddClinicApppointmentDialogState
                       isClinicBooking: false,
                       formKey: _formKey,
                       appointment: widget.appointment,
-                      selectedId: _selectedClinicId?.toString(),
                       selectorWidget: _buildClinicSelector(),
-                      idKey: "ClinicId",
-                      onDataReady: (data) => _formData = data,
+                      onDataReady: (input) => _input = input,
                     ),
                     SizedBox(height: 16.h),
                     CustomButton(

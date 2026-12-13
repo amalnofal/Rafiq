@@ -7,7 +7,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
@@ -112,7 +111,6 @@ void main() async {
       child: MultiProvider(
         providers: [
           ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
-          ChangeNotifierProvider(create: (_) => getIt<AppointmentProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CollarProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<StoreProvider>()),
         ],

@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/available_slots_cubit.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
@@ -34,7 +37,7 @@ class BookClinicAppointmentDialog extends StatefulWidget {
 class _BookClinicAppointmentDialogState
     extends State<BookClinicAppointmentDialog> {
   final _formKey = GlobalKey<FormState>();
-  Map<String, dynamic> _formData = {};
+  AppointmentInput? _input;
   bool _isLoading = false;
 
   String? _selectedPetId;
@@ -58,52 +61,23 @@ class _BookClinicAppointmentDialogState
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (_selectedPetId == null) {
+    final petId = int.tryParse(_selectedPetId ?? '');
+    final formInput = _input;
+    if (petId == null || formInput == null) {
       showSnackBar(context, context.l10n.selectPetLabel, isError: true);
       return;
     }
 
-    // Appointment conflict check
-    final appointments = context.read<AppointmentsCubit>().state.appointments;
-    final hasConflict = appointments.any((app) {
-      if (widget.appointment != null && app.id == widget.appointment!.id) {
-        return false;
-      }
-
-      final appDate = app.date.split('T')[0];
-      final formDate = _formData["Date"] ?? "";
-      final isSameDate = appDate == formDate;
-
-      if (!isSameDate) return false;
-
-      final isFinished =
-          app.status.isFinished;
-
-      if (isFinished) return false;
-
-      final appTimeStr = app.time;
-      final formTimeStr = _formData["StartTime"] ?? "";
-
-      if (appTimeStr.isEmpty || formTimeStr.isEmpty) return false;
-
-      int timeToMinutes(String t) {
-        final parts = t.split(':');
-        if (parts.length >= 2) {
-          return (int.tryParse(parts[0]) ?? 0) * 60 +
-              (int.tryParse(parts[1]) ?? 0);
-        }
-        return 0;
-      }
-
-      final appMinutes = timeToMinutes(appTimeStr);
-      final formMinutes = timeToMinutes(formTimeStr);
-
-      final isTimeConflict = (appMinutes - formMinutes).abs() < 30;
-
-      return isTimeConflict;
-    });
-
-    if (hasConflict) {
+    final input = formInput.copyWith(
+      petId: petId,
+      clinicId: widget.clinic.id,
+      phoneNumber: _phoneController.text.trim(),
+    );
+    final cubit = context.read<AppointmentsCubit>();
+    if (cubit.hasConflict(
+      input,
+      ignoreAppointmentId: widget.appointment?.id,
+    )) {
       showSnackBar(
         context,
         context.l10n.appointmentConflictError,
@@ -112,47 +86,44 @@ class _BookClinicAppointmentDialogState
       return;
     }
 
-    final finalAppointmentData = {
-      ..._formData,
-      "ClinicId": widget.clinic.id,
-      "PetId": int.tryParse(_selectedPetId!) ?? 0,
-      "PhoneNumber": _phoneController.text.trim(),
-    };
+    final isOwnClinic = context.read<MyClinicsCubit>().state.clinics.any(
+      (c) => c.id == widget.clinic.id,
+    );
 
     setState(() => _isLoading = true);
+    final errorKey = await (widget.appointment == null
+        ? cubit.bookClinic(input, isOwnClinic: isOwnClinic)
+        : cubit.update(widget.appointment!.id, input));
+    if (!mounted) return;
+    setState(() => _isLoading = false);
 
-    try {
-      final provider = context.read<AppointmentProvider>();
-      final appointments = context.read<AppointmentsCubit>();
-
-      if (widget.appointment != null) {
-        await provider.updateAppointment(
-          widget.appointment!.id,
-          finalAppointmentData,
-        );
-        if (mounted) {
-          showSnackBar(context, context.l10n.appointmentUpdatedSuccess);
-        }
-      } else {
-        await provider.bookClinicAppointment(finalAppointmentData);
-        if (mounted) {
-          showSnackBar(context, context.l10n.appointmentBookingSuccess);
-        }
-      }
-      await appointments.load();
-
-      if (mounted) Navigator.pop(context);
-    } catch (e) {
-      if (mounted) {
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+    if (errorKey != null) {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
+      return;
     }
+
+    Navigator.pop(context);
+    showSnackBar(
+      context,
+      widget.appointment == null
+          ? context.l10n.appointmentBookingSuccess
+          : context.l10n.appointmentUpdatedSuccess,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<AvailableSlotsCubit>(),
+      child: _buildDialog(context),
+    );
+  }
+
+  Widget _buildDialog(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
@@ -180,7 +151,6 @@ class _BookClinicAppointmentDialogState
                     AppointmentForm(
                       formKey: _formKey,
                       appointment: widget.appointment,
-                      selectedId: _selectedPetId,
                       clinicId: widget.clinic.id,
 
                       selectorWidget: Column(
@@ -216,8 +186,7 @@ class _BookClinicAppointmentDialogState
                         ],
                       ),
 
-                      idKey: "PetId",
-                      onDataReady: (data) => _formData = data,
+                      onDataReady: (input) => _input = input,
                       middleContent: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
