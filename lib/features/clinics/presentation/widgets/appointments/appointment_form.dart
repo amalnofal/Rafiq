@@ -7,12 +7,12 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/core/widgets/custom_time_picker.dart';
 import 'package:rafiq/core/widgets/selection_chip.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 
 class AppointmentForm extends StatefulWidget {
   final GlobalKey<FormState> formKey;
   final Function(Map<String, dynamic> data) onDataReady;
-  final AppointmentModel? appointment;
+  final AppointmentEntity? appointment;
   final bool isClinicBooking;
 
   final Widget selectorWidget;
@@ -156,7 +156,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
     if (pickedTime != null) {
       if (!mounted) return;
       setState(() {
-        // بنخزن الوقت في الـ Controller بصيغة HH:mm عشان يتبعت للباك إند صح
         _timeController.text =
             "${pickedTime.hour.toString().padLeft(2, '0')}:${pickedTime.minute.toString().padLeft(2, '0')}";
       });
@@ -268,7 +267,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
 
                 List<String> allSlots = List.from(provider.availableSlots);
 
-                // 🚨 1. الفلترة الذكية المنيعة
                 if (_selectedDate != null) {
                   DateTime now = DateTime.now();
                   bool isToday =
@@ -281,13 +279,11 @@ class _AppointmentFormState extends State<AppointmentForm> {
                       try {
                         String cleanSlot = slot.trim().toLowerCase();
 
-                        // دعم الـ AM/PM بالإنجليزي والعربي
                         bool isPM =
                             cleanSlot.contains('pm') || cleanSlot.contains('م');
                         bool isAM =
                             cleanSlot.contains('am') || cleanSlot.contains('ص');
 
-                        // استخراج الأرقام والنقطتين فقط بـ Regex قوي (مثال: "11:30")
                         String timeOnly = cleanSlot.replaceAll(
                           RegExp(r'[^0-9:]'),
                           '',
@@ -300,7 +296,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
                               ? (int.tryParse(parts[1]) ?? 0)
                               : 0;
 
-                          // التحويل لنظام 24 ساعة إذا لزم الأمر
                           if (isPM && hour < 12) {
                             hour += 12;
                           } else if (isAM && hour == 12) {
@@ -325,12 +320,10 @@ class _AppointmentFormState extends State<AppointmentForm> {
                   }
                 }
 
-                // 🚨 2. التأكد من وجود الموعد القديم في حالة التعديل
                 if (widget.appointment != null &&
                     _timeController.text.isNotEmpty) {
                   final currentTime = _timeController.text;
 
-                  // مقارنة ذكية تتجاهل الثواني عشان تتوافق مع الباك إند
                   bool exists = allSlots.any((s) {
                     String sPrefix = s.length >= 5 ? s.substring(0, 5) : s;
                     String cPrefix = currentTime.length >= 5
@@ -344,7 +337,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
                   }
                 }
 
-                // 🚨 3. في حالة عدم وجود مواعيد
                 if (allSlots.isEmpty) {
                   return Text(
                     context.l10n.noAvailableSlots,
@@ -364,7 +356,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
                   runSpacing: 12.h,
                   children: [
                     ...displaySlots.map((slot) {
-                      // مقارنة نظيفة تتجاهل الثواني والـ AM/PM لو موجودة
                       String slotPrefix = slot.length >= 5
                           ? slot.substring(0, 5)
                           : slot;
@@ -379,7 +370,6 @@ class _AppointmentFormState extends State<AppointmentForm> {
                         label: displayTime,
                         isSelected: isSelected,
                         onTap: () {
-                          // هنا بنحتفظ بقيمة الباك إند الأصلية (سواء كانت 24 ساعة أو 12)
                           setState(() => _timeController.text = slot);
                           collectData();
                         },

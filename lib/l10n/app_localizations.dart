@@ -1694,6 +1694,24 @@ abstract class AppLocalizations {
   /// **'Clinics'**
   String get clinics;
 
+  /// Shown when an appointment has no clinic name
+  ///
+  /// In en, this message translates to:
+  /// **'Veterinary clinic'**
+  String get clinicNameFallback;
+
+  /// Shown when an appointment has no clinic address
+  ///
+  /// In en, this message translates to:
+  /// **'Address not available'**
+  String get addressNotAvailable;
+
+  /// Shown when an appointment has no owner name
+  ///
+  /// In en, this message translates to:
+  /// **'Owner name not available'**
+  String get ownerNameNotAvailable;
+
   /// Hint text for the clinic search field
   ///
   /// In en, this message translates to:

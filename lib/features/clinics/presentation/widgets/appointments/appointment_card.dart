@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_clinic_apppointment_dialog.dart';
@@ -22,11 +21,12 @@ import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
 class AppointmentCard extends StatefulWidget {
-  final AppointmentModel appointment;
+  final AppointmentEntity appointment;
 
   const AppointmentCard({super.key, required this.appointment});
 
@@ -50,21 +50,28 @@ class _AppointmentCardState extends State<AppointmentCard> {
 
     if (confirm != true || !mounted) return;
 
+    await _run((c) => c.delete(widget.appointment.id));
+  }
+
+  /// Runs a cubit action behind a loading dialog and shows its error, if any.
+  Future<void> _run(Future<String?> Function(AppointmentsCubit) action) async {
+    final cubit = context.read<AppointmentsCubit>();
+    final navigator = Navigator.of(context, rootNavigator: true);
+    setState(() => _errorMessage = null);
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => const Center(child: CircularProgressIndicator()),
     );
 
-    final success = await context.read<AppointmentProvider>().deleteAppointment(
-      widget.appointment.id,
-    );
+    final errorKey = await action(cubit);
 
+    // The card can be gone already (a deleted appointment leaves the list).
+    navigator.pop();
     if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop();
 
-    if (!success) {
-      setState(() => _errorMessage = context.l10n.unexpectedError);
+    if (errorKey != null) {
+      setState(() => _errorMessage = imageUploadErrorMessage(context, errorKey));
     }
   }
 
@@ -102,7 +109,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
       } catch (_) {
         targetClinic = ClinicEntity(
           id: widget.appointment.clinicId ?? 0,
-          name: widget.appointment.clinicName ?? "عيادة بيطرية",
+          name:
+              widget.appointment.clinicName ?? context.l10n.clinicNameFallback,
           address: widget.appointment.clinicAddress ?? "",
           openingTime: "00:00",
           closingTime: "00:00",
@@ -159,8 +167,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
     final bool isVisuallyPrivate =
         widget.appointment.isPrivate || isDoctorClinicBlock;
 
-    final String status = widget.appointment.status.toLowerCase();
-    final bool isPending = status == 'pending' || status == 'pendingapproval';
+    final AppointmentStatus status = widget.appointment.status;
+    final bool isPending = status.isPending;
 
     DateTime? dob;
     if (widget.appointment.dateOfBirth != null &&
@@ -175,27 +183,24 @@ class _AppointmentCardState extends State<AppointmentCard> {
           // Header
           isVisuallyPrivate
               ? PrivateAppointmentHeader(
-                  status: widget.appointment.status,
-                  statusText: _getStatusText(
-                    context,
-                    widget.appointment.status,
-                  ),
-                  statusColor: _getStatusColor(widget.appointment.status),
+                  status: status,
+                  statusText: _getStatusText(context, widget.appointment),
+                  statusColor: _getStatusColor(status),
                   onEdit: _onEdit,
                   onDelete: _onDelete,
                 )
               : ClinicAppointmentHeader(
-                  clinicName: widget.appointment.clinicName ?? "عيادة بيطرية",
+                  clinicName:
+                      widget.appointment.clinicName ??
+                      context.l10n.clinicNameFallback,
                   clinicAddress:
-                      widget.appointment.clinicAddress ?? "عنوان غير متوفر",
-                  status: widget.appointment.status,
-                  statusText: _getStatusText(
-                    context,
-                    widget.appointment.status,
-                  ),
-                  statusColor: _getStatusColor(widget.appointment.status),
+                      widget.appointment.clinicAddress ??
+                      context.l10n.addressNotAvailable,
+                  status: status,
+                  statusText: _getStatusText(context, widget.appointment),
+                  statusColor: _getStatusColor(status),
                   statusBgColor: _getStatusColor(
-                    widget.appointment.status,
+                    status,
                   ).withValues(alpha: 0.09),
                   onEdit: null,
                   onDelete: null,
@@ -216,7 +221,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.appointment.clinicName ?? "عيادة بيطرية",
+                      widget.appointment.clinicName ??
+                          context.l10n.clinicNameFallback,
                       style: theme.textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -225,7 +231,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
                     IconTextRow(
                       iconPath: "assets/icons/location.svg",
                       text:
-                          widget.appointment.clinicAddress ?? "عنوان غير متوفر",
+                          widget.appointment.clinicAddress ??
+                          context.l10n.addressNotAvailable,
                     ),
                   ],
                 ),
@@ -299,7 +306,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                                   children: [
                                     Text(
                                       widget.appointment.ownerName ??
-                                          "اسم المالك غير متوفر",
+                                          context.l10n.ownerNameNotAvailable,
                                       style: theme.textTheme.bodyMedium
                                           ?.copyWith(
                                             fontWeight: FontWeight.w500,
@@ -308,7 +315,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
                                     SizedBox(height: 2.h),
                                     Text(
                                       widget.appointment.phoneNumber ??
-                                          "رقم الهاتف غير متوفر",
+                                          context.l10n.phoneNumberNotAvailable,
                                       style: theme.textTheme.labelMedium,
 
                                       textDirection: TextDirection.ltr,
@@ -369,30 +376,12 @@ class _AppointmentCardState extends State<AppointmentCard> {
           SizedBox(height: 8.h),
 
           // Action buttons
-          if (status != 'completed' && status != 'cancelled') ...[
+          if (!status.isFinished) ...[
             if (isVisuallyPrivate) ...[
               // 1. Private appointment: always shows the "Complete" button
               AppointmentActionButtons(
                 primaryText: context.l10n.markAsCompleted,
-                onPrimaryPressed: () async {
-                  setState(() => _errorMessage = null);
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (context) =>
-                        const Center(child: CircularProgressIndicator()),
-                  );
-                  final success = await context
-                      .read<AppointmentProvider>()
-                      .completeAppointment(widget.appointment.id);
-                  if (!context.mounted) return;
-                  Navigator.of(context, rootNavigator: true).pop();
-                  if (!success) {
-                    setState(
-                      () => _errorMessage = context.l10n.unexpectedError,
-                    );
-                  }
-                },
+                onPrimaryPressed: () => _run((c) => c.complete(widget.appointment.id)),
               ),
             ] else ...[
               // 2. Clinic appointments
@@ -400,46 +389,10 @@ class _AppointmentCardState extends State<AppointmentCard> {
                 if (actingAsDoctor) ...[
                   AppointmentActionButtons(
                     primaryText: context.l10n.accept,
-                    onPrimaryPressed: () async {
-                      setState(() => _errorMessage = null);
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) =>
-                            const Center(child: CircularProgressIndicator()),
-                      );
-                      final success = await context
-                          .read<AppointmentProvider>()
-                          .approveClinicAppointment(widget.appointment.id);
-                      if (!context.mounted) return;
-                      Navigator.of(context, rootNavigator: true).pop();
-                      if (!success) {
-                        setState(
-                          () => _errorMessage = context.l10n.unexpectedError,
-                        );
-                      }
-                    },
+                    onPrimaryPressed: () => _run((c) => c.approve(widget.appointment.id)),
                     showSecondary: true,
                     secondaryText: context.l10n.decline,
-                    onSecondaryPressed: () async {
-                      setState(() => _errorMessage = null);
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) =>
-                            const Center(child: CircularProgressIndicator()),
-                      );
-                      final success = await context
-                          .read<AppointmentProvider>()
-                          .rejectClinicAppointment(widget.appointment.id);
-                      if (!context.mounted) return;
-                      Navigator.of(context, rootNavigator: true).pop();
-                      if (!success) {
-                        setState(
-                          () => _errorMessage = context.l10n.unexpectedError,
-                        );
-                      }
-                    },
+                    onSecondaryPressed: () => _run((c) => c.reject(widget.appointment.id)),
                   ),
                 ] else ...[
                   // b. Pending appointment seen by the owner: edit / cancel
@@ -451,29 +404,11 @@ class _AppointmentCardState extends State<AppointmentCard> {
                     onSecondaryPressed: _onDelete,
                   ),
                 ],
-              ] else if (status == 'confirmed') ...[
+              ] else if (status == AppointmentStatus.confirmed) ...[
                 // c. Confirmed appointment (doctor or owner): complete / cancel
                 AppointmentActionButtons(
                   primaryText: context.l10n.markAsCompleted,
-                  onPrimaryPressed: () async {
-                    setState(() => _errorMessage = null);
-                    showDialog(
-                      context: context,
-                      barrierDismissible: false,
-                      builder: (context) =>
-                          const Center(child: CircularProgressIndicator()),
-                    );
-                    final success = await context
-                        .read<AppointmentProvider>()
-                        .completeAppointment(widget.appointment.id);
-                    if (!context.mounted) return;
-                    Navigator.of(context, rootNavigator: true).pop();
-                    if (!success) {
-                      setState(
-                        () => _errorMessage = context.l10n.unexpectedError,
-                      );
-                    }
-                  },
+                  onPrimaryPressed: () => _run((c) => c.complete(widget.appointment.id)),
                   showSecondary: true,
                   secondaryText: context.l10n.cancel,
                   onSecondaryPressed: _onDelete,
@@ -523,32 +458,31 @@ class _AppointmentCardState extends State<AppointmentCard> {
     );
   }
 
-  Color _getStatusColor(String status) {
-    switch (status.toLowerCase()) {
-      case 'completed':
+  Color _getStatusColor(AppointmentStatus status) {
+    switch (status) {
+      case AppointmentStatus.completed:
         return const Color(0xFF34C759);
-      case 'pending':
-      case 'pendingapproval':
+      case AppointmentStatus.pending:
         return const Color(0xFFE87E41);
-      case 'confirmed':
+      case AppointmentStatus.confirmed:
         return const Color(0xFF155DFC);
-      default:
+      case AppointmentStatus.cancelled:
+      case AppointmentStatus.unknown:
         return Colors.grey[600]!;
     }
   }
 
-  String _getStatusText(BuildContext context, String status) {
-    switch (status.toLowerCase()) {
-      case 'completed':
-      case 'complete':
+  String _getStatusText(BuildContext context, AppointmentEntity appointment) {
+    switch (appointment.status) {
+      case AppointmentStatus.completed:
         return context.l10n.completed;
-      case 'pending':
-      case 'pendingapproval':
+      case AppointmentStatus.pending:
         return context.l10n.pending;
-      case 'confirmed':
+      case AppointmentStatus.confirmed:
         return context.l10n.confirmed;
-      default:
-        return status;
+      case AppointmentStatus.cancelled:
+      case AppointmentStatus.unknown:
+        return appointment.statusLabel;
     }
   }
 }

@@ -835,6 +835,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clinics => 'Clinics';
 
   @override
+  String get clinicNameFallback => 'Veterinary clinic';
+
+  @override
+  String get addressNotAvailable => 'Address not available';
+
+  @override
+  String get ownerNameNotAvailable => 'Owner name not available';
+
+  @override
   String get searchClinicHint => 'Search by clinic name or area...';
 
   @override

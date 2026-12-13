@@ -1,45 +1,27 @@
-class AppointmentModel {
-  final int id;
-  final String petName;
-  final String date;
-  final String time;
-  final String status;
-  final String visitReason;
-  final String? notes;
-  final int? clinicId;
-  final String? clinicName;
-  final String? clinicAddress;
-  final bool isPrivate;
-  final String? petType;
-  final String? breed;
-  final String? dateOfBirth;
-  final String? petImage;
-  final int petId;
-  final int? gender;
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 
-  final String? phoneNumber;
-  final String? ownerName;
-
-  AppointmentModel({
-    required this.id,
-    required this.petName,
-    required this.date,
-    required this.time,
-    required this.status,
-    required this.visitReason,
-    this.notes,
-    this.clinicId,
-    this.clinicName,
-    this.clinicAddress,
-    this.isPrivate = false,
-    this.petType,
-    this.breed,
-    this.dateOfBirth,
-    this.petImage,
-    this.gender,
-    required this.petId,
-    this.phoneNumber,
-    this.ownerName,
+class AppointmentModel extends AppointmentEntity {
+  const AppointmentModel({
+    required super.id,
+    required super.petName,
+    required super.date,
+    required super.time,
+    required super.status,
+    required super.statusLabel,
+    required super.visitReason,
+    required super.petId,
+    super.notes,
+    super.clinicId,
+    super.clinicName,
+    super.clinicAddress,
+    super.isPrivate,
+    super.petType,
+    super.breed,
+    super.dateOfBirth,
+    super.petImage,
+    super.gender,
+    super.phoneNumber,
+    super.ownerName,
   });
 
   factory AppointmentModel.fromJson(Map<String, dynamic> json) {
@@ -69,6 +51,8 @@ class AppointmentModel {
       return null;
     }
 
+    final statusLabel = json['statusLabel']?.toString();
+
     return AppointmentModel(
       id: json['appointmentId'] is int
           ? json['appointmentId']
@@ -81,7 +65,8 @@ class AppointmentModel {
       petName: json['petName']?.toString() ?? '',
       date: rawDate,
       time: rawTime,
-      status: json['statusLabel']?.toString() ?? 'Pending',
+      status: AppointmentStatus.fromLabel(statusLabel),
+      statusLabel: statusLabel ?? 'Pending',
       visitReason: json['visitReason']?.toString() ?? '',
       notes: json['notes']?.toString(),
       clinicId: json['clinicId'] is int
@@ -109,29 +94,5 @@ class AppointmentModel {
           json['userName']?.toString() ??
           json['clientName']?.toString(),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'petName': petName,
-      'date': date,
-      'time': time,
-      'status': status,
-      'visitReason': visitReason,
-      'notes': notes,
-      'clinicId': clinicId,
-      'clinicName': clinicName,
-      'clinicAddress': clinicAddress,
-      'isPrivate': isPrivate,
-      'petType': petType,
-      'breed': breed,
-      'dateOfBirth': dateOfBirth,
-      'petImage': petImage,
-      'petId': petId,
-      'gender': gender,
-      'phoneNumber': phoneNumber,
-      'ownerName': ownerName,
-    };
   }
 }

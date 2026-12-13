@@ -841,6 +841,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clinics => 'العيادات';
 
   @override
+  String get clinicNameFallback => 'عيادة بيطرية';
+
+  @override
+  String get addressNotAvailable => 'العنوان غير متوفر';
+
+  @override
+  String get ownerNameNotAvailable => 'اسم المالك غير متوفر';
+
+  @override
   String get searchClinicHint => 'ابحث باسم العيادة أو المنطقة...';
 
   @override

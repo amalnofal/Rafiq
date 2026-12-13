@@ -41,6 +41,7 @@ import 'package:rafiq/features/store/presentation/pages/store_screen.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/layout/main_layout.dart';
 import 'package:timeago/timeago.dart' as timeago;
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
@@ -101,6 +102,7 @@ void main() async {
         BlocProvider.value(value: getIt<PetsCubit>()),
         BlocProvider.value(value: getIt<ClinicActionsCubit>()),
         BlocProvider.value(value: getIt<MyClinicsCubit>()),
+        BlocProvider.value(value: getIt<AppointmentsCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),

@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 
 class AvailableSlotsDialog extends StatelessWidget {
   final DateTime selectedDate;
-  final List<AppointmentModel> dayAppointments;
+  final List<AppointmentEntity> dayAppointments;
   final ClinicEntity? clinic;
 
   const AvailableSlotsDialog({
@@ -100,7 +100,7 @@ class AvailableSlotsDialog extends StatelessWidget {
                           ? app.time.substring(0, 5)
                           : app.time;
                       return appPrefix == slotTimeStr &&
-                          app.status.toLowerCase() != 'cancelled';
+                          app.status != AppointmentStatus.cancelled;
                     });
 
                     String displayTime = DateHelper.formatTime(

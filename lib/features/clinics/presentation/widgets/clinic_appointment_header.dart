@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 
 class ClinicAppointmentHeader extends StatelessWidget {
   final String clinicName;
   final String clinicAddress;
-  final String status;
+  final AppointmentStatus status;
   final String statusText;
   final Color statusColor;
   final Color statusBgColor;
@@ -27,13 +28,11 @@ class ClinicAppointmentHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final bool isPending =
-        status.toLowerCase() == 'pending' ||
-        status.toLowerCase() == 'pendingapproval';
+    final bool isPending = status.isPending;
 
-    // تحديد الأيقونة حسب الحالة
+    // The icon follows the status
     IconData? statusIcon;
-    if (status.toLowerCase() == 'confirmed') {
+    if (status == AppointmentStatus.confirmed) {
       statusIcon = Icons.check_circle_outline;
     } else if (isPending) {
       statusIcon = Icons.access_time;
@@ -42,7 +41,6 @@ class ClinicAppointmentHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. الاسم والعنوان
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +57,6 @@ class ClinicAppointmentHeader extends StatelessWidget {
           ),
         ),
 
-        // 2. بادج الحالة
         Container(
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
           decoration: BoxDecoration(
@@ -91,7 +88,6 @@ class ClinicAppointmentHeader extends StatelessWidget {
           ),
         ),
 
-        // 3. منيو التعديل والحذف
         if (isPending && onEdit != null && onDelete != null)
           Padding(
             padding: EdgeInsetsDirectional.only(start: 8.w),

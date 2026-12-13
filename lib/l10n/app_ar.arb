@@ -852,6 +852,21 @@
     "description": "Bottom navigation bar item: Clinics"
   },
 
+  "clinicNameFallback": "عيادة بيطرية",
+  "@clinicNameFallback": {
+    "description": "Shown when an appointment has no clinic name"
+  },
+
+  "addressNotAvailable": "العنوان غير متوفر",
+  "@addressNotAvailable": {
+    "description": "Shown when an appointment has no clinic address"
+  },
+
+  "ownerNameNotAvailable": "اسم المالك غير متوفر",
+  "@ownerNameNotAvailable": {
+    "description": "Shown when an appointment has no owner name"
+  },
+
   "searchClinicHint": "ابحث باسم العيادة أو المنطقة...",
   "@searchClinicHint": {
     "description": "Hint text for the clinic search field"

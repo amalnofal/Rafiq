@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 
 class PrivateAppointmentHeader extends StatelessWidget {
-  final String status;
+  final AppointmentStatus status;
   final String statusText;
   final Color statusColor;
   final VoidCallback onEdit;
@@ -24,7 +25,7 @@ class PrivateAppointmentHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final bool isDarkMode = theme.brightness == Brightness.dark;
-    final bool isCompleted = status.toLowerCase() == 'completed';
+    final bool isCompleted = status == AppointmentStatus.completed;
 
     return Row(
       children: [

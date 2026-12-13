@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
@@ -13,7 +14,7 @@ import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddPetAppointmentDialog extends StatefulWidget {
-  final AppointmentModel? appointment;
+  final AppointmentEntity? appointment;
   const AddPetAppointmentDialog({super.key, this.appointment});
 
   @override
@@ -55,10 +56,8 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       return;
     }
 
-    // ==========================================
     // Appointment conflict check (a session lasts 30 minutes)
-    // ==========================================
-    final appointments = context.read<AppointmentProvider>().appointments;
+    final appointments = context.read<AppointmentsCubit>().state.appointments;
     final hasConflict = appointments.any((app) {
       // Ignore the current appointment in edit mode
       if (widget.appointment != null && app.id == widget.appointment!.id) {
@@ -73,8 +72,7 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       if (!isSameDate) return false;
 
       final isFinished =
-          app.status.toLowerCase() == 'completed' ||
-          app.status.toLowerCase() == 'cancelled';
+          app.status.isFinished;
 
       // A finished or cancelled appointment cannot conflict
       if (isFinished) return false;
@@ -111,20 +109,18 @@ class _AddPetAppointmentDialogState extends State<AddPetAppointmentDialog> {
       );
       return;
     }
-    // ==========================================
     setState(() => _isLoading = true);
 
     try {
+      final provider = context.read<AppointmentProvider>();
+      final appointments = context.read<AppointmentsCubit>();
+
       if (widget.appointment == null) {
-        await context.read<AppointmentProvider>().addPrivateAppointment(
-          _formData,
-        );
+        await provider.addPrivateAppointment(_formData);
       } else {
-        await context.read<AppointmentProvider>().updateAppointment(
-          widget.appointment!.id,
-          _formData,
-        );
+        await provider.updateAppointment(widget.appointment!.id, _formData);
       }
+      await appointments.load();
 
       if (mounted) {
         Navigator.pop(context);

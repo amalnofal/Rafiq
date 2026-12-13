@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/appointment_provider.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/constants/app_dimensions.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
@@ -40,7 +41,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     super.initState();
     Future.microtask(() {
       if (mounted) {
-        context.read<AppointmentProvider>().fetchMyAppointments();
+        context.read<AppointmentsCubit>().load();
       }
     });
   }
@@ -49,27 +50,22 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final primaryColor = theme.colorScheme.primary;
-    final provider = context.watch<AppointmentProvider>();
+    final state = context.watch<AppointmentsCubit>().state;
 
     // Data for the selected day
     final selectedDateStr =
         "${_selectedDay!.year}-${_selectedDay!.month.toString().padLeft(2, '0')}-${_selectedDay!.day.toString().padLeft(2, '0')}";
 
-    final dayAppointments = provider.appointments.where((app) {
+    final dayAppointments = state.appointments.where((app) {
       return app.date.startsWith(selectedDateStr);
     }).toList();
 
     // Filter counts for this day only
-    final pendingCount = dayAppointments.where((app) {
-      final s = app.status.toLowerCase();
-      return s == 'pending' || s == 'pendingapproval';
-    }).length;
-    final confirmedCount = dayAppointments
-        .where((app) => app.status.toLowerCase() == 'confirmed')
-        .length;
-    final completedCount = dayAppointments
-        .where((app) => app.status.toLowerCase() == 'completed')
-        .length;
+    int countOf(AppointmentStatus status) =>
+        dayAppointments.where((app) => app.status == status).length;
+    final pendingCount = countOf(AppointmentStatus.pending);
+    final confirmedCount = countOf(AppointmentStatus.confirmed);
+    final completedCount = countOf(AppointmentStatus.completed);
 
     final bool isDark = theme.brightness == Brightness.dark;
 
@@ -108,17 +104,12 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
 
     // Apply the filter to this day's appointments
     final filteredAppointments = dayAppointments.where((app) {
-      final s = app.status.toLowerCase();
-      if (_selectedFilterIndex == 1) {
-        return s == 'pending' || s == 'pendingapproval';
-      }
-      if (_selectedFilterIndex == 2) {
-        return app.status.toLowerCase() == 'confirmed';
-      }
-      if (_selectedFilterIndex == 3) {
-        return app.status.toLowerCase() == 'completed';
-      }
-      return true;
+      return switch (_selectedFilterIndex) {
+        1 => app.status == AppointmentStatus.pending,
+        2 => app.status == AppointmentStatus.confirmed,
+        3 => app.status == AppointmentStatus.completed,
+        _ => true,
+      };
     }).toList();
 
     return RafiqScaffold(
@@ -233,12 +224,15 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
           ),
         ],
       ),
-      body: provider.isLoading && provider.appointments.isEmpty
+      body: state.isLoading && state.appointments.isEmpty
           ? const Center(child: CircularProgressIndicator())
+          : state.errorKey != null && state.appointments.isEmpty
+          ? ErrorStateView(
+              errorKey: state.errorKey,
+              onRetry: () => context.read<AppointmentsCubit>().load(),
+            )
           : RefreshIndicator(
-              onRefresh: () async {
-                await context.read<AppointmentProvider>().fetchMyAppointments();
-              },
+              onRefresh: () => context.read<AppointmentsCubit>().load(),
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
@@ -268,13 +262,11 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                           final dayStr =
                               "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}";
 
-                          final hasActiveAppointments = provider.appointments
-                              .any(
-                                (app) =>
-                                    app.date.startsWith(dayStr) &&
-                                    app.status.toLowerCase() != 'completed' &&
-                                    app.status.toLowerCase() != 'cancelled',
-                              );
+                          final hasActiveAppointments = state.appointments.any(
+                            (app) =>
+                                app.date.startsWith(dayStr) &&
+                                !app.status.isFinished,
+                          );
                           return hasActiveAppointments ? ['event'] : [];
                         },
                         headerStyle: HeaderStyle(

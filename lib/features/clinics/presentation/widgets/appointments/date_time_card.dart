@@ -3,10 +3,10 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 
 class DateTimeCard extends StatelessWidget {
-  final AppointmentModel appointment;
+  final AppointmentEntity appointment;
 
   const DateTimeCard({super.key, required this.appointment});
 
@@ -28,7 +28,6 @@ class DateTimeCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // أيقونة وتاريخ الزيارة
             SvgPicture.asset(
               "assets/icons/calendar.svg",
               width: 18.r,
@@ -51,7 +50,6 @@ class DateTimeCard extends StatelessWidget {
 
             SizedBox(width: 24.w),
 
-            // أيقونة ووقت الزيارة
             SvgPicture.asset(
               "assets/icons/time.svg",
               width: 18.r,

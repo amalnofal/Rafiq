@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/appointment_provider.dart';
@@ -7,7 +8,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
@@ -17,7 +18,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BookClinicAppointmentDialog extends StatefulWidget {
   final ClinicEntity clinic;
-  final AppointmentModel? appointment;
+  final AppointmentEntity? appointment;
 
   const BookClinicAppointmentDialog({
     super.key,
@@ -63,7 +64,7 @@ class _BookClinicAppointmentDialogState
     }
 
     // Appointment conflict check
-    final appointments = context.read<AppointmentProvider>().appointments;
+    final appointments = context.read<AppointmentsCubit>().state.appointments;
     final hasConflict = appointments.any((app) {
       if (widget.appointment != null && app.id == widget.appointment!.id) {
         return false;
@@ -76,8 +77,7 @@ class _BookClinicAppointmentDialogState
       if (!isSameDate) return false;
 
       final isFinished =
-          app.status.toLowerCase() == 'completed' ||
-          app.status.toLowerCase() == 'cancelled';
+          app.status.isFinished;
 
       if (isFinished) return false;
 
@@ -123,6 +123,7 @@ class _BookClinicAppointmentDialogState
 
     try {
       final provider = context.read<AppointmentProvider>();
+      final appointments = context.read<AppointmentsCubit>();
 
       if (widget.appointment != null) {
         await provider.updateAppointment(
@@ -138,6 +139,7 @@ class _BookClinicAppointmentDialogState
           showSnackBar(context, context.l10n.appointmentBookingSuccess);
         }
       }
+      await appointments.load();
 
       if (mounted) Navigator.pop(context);
     } catch (e) {

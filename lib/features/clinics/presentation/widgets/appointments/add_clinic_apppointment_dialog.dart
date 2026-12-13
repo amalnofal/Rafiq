@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -8,11 +9,11 @@ import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart'
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
-import 'package:rafiq/features/clinics/data/models/appointment_model.dart';
+import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_form.dart';
 
 class AddClinicApppointmentDialog extends StatefulWidget {
-  final AppointmentModel? appointment;
+  final AppointmentEntity? appointment;
   const AddClinicApppointmentDialog({super.key, this.appointment});
 
   @override
@@ -55,7 +56,7 @@ class _AddClinicApppointmentDialogState
       return;
     }
 
-    final appointments = context.read<AppointmentProvider>().appointments;
+    final appointments = context.read<AppointmentsCubit>().state.appointments;
     final hasConflict = appointments.any((app) {
       if (widget.appointment != null && app.id == widget.appointment!.id) {
         return false;
@@ -68,8 +69,7 @@ class _AddClinicApppointmentDialogState
       if (!isSameDate) return false;
 
       final isFinished =
-          app.status.toLowerCase() == 'completed' ||
-          app.status.toLowerCase() == 'cancelled';
+          app.status.isFinished;
       
       if (isFinished) return false;
 
@@ -108,16 +108,15 @@ class _AddClinicApppointmentDialogState
     try {
       final finalData = Map<String, dynamic>.from(_formData);
 
+      final provider = context.read<AppointmentProvider>();
+      final appointments = context.read<AppointmentsCubit>();
+
       if (widget.appointment == null) {
-        await context.read<AppointmentProvider>().createDoctorClinicAppointment(
-          finalData,
-        );
+        await provider.createDoctorClinicAppointment(finalData);
       } else {
-        await context.read<AppointmentProvider>().updateAppointment(
-          widget.appointment!.id,
-          finalData,
-        );
+        await provider.updateAppointment(widget.appointment!.id, finalData);
       }
+      await appointments.load();
 
       if (mounted) {
         Navigator.pop(context);

@@ -48,10 +48,15 @@ import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
+import 'package:rafiq/features/clinics/data/datasources/appointment_local_data_source.dart';
+import 'package:rafiq/features/clinics/data/datasources/appointment_remote_data_source.dart';
 import 'package:rafiq/features/clinics/data/datasources/clinic_local_data_source.dart';
 import 'package:rafiq/features/clinics/data/datasources/clinic_remote_data_source.dart';
+import 'package:rafiq/features/clinics/data/repositories/appointment_repository_impl.dart';
 import 'package:rafiq/features/clinics/data/repositories/clinic_repository_impl.dart';
+import 'package:rafiq/features/clinics/domain/repositories/appointment_repository.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
@@ -99,6 +104,12 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<ClinicRepository>(
     () => ClinicRepositoryImpl(getIt(), getIt()),
   );
+  getIt.registerLazySingleton(() => AppointmentRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => AppointmentLocalDataSource());
+  getIt.registerLazySingleton<AppointmentRepository>(
+    () => AppointmentRepositoryImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton(() => AppointmentsCubit(getIt()));
   getIt.registerFactory(() => ClinicsCubit(getIt()));
   getIt.registerLazySingleton(() => ClinicActionsCubit(getIt(), getIt()));
   getIt.registerLazySingleton(() => MyClinicsCubit(getIt()));
@@ -173,4 +184,5 @@ Future<void> _clearLocalSession() async {
   getIt<ProfileCubit>().clear();
   getIt<ProfileImagesCubit>().clear();
   getIt<ClinicActionsCubit>().clear();
+  getIt<AppointmentsCubit>().clear();
 }

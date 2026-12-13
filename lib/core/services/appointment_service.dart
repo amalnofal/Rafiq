@@ -6,19 +6,6 @@ class AppointmentService {
 
   AppointmentService(this._dio);
 
-  // 1. جلب كل مواعيد اليوزر
-  Future<Response> getMyAppointments() async {
-    try {
-      final response = await _dio.get('/Appointment/my');
-      log("📥 Appointments Data From Backend: ${response.data}");
-      return response;
-    } catch (e) {
-      log("[AppointmentService]: Error fetching appointments - $e");
-      rethrow;
-    }
-  }
-
-  // 2. إضافة موعد خاص (Private)
   Future<Response> addPrivateAppointment(Map<String, dynamic> data) async {
     try {
       final formData = FormData.fromMap(data);
@@ -33,7 +20,6 @@ class AppointmentService {
     }
   }
 
-  // 3. تعديل موعد (Update)
   Future<Response> updateAppointment(
     int appointmentId,
     Map<String, dynamic> data,
@@ -54,37 +40,6 @@ class AppointmentService {
     }
   }
 
-  // 4. إنهاء الموعد (تحديد كمكتمل)
-  Future<Response> completeAppointment(int appointmentId) async {
-    log("👉 Trying to complete appointment with ID: $appointmentId");
-    try {
-      final response = await _dio.post(
-        '/Appointment/$appointmentId/complete',
-        data: {},
-      );
-      return response;
-    } on DioException catch (e) {
-      // هذا السطر سيكشف لك بالضبط لماذا رفض السيرفر الطلب (400)
-      log("❌ Backend Complete Error Data: ${e.response?.data}");
-      rethrow;
-    } catch (e) {
-      log("[AppointmentService]: Error completing appointment - $e");
-      rethrow;
-    }
-  }
-
-  // 5. حذف موعد
-  Future<Response> deleteAppointment(int appointmentId) async {
-    try {
-      final response = await _dio.delete('/Appointment/$appointmentId');
-      return response;
-    } catch (e) {
-      log("[AppointmentService]: Error deleting appointment - $e");
-      rethrow;
-    }
-  }
-
-  // جلب عيادات الدكتور
   Future<Response> getDoctorClinics() async {
     try {
       return await _dio.get('/Appointment/doctor/clinics');
@@ -94,7 +49,6 @@ class AppointmentService {
     }
   }
 
-  // حجز الدكتور موعد في عيادته (Block Time)
   Future<Response> addDoctorClinicAppointment(Map<String, dynamic> data) async {
     try {
       final formData = FormData.fromMap(data);
@@ -105,9 +59,6 @@ class AppointmentService {
     }
   }
 
-  // ==========================================
-  // حجز موعد في عيادة (للمالك) - الحالة المبدئية Pending
-  // ==========================================
   Future<Response> bookClinicAppointment(Map<String, dynamic> data) async {
     try {
       final formData = FormData.fromMap(data);
@@ -117,14 +68,11 @@ class AppointmentService {
       );
       return response;
     } catch (e) {
-      log("[AppointmentService]: فشل حجز موعد العيادة: $e");
+      log("[AppointmentService]: Failed to book clinic appointment: $e");
       rethrow;
     }
   }
 
-  // ==========================================
-  // جلب الأوقات المتاحة للحجز (لليوزر)
-  // ==========================================
   Future<Response> getAvailableSlots(int clinicId, String date) async {
     try {
       return await _dio.get(
@@ -137,19 +85,6 @@ class AppointmentService {
     }
   }
 
-  // ==========================================
-  // جلب مواعيد العيادة المحجوزة (للدكتور - Calendar)
-  // ==========================================
-  Future<Response> getClinicCalendar(int clinicId) async {
-    try {
-      return await _dio.get('/Appointment/clinic/$clinicId/calendar');
-    } catch (e) {
-      log("[AppointmentService]: Error fetching clinic calendar - $e");
-      rethrow;
-    }
-  }
-
-  // قبول الموعد (للدكتور)
   Future<Response> approveAppointment(int appointmentId) async {
     try {
       final response = await _dio.post('/Appointment/$appointmentId/approve');
@@ -160,18 +95,4 @@ class AppointmentService {
     }
   }
 
-  // رفض الموعد (للدكتور)
-  Future<Response> rejectAppointment(int appointmentId) async {
-    try {
-      final response = await _dio.post('/Appointment/$appointmentId/reject');
-      return response;
-    } on DioException catch (e) {
-      log("🚨 [Backend Error Data]: ${e.response?.data}");
-      log("🚨 [Backend Status Code]: ${e.response?.statusCode}");
-      rethrow;
-    } catch (e) {
-      log("[AppointmentService]: Error rejecting appointment - $e");
-      rethrow;
-    }
-  }
 }

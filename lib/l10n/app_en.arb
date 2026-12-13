@@ -879,6 +879,21 @@
     "description": "Bottom navigation bar item: Clinics"
   },
 
+  "clinicNameFallback": "Veterinary clinic",
+  "@clinicNameFallback": {
+    "description": "Shown when an appointment has no clinic name"
+  },
+
+  "addressNotAvailable": "Address not available",
+  "@addressNotAvailable": {
+    "description": "Shown when an appointment has no clinic address"
+  },
+
+  "ownerNameNotAvailable": "Owner name not available",
+  "@ownerNameNotAvailable": {
+    "description": "Shown when an appointment has no owner name"
+  },
+
   "searchClinicHint": "Search by clinic name or area...",
   "@searchClinicHint": {
     "description": "Hint text for the clinic search field"
