@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -102,6 +103,7 @@ void main() async {
         BlocProvider.value(value: getIt<ClinicActionsCubit>()),
         BlocProvider.value(value: getIt<MyClinicsCubit>()),
         BlocProvider.value(value: getIt<AppointmentsCubit>()),
+        BlocProvider.value(value: getIt<CartCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),

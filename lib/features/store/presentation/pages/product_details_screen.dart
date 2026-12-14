@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -10,17 +9,15 @@ import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/features/store/presentation/cubit/product_details_cubit.dart';
+import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/features/store/presentation/widgets/quantity_counter.dart';
 
 /// Opens with [productId]. Pass [product] when you already have it, so it
 /// shows at once while the fresh data loads.
 class ProductDetailsScreen extends StatelessWidget {
-  const ProductDetailsScreen({
-    super.key,
-    required this.productId,
-    this.product,
-  });
+  const ProductDetailsScreen({super.key, required this.productId, this.product});
 
   final int productId;
   final ProductEntity? product;
@@ -91,11 +88,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     );
   }
 
-  Widget _buildContent(
-    BuildContext context,
-    ProductDetailsState state,
-    ProductEntity product,
-  ) {
+  Widget _buildContent(BuildContext context, ProductDetailsState state, ProductEntity product) {
     final theme = Theme.of(context);
     final hasStock = product.isInStock;
     final isArabicDesc = RegExp(
@@ -138,25 +131,22 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                   height: 50.h,
                   onPressed: hasStock
                       ? () async {
-                          final provider = context.read<StoreProvider>();
-                          final success = await provider.addToCart(
-                            product.id.toString(),
-                            _quantity,
-                          );
+                          final errorKey = await context
+                              .read<CartCubit>()
+                              .add(product.id, _quantity);
 
-                          if (context.mounted) {
-                            if (success) {
-                              showSnackBar(
-                                context,
-                                context.l10n.productAddedToCart,
-                              );
-                            } else {
-                              showSnackBar(
-                                context,
-                                context.l10n.unexpectedError,
-                                isError: true,
-                              );
-                            }
+                          if (!context.mounted) return;
+                          if (errorKey == null) {
+                            showSnackBar(
+                              context,
+                              context.l10n.productAddedToCart,
+                            );
+                          } else {
+                            showSnackBar(
+                              context,
+                              cartErrorMessage(context, errorKey),
+                              isError: true,
+                            );
                           }
                         }
                       : null,
@@ -221,7 +211,9 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                         padding: EdgeInsets.only(top: 4.h),
                         child: Text(
                           hasStock
-                              ? context.l10n.inStock(product.stockQuantity)
+                              ? context.l10n.inStock(
+                                  product.stockQuantity,
+                                )
                               : context.l10n.outOfStock,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: hasStock

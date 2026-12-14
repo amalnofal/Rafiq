@@ -1,35 +1,11 @@
 import 'package:dio/dio.dart';
 
-/// Cart and orders calls. Products live in `ProductRemoteDataSource`.
+/// Orders calls. Products and the cart have their own data sources.
 class StoreService {
   final Dio _dio;
   StoreService(this._dio);
 
-  // ---------- Cart ----------
-  Future<Response> getCart() => _dio.get('/Cart');
-
-  Future<Response> addToCart(String productId, int quantity) => _dio.post(
-    '/Cart/add',
-    data: {"productID": int.tryParse(productId) ?? 0, "quantity": quantity},
-  );
-
-  Future<Response> updateCartItem(String cartItemId, int quantity) =>
-      _dio.put('/Cart/update/$cartItemId', data: {"quantity": quantity});
-
-  Future<Response> removeCartItem(String cartItemId) =>
-      _dio.delete('/Cart/remove/$cartItemId');
-
-  Future<Response> clearCart() => _dio.delete('/Cart/clear');
-
   // ---------- Orders ----------
-  Future<Response> checkoutOrder({
-    required String phone,
-    required String address,
-  }) => _dio.post(
-    '/Order/checkout',
-    data: {"phoneNumber": phone, "shippingAddress": address},
-  );
-
   Future<Response> getMyOrders({int page = 1}) =>
       _dio.get('/Order/my-orders', queryParameters: {'page': page});
 

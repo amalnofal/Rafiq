@@ -3074,6 +3074,12 @@ abstract class AppLocalizations {
   /// **'Shopping Cart'**
   String get shoppingCart;
 
+  /// No description provided for @unknownProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown product'**
+  String get unknownProduct;
+
   /// No description provided for @emptyCart.
   ///
   /// In en, this message translates to:

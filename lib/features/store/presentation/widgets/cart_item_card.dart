@@ -1,16 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/store/data/cart_model.dart';
+import 'package:rafiq/features/store/domain/entities/cart_entity.dart';
 import 'package:rafiq/features/store/presentation/pages/product_details_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/quantity_counter.dart';
 
 class CartItemCard extends StatelessWidget {
-  final CartItemModel item;
+  final CartItemEntity item;
   final ValueChanged<int> onUpdateQuantity;
   final VoidCallback onRemove;
 
@@ -22,15 +21,10 @@ class CartItemCard extends StatelessWidget {
   });
 
   void _goToDetails(BuildContext context) {
-    final productId = int.tryParse(item.productId);
-    if (productId == null) {
-      showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      return;
-    }
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ProductDetailsScreen(productId: productId),
+        builder: (_) => ProductDetailsScreen(productId: item.productId),
       ),
     );
   }
@@ -66,7 +60,9 @@ class CartItemCard extends StatelessWidget {
                 GestureDetector(
                   onTap: () => _goToDetails(context),
                   child: Text(
-                    item.productName,
+                    item.productName.isEmpty
+                        ? context.l10n.unknownProduct
+                        : item.productName,
                     style: theme.textTheme.bodyMedium!.copyWith(
                       fontWeight: FontWeight.w500,
                     ),

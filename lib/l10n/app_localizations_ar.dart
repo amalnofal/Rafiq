@@ -1574,6 +1574,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shoppingCart => 'سلة التسوق';
 
   @override
+  String get unknownProduct => 'منتج غير معروف';
+
+  @override
   String get emptyCart => 'إفراغ السلة';
 
   @override

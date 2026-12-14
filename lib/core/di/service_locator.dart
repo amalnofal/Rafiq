@@ -63,7 +63,11 @@ import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.d
 import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 
+import 'package:rafiq/features/store/data/datasources/cart_remote_data_source.dart';
 import 'package:rafiq/features/store/data/datasources/product_remote_data_source.dart';
+import 'package:rafiq/features/store/data/repositories/cart_repository_impl.dart';
+import 'package:rafiq/features/store/domain/repositories/cart_repository.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/features/store/data/repositories/product_repository_impl.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/domain/repositories/product_repository.dart';
@@ -130,6 +134,11 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<ProductRepository>(
     () => ProductRepositoryImpl(getIt()),
   );
+  getIt.registerLazySingleton(() => CartRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<CartRepository>(
+    () => CartRepositoryImpl(getIt()),
+  );
+  getIt.registerLazySingleton(() => CartCubit(getIt()));
   getIt.registerFactory(() => ProductsCubit(getIt()));
   getIt.registerFactoryParam<ProductDetailsCubit, int, ProductEntity?>(
     (productId, initial) => ProductDetailsCubit(
@@ -207,4 +216,5 @@ Future<void> _clearLocalSession() async {
   getIt<ProfileImagesCubit>().clear();
   getIt<ClinicActionsCubit>().clear();
   getIt<AppointmentsCubit>().clear();
+  getIt<CartCubit>().clear();
 }

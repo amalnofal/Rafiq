@@ -1736,6 +1736,8 @@
   "@addProductsToCart": {},
   "shoppingCart": "Shopping Cart",
   "@shoppingCart": {},
+  "unknownProduct": "Unknown product",
+  "@unknownProduct": {},
   "emptyCart": "Empty Cart",
   "@emptyCart": {},
 

@@ -1703,6 +1703,8 @@
   "@addProductsToCart": {},
   "shoppingCart": "سلة التسوق",
   "@shoppingCart": {},
+  "unknownProduct": "منتج غير معروف",
+  "@unknownProduct": {},
   "emptyCart": "إفراغ السلة",
   "@emptyCart": {},
 

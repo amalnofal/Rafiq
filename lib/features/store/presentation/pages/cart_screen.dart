@@ -1,13 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
-import 'package:rafiq/features/store/data/cart_model.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
+import 'package:rafiq/core/widgets/loading_overlay.dart';
+import 'package:rafiq/features/store/domain/entities/cart_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
+import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/features/store/presentation/pages/delivery_info_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/cart_item_card.dart';
 
@@ -23,14 +26,13 @@ class _CartScreenState extends State<CartScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<StoreProvider>().fetchCart();
+      context.read<CartCubit>().load();
     });
   }
 
-  // ==========================================
-  // 🗑️ تفريغ السلة بالكامل
-  // ==========================================
+  // Empties the whole cart.
   void _onClearCart() {
+    final cubit = context.read<CartCubit>();
     showDialog(
       context: context,
       builder: (dialogContext) => CustomInfoDialog(
@@ -40,101 +42,113 @@ class _CartScreenState extends State<CartScreen> {
         mainColor: Colors.red,
         onConfirm: () async {
           Navigator.pop(dialogContext);
-          final success = await context.read<StoreProvider>().clearCart();
-          if (mounted && success) {
-            showSnackBar(context, context.l10n.cartClearedSuccessfully);
-          }
+          final errorKey = await cubit.clearAll();
+          if (!mounted) return;
+          _showResult(errorKey, context.l10n.cartClearedSuccessfully);
         },
       ),
     );
   }
 
-  // ==========================================
-  // ➖➕ تحديث الكمية (مع التحقق من المخزون)
-  // ==========================================
-  Future<void> _updateQuantity(String cartItemId, int newQty) async {
+  Future<void> _updateQuantity(int cartItemId, int newQty) async {
     if (newQty < 1) return;
-
-    final success = await context.read<StoreProvider>().updateCartQuantity(cartItemId, newQty);
-
-    if (mounted && !success) {
-      showSnackBar(
-        context,
-        context.l10n.requestedQuantityNotAvailable,
-        isError: true,
-      );
-    }
-  }
-  // ==========================================
-  // ❌ حذف منتج واحد
-  // ==========================================
-  Future<void> _removeItem(String cartItemId) async {
-    final success = await context.read<StoreProvider>().removeFromCart(
+    final errorKey = await context.read<CartCubit>().updateQuantity(
       cartItemId,
+      newQty,
     );
-    if (mounted && success) {
-      showSnackBar(context, context.l10n.productRemovedFromCart);
+    if (!mounted) return;
+    _showResult(errorKey, null);
+  }
+
+  Future<void> _removeItem(int cartItemId) async {
+    final errorKey = await context.read<CartCubit>().remove(cartItemId);
+    if (!mounted) return;
+    _showResult(errorKey, context.l10n.productRemovedFromCart);
+  }
+
+  // Shows the success text (when given) or the error message.
+  void _showResult(String? errorKey, String? successText) {
+    if (errorKey != null) {
+      showSnackBar(context, cartErrorMessage(context, errorKey), isError: true);
+    } else if (successText != null) {
+      showSnackBar(context, successText);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final storeProvider = context.watch<StoreProvider>();
-    final cart = storeProvider.cart;
-    final isLoading = storeProvider.isCartLoading;
+    return BlocBuilder<CartCubit, CartState>(
+      builder: (context, state) {
+        final cart = state.cart;
 
-    return Scaffold(
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(context.l10n.shoppingCart),
-        actions: [
-          if (cart != null && cart.items.isNotEmpty)
-            TextButton(
-              onPressed: _onClearCart,
-              child: Text(
-                context.l10n.emptyCart,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Colors.red,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-        ],
-      ),
-      body: isLoading && cart == null
-          ? const Center(child: CircularProgressIndicator())
-          : (cart == null || cart.items.isEmpty)
-          ? _buildEmptyCart()
-          : Column(
-              children: [
-                // قائمة المنتجات
-                Expanded(
-                  child: ListView.separated(
-                    padding: EdgeInsets.all(16.w),
-                    itemCount: cart.items.length,
-                    separatorBuilder: (context, index) =>
-                        SizedBox(height: 12.h),
-                    itemBuilder: (context, index) {
-                      return CartItemCard(
-                        item: cart.items[index],
-                        onUpdateQuantity: (newQty) =>
-                            _updateQuantity(cart.items[index].id, newQty),
-                        onRemove: () => _removeItem(cart.items[index].id),
-                      );
-                    },
+        return Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            title: Text(context.l10n.shoppingCart),
+            actions: [
+              if (cart != null && cart.items.isNotEmpty)
+                TextButton(
+                  onPressed: _onClearCart,
+                  child: Text(
+                    context.l10n.emptyCart,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: Colors.red,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-                // ملخص الدفع بالأسفل
-                _buildCheckoutSummary(cart),
-              ],
-            ),
+            ],
+          ),
+          body: _buildBody(state),
+        );
+      },
     );
   }
 
-  // ==========================================
-  // 💳 ملخص الدفع أسفل الشاشة
-  // ==========================================
-  Widget _buildCheckoutSummary(CartModel cart) {
+  Widget _buildBody(CartState state) {
+    final cart = state.cart;
+    if (cart == null) {
+      if (state.errorKey != null) {
+        return ErrorStateView(
+          errorKey: state.errorKey,
+          onRetry: () => context.read<CartCubit>().load(),
+        );
+      }
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (cart.isEmpty) return _buildEmptyCart();
+
+    return Stack(
+      children: [
+        Column(
+          children: [
+            // Items list
+            Expanded(
+              child: ListView.separated(
+                padding: EdgeInsets.all(16.w),
+                itemCount: cart.items.length,
+                separatorBuilder: (context, index) => SizedBox(height: 12.h),
+                itemBuilder: (context, index) {
+                  final item = cart.items[index];
+                  return CartItemCard(
+                    item: item,
+                    onUpdateQuantity: (newQty) =>
+                        _updateQuantity(item.id, newQty),
+                    onRemove: () => _removeItem(item.id),
+                  );
+                },
+              ),
+            ),
+            // Payment summary
+            _buildCheckoutSummary(cart),
+          ],
+        ),
+        if (state.isBusy) const Positioned.fill(child: LoadingOverlay()),
+      ],
+    );
+  }
+
+    Widget _buildCheckoutSummary(CartEntity cart) {
     final theme = Theme.of(context);
 
     return Container(
@@ -154,7 +168,7 @@ class _CartScreenState extends State<CartScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // الإجمالي
+            // Total
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -176,7 +190,7 @@ class _CartScreenState extends State<CartScreen> {
             ),
             SizedBox(height: 20.h),
 
-            // زر إتمام الطلب
+            // Complete order button
             CustomButton(
               title: context.l10n.completeOrderBtn,
               fontWeight: FontWeight.w500,
@@ -195,10 +209,7 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  // ==========================================
-  // 📭 واجهة السلة الفارغة
-  // ==========================================
-  Widget _buildEmptyCart() {
+    Widget _buildEmptyCart() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,

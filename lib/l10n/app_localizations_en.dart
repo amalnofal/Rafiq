@@ -1562,6 +1562,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shoppingCart => 'Shopping Cart';
 
   @override
+  String get unknownProduct => 'Unknown product';
+
+  @override
   String get emptyCart => 'Empty Cart';
 
   @override

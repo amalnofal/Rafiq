@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
@@ -9,6 +8,8 @@ import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
+import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 
 class ProductCardItem extends StatelessWidget {
   final ProductEntity product;
@@ -127,17 +128,13 @@ class ProductCardItem extends StatelessWidget {
                               onTap: isOutOfStock
                                   ? () {}
                                   : () async {
-                                      final provider = context
-                                          .read<StoreProvider>();
-
-                                      final success = await provider.addToCart(
-                                        product.id.toString(),
-                                        1,
-                                      );
+                                      final errorKey = await context
+                                          .read<CartCubit>()
+                                          .add(product.id, 1);
 
                                       if (!context.mounted) return;
 
-                                      if (success) {
+                                      if (errorKey == null) {
                                         showSnackBar(
                                           context,
                                           context.l10n.productAddedToCart,
@@ -145,7 +142,7 @@ class ProductCardItem extends StatelessWidget {
                                       } else {
                                         showSnackBar(
                                           context,
-                                          context.l10n.unexpectedError,
+                                          cartErrorMessage(context, errorKey),
                                           isError: true,
                                         );
                                       }

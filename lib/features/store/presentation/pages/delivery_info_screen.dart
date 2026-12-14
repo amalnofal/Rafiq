@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
+import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
@@ -41,7 +42,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 1. رقم الهاتف
+                  // 1. Phone number
                   Row(
                     children: [
                       SvgPicture.asset(
@@ -75,7 +76,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
               ),
               SizedBox(height: 12.h),
 
-              // 2. عنوان التوصيل
+              // 2. Delivery address
               Row(
                 children: [
                   SvgPicture.asset(
@@ -108,7 +109,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
               ),
               SizedBox(height: 8.h),
 
-              // 3. طريقة الدفع (الدفع عند الاستلام)
+              // 3. Payment method (cash on delivery)
               CustomContainer(
                 child: Column(
                   children: [
@@ -182,8 +183,8 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
                         if (_formKey.currentState!.validate()) {
                           setState(() => _isLoading = true);
 
-                          final success = await context
-                              .read<StoreProvider>()
+                          final errorKey = await context
+                              .read<CartCubit>()
                               .checkout(
                                 phone: _phoneController.text,
                                 address: _addressController.text,
@@ -192,7 +193,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
                           if (context.mounted) {
                             setState(() => _isLoading = false);
 
-                            if (success) {
+                            if (errorKey == null) {
                               Navigator.pushReplacement(
                                 context,
                                 MaterialPageRoute(
@@ -203,7 +204,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
                             } else {
                               showSnackBar(
                                 context,
-                                context.l10n.unexpectedError,
+                                cartErrorMessage(context, errorKey),
                                 isError: true,
                               );
                             }
