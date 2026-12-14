@@ -1,11 +1,9 @@
 import 'dart:io';
 
-import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
@@ -14,10 +12,13 @@ import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/core/widgets/image_upload_card.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
-import 'package:rafiq/features/store/data/product_model.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/domain/entities/product_input.dart';
+import 'package:rafiq/features/store/presentation/cubit/products_cubit.dart';
 
 class AddProductDialog extends StatefulWidget {
-  final ProductModel? product;
+  final ProductEntity? product;
 
   const AddProductDialog({super.key, this.product});
 
@@ -58,6 +59,39 @@ class _AddProductDialogState extends State<AddProductDialog> {
     super.dispose();
   }
 
+  Future<void> _save() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (widget.product == null && _selectedImage == null) {
+      setState(() => _imageError = true);
+      return;
+    }
+
+    final cubit = context.read<ProductsCubit>();
+    final input = ProductInput(
+      name: _nameController.text.trim(),
+      description: _descController.text.trim(),
+      price: double.parse(_priceController.text.trim()),
+      stockQuantity: int.parse(_qtyController.text.trim()),
+      image: _selectedImage,
+    );
+
+    setState(() => _isLoading = true);
+    final errorKey = await cubit.save(input, productId: widget.product?.id);
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (errorKey == null) {
+      Navigator.pop(context, true);
+    } else {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -89,7 +123,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                // صورة المنتج
+                                // Product image
                                 ImageUploadCard(
                                   height: 180.h,
                                   imageFile: _selectedImage,
@@ -114,7 +148,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                   },
                                 ),
                                 SizedBox(height: 16.h),
-                                // اسم المنتج
+                                // Product name
                                 Text(
                                   context.l10n.productNameLabel,
                                   style: Theme.of(context).textTheme.labelSmall!
@@ -123,7 +157,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                 CustomTextField(controller: _nameController),
                                 SizedBox(height: 16.h),
 
-                                // وصف المنتج
+                                // Product description
                                 Text(
                                   context.l10n.productDescLabel,
                                   style: Theme.of(context).textTheme.labelSmall!
@@ -145,7 +179,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          // كمية المنتج
+                                          // Stock quantity
                                           Text(
                                             context.l10n.quantityLabel,
                                             style: Theme.of(context)
@@ -163,8 +197,10 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                                   .digitsOnly,
                                             ],
                                             validator: (value) {
-                                              if (value == null ||
-                                                  value.trim().isEmpty) {
+                                              if (int.tryParse(
+                                                    value?.trim() ?? '',
+                                                  ) ==
+                                                  null) {
                                                 return context
                                                     .l10n
                                                     .fieldRequired;
@@ -186,7 +222,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
                                         children: [
-                                          // سعر المنتج
+                                          // Product price
                                           Text(
                                             "${context.l10n.priceLabel} (${context.l10n.currencyEGP})",
                                             style: Theme.of(context)
@@ -208,8 +244,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                               ),
                                             ],
                                             validator: (value) {
-                                              if (value == null ||
-                                                  value.trim().isEmpty) {
+                                              if (double.tryParse(value?.trim() ?? '') == null) {
                                                 return context
                                                     .l10n
                                                     .fieldRequired;
@@ -234,69 +269,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                       ? context.l10n.save
                                       : context.l10n.editAction,
                                   fontWeight: FontWeight.w500,
-                                  onPressed: () async {
-                                    if (!_formKey.currentState!.validate()) {
-                                      return;
-                                    }
-
-                                    if (widget.product == null &&
-                                        _selectedImage == null) {
-                                      setState(() => _imageError = true);
-                                      return;
-                                    }
-                                    final provider = context
-                                        .read<StoreProvider>();
-
-                                    setState(() => _isLoading = true);
-
-                                    try {
-                                      final formData = FormData.fromMap({
-                                        'ProductName': _nameController.text,
-                                        'Description': _descController.text,
-                                        'Price': _priceController.text,
-                                        'StockQuantity': _qtyController.text,
-                                      });
-
-                                      if (_selectedImage != null) {
-                                        formData.files.add(
-                                          MapEntry(
-                                            'ImageFile',
-                                            await MultipartFile.fromFile(
-                                              _selectedImage!.path,
-                                            ),
-                                          ),
-                                        );
-                                      }
-
-                                      bool success = false;
-
-                                      if (widget.product == null) {
-                                        success = await provider.addProduct(
-                                          formData,
-                                        );
-                                      } else {
-                                        success = await provider.editProduct(
-                                          widget.product!.id,
-                                          formData,
-                                        );
-                                      }
-
-                                      if (!context.mounted) return;
-                                      if (success) {
-                                        Navigator.pop(context, true);
-                                      } else {
-                                        showSnackBar(
-                                          context,
-                                          context.l10n.unexpectedError,
-                                          isError: true,
-                                        );
-                                      }
-                                    } finally {
-                                      if (mounted) {
-                                        setState(() => _isLoading = false);
-                                      }
-                                    }
-                                  },
+                                  onPressed: _save,
                                 ),
                               ],
                             ),

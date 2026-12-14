@@ -1,106 +1,89 @@
 import 'dart:async';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
+import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/store/data/product_model.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/products_cubit.dart';
 import 'package:rafiq/features/store/presentation/pages/cart_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/orders_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/product_details_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/add_product_dialog.dart';
 import 'package:rafiq/features/store/presentation/widgets/product_card_item.dart';
-import 'package:rafiq/l10n/app_localizations.dart';
 
-class StoreScreen extends StatefulWidget {
+class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
+
   @override
-  State<StoreScreen> createState() => _StoreScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<ProductsCubit>()..load(),
+      child: const _StoreView(),
+    );
+  }
 }
 
-class _StoreScreenState extends State<StoreScreen> {
-  final ScrollController _scrollController = ScrollController();
-  List<ProductModel> _products = [];
-  bool _isLoading = true;
-  int _currentPage = 1;
-  bool _isFetchingMore = false;
-  bool _hasMoreData = true;
+class _StoreView extends StatefulWidget {
+  const _StoreView();
 
-  String _searchQuery = '';
+  @override
+  State<_StoreView> createState() => _StoreViewState();
+}
+
+class _StoreViewState extends State<_StoreView> {
+  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
-    _fetchInitialProducts();
     _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _onScroll() {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 50) {
-      _loadMoreProducts();
+      context.read<ProductsCubit>().loadMore();
     }
   }
 
-  Future<void> _fetchInitialProducts() async {
-    setState(() {
-      _isLoading = true;
-      _currentPage = 1;
-      _hasMoreData = true;
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      if (mounted) context.read<ProductsCubit>().search(value);
     });
-
-    final provider = context.read<StoreProvider>();
-
-    final data = _searchQuery.isEmpty
-        ? await provider.getProducts(page: _currentPage)
-        : await provider.searchProducts(_searchQuery, page: _currentPage);
-
-    if (mounted) {
-      setState(() {
-        _products = data;
-        _isLoading = false;
-        if (data.length < 20) {
-          _hasMoreData = false;
-        }
-      });
-    }
   }
 
-  Future<void> _loadMoreProducts() async {
-    if (_isFetchingMore || !_hasMoreData) return;
-
-    setState(() => _isFetchingMore = true);
-    _currentPage++;
-
-    final provider = context.read<StoreProvider>();
-
-    final newData = _searchQuery.isEmpty
-        ? await provider.getProducts(page: _currentPage)
-        : await provider.searchProducts(_searchQuery, page: _currentPage);
-
-    if (mounted) {
-      setState(() {
-        if (newData.isEmpty) {
-          _hasMoreData = false;
-        } else {
-          _products.addAll(newData);
-          if (newData.length < 20) {
-            _hasMoreData = false;
-          }
-        }
-        _isFetchingMore = false;
-      });
-    }
+  void _openProductDialog([ProductEntity? product]) {
+    final cubit = context.read<ProductsCubit>();
+    showDialog(
+      context: context,
+      builder: (_) => BlocProvider.value(
+        value: cubit,
+        child: AddProductDialog(product: product),
+      ),
+    );
   }
 
-  void _onDeleteProduct(ProductModel product) {
+  void _onDeleteProduct(ProductEntity product) {
+    final cubit = context.read<ProductsCubit>();
     showDialog(
       context: context,
       builder: (dialogContext) => CustomInfoDialog(
@@ -110,33 +93,20 @@ class _StoreScreenState extends State<StoreScreen> {
         mainColor: Colors.red,
         onConfirm: () async {
           Navigator.pop(dialogContext);
-          setState(() => _isLoading = true);
-
-          final provider = context.read<StoreProvider>();
-          bool success = await provider.deleteProduct(product.id);
-
+          final errorKey = await cubit.delete(product.id);
           if (!mounted) return;
-
-          if (success) {
-            setState(() {
-              _products.removeWhere((p) => p.id == product.id);
-              _isLoading = false;
-            });
+          if (errorKey == null) {
             showSnackBar(context, context.l10n.productDeletedSuccessfully);
           } else {
-            setState(() => _isLoading = false);
-            showSnackBar(context, context.l10n.unexpectedError, isError: true);
+            showSnackBar(
+              context,
+              imageUploadErrorMessage(context, errorKey),
+              isError: true,
+            );
           }
         },
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _scrollController.dispose();
-    super.dispose();
   }
 
   @override
@@ -149,16 +119,7 @@ class _StoreScreenState extends State<StoreScreen> {
       hasMainBottomNav: true,
       floatingActionButton: isAdmin
           ? FloatingActionButton(
-              onPressed: () async {
-                final result = await showDialog(
-                  context: context,
-                  builder: (context) => const AddProductDialog(),
-                );
-                if (result == true) {
-                  setState(() => _isLoading = true);
-                  _fetchInitialProducts();
-                }
-              },
+              onPressed: _openProductDialog,
               backgroundColor: Theme.of(context).colorScheme.primary,
               child: const Icon(Icons.add, color: Colors.white),
             )
@@ -166,7 +127,7 @@ class _StoreScreenState extends State<StoreScreen> {
       body: Column(
         children: [
           MainHeader(
-            title: AppLocalizations.of(context)!.store,
+            title: context.l10n.store,
             icon: "assets/icons/cart.svg",
             onIconTap: () {
               Navigator.push(
@@ -184,70 +145,123 @@ class _StoreScreenState extends State<StoreScreen> {
               );
             },
             searchHintText: context.l10n.searchProductHint,
-            onSearchChanged: (value) {
-              if (_debounce?.isActive ?? false) _debounce!.cancel();
-              _debounce = Timer(const Duration(milliseconds: 500), () {
-                setState(() {
-                  _searchQuery = value.trim();
-                });
-                _fetchInitialProducts();
-              });
-            },
+            onSearchChanged: _onSearchChanged,
             onClearSearch: () {
-              setState(() {
-                _searchQuery = '';
-              });
-              _fetchInitialProducts();
+              _debounce?.cancel();
+              context.read<ProductsCubit>().search('');
             },
           ),
           Expanded(
-            child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : RefreshIndicator(
-                    onRefresh: _fetchInitialProducts,
-                    child: GridView.builder(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.all(16.w),
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: 12.w,
-                        mainAxisSpacing: 16.h,
-                        childAspectRatio: 0.75,
-                      ),
-                      itemCount: _products.length,
-                      itemBuilder: (context, index) => ProductCardItem(
-                        product: _products[index],
-                        isAdmin: isAdmin,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ProductDetailsScreen(
-                                product: _products[index],
-                              ),
+            child: BlocBuilder<ProductsCubit, ProductsState>(
+              builder: (context, state) {
+                if (state.isLoading && state.products.isEmpty) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (state.errorKey != null && state.products.isEmpty) {
+                  return ErrorStateView(
+                    errorKey: state.errorKey,
+                    onRetry: () => context.read<ProductsCubit>().load(),
+                  );
+                }
+                return Stack(
+                  children: [
+                    RefreshIndicator(
+                      onRefresh: () => context.read<ProductsCubit>().load(),
+                      child: state.products.isEmpty
+                          ? _EmptyList(query: state.query)
+                          : _ProductGrid(
+                              state: state,
+                              isAdmin: isAdmin,
+                              controller: _scrollController,
+                              onEdit: _openProductDialog,
+                              onDelete: _onDeleteProduct,
                             ),
-                          );
-                        },
-                        onCartTap: () => debugPrint("add to cart tapped"),
-                        onDelete: () => _onDeleteProduct(_products[index]),
-                        onEdit: () async {
-                          final result = await showDialog(
-                            context: context,
-                            builder: (context) =>
-                                AddProductDialog(product: _products[index]),
-                          );
-                          if (result == true) {
-                            setState(() => _isLoading = true);
-                            _fetchInitialProducts();
-                          }
-                        },
-                      ),
                     ),
-                  ),
+                    if (state.isBusy)
+                      const Positioned.fill(child: LoadingOverlay()),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EmptyList extends StatelessWidget {
+  const _EmptyList({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      children: [
+        SizedBox(height: 150.h),
+        if (query.isNotEmpty)
+          Center(
+            child: Text(
+              context.l10n.noMatchingResults(query),
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ProductGrid extends StatelessWidget {
+  const _ProductGrid({
+    required this.state,
+    required this.isAdmin,
+    required this.controller,
+    required this.onEdit,
+    required this.onDelete,
+  });
+
+  final ProductsState state;
+  final bool isAdmin;
+  final ScrollController controller;
+  final void Function(ProductEntity product) onEdit;
+  final void Function(ProductEntity product) onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final products = state.products;
+    return GridView.builder(
+      controller: controller,
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.all(16.w),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12.w,
+        mainAxisSpacing: 16.h,
+        childAspectRatio: 0.75,
+      ),
+      itemCount: products.length,
+      itemBuilder: (context, index) {
+        final product = products[index];
+        return ProductCardItem(
+          product: product,
+          isAdmin: isAdmin,
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ProductDetailsScreen(
+                  productId: product.id,
+                  product: product,
+                ),
+              ),
+            );
+          },
+          onDelete: () => onDelete(product),
+          onEdit: () => onEdit(product),
+        );
+      },
     );
   }
 }

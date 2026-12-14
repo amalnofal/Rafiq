@@ -63,6 +63,13 @@ import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.d
 import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 
+import 'package:rafiq/features/store/data/datasources/product_remote_data_source.dart';
+import 'package:rafiq/features/store/data/repositories/product_repository_impl.dart';
+import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/domain/repositories/product_repository.dart';
+import 'package:rafiq/features/store/presentation/cubit/product_details_cubit.dart';
+import 'package:rafiq/features/store/presentation/cubit/products_cubit.dart';
+
 final getIt = GetIt.instance;
 
 Future<void> setupServiceLocator({
@@ -117,6 +124,19 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => MyClinicsCubit(getIt()));
   getIt.registerFactoryParam<ClinicDetailsCubit, int, void>(
     (clinicId, _) => ClinicDetailsCubit(getIt(), clinicId: clinicId),
+  );
+
+  getIt.registerLazySingleton(() => ProductRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<ProductRepository>(
+    () => ProductRepositoryImpl(getIt()),
+  );
+  getIt.registerFactory(() => ProductsCubit(getIt()));
+  getIt.registerFactoryParam<ProductDetailsCubit, int, ProductEntity?>(
+    (productId, initial) => ProductDetailsCubit(
+      getIt(),
+      productId: productId,
+      initial: initial,
+    ),
   );
 
   getIt.registerLazySingleton(() => SettingsLocalDataSource());

@@ -1,62 +1,62 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/store/data/product_model.dart';
+import 'package:rafiq/features/store/domain/entities/product_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/product_details_cubit.dart';
 import 'package:rafiq/features/store/presentation/widgets/quantity_counter.dart';
 
-class ProductDetailsScreen extends StatefulWidget {
-  final ProductModel product;
+/// Opens with [productId]. Pass [product] when you already have it, so it
+/// shows at once while the fresh data loads.
+class ProductDetailsScreen extends StatelessWidget {
+  const ProductDetailsScreen({
+    super.key,
+    required this.productId,
+    this.product,
+  });
 
-  const ProductDetailsScreen({super.key, required this.product});
+  final int productId;
+  final ProductEntity? product;
 
   @override
-  State<ProductDetailsScreen> createState() => _ProductDetailsScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) =>
+          getIt<ProductDetailsCubit>(param1: productId, param2: product)
+            ..load(),
+      child: const _ProductDetailsView(),
+    );
+  }
 }
 
-class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
-  int _quantity = 1;
-  late ProductModel _currentProduct;
-  bool _isRefreshing = false;
+class _ProductDetailsView extends StatefulWidget {
+  const _ProductDetailsView();
 
   @override
-  void initState() {
-    super.initState();
-    _currentProduct = widget.product;
-    _fetchFreshProductData();
-  }
+  State<_ProductDetailsView> createState() => _ProductDetailsViewState();
+}
 
-  Future<void> _fetchFreshProductData() async {
-    setState(() => _isRefreshing = true);
+class _ProductDetailsViewState extends State<_ProductDetailsView> {
+  int _quantity = 1;
 
-    final provider = context.read<StoreProvider>();
-    final freshProduct = await provider.getProductById(_currentProduct.id);
-
-    if (mounted && freshProduct != null) {
-      setState(() {
-        _currentProduct = freshProduct;
-
-        // لو المخزون الجديد أقل من الكمية اللي اليوزر مختارها، نقلل الكمية
-        if (_currentProduct.stockQuantity <= 0) {
-          _quantity = 1;
-        } else if (_quantity > _currentProduct.stockQuantity) {
-          _quantity = _currentProduct.stockQuantity;
-        }
-      });
-    }
-
-    if (mounted) {
-      setState(() => _isRefreshing = false);
+  // Keeps the chosen quantity inside the fresh stock.
+  void _clampQuantity(ProductEntity product) {
+    if (product.stockQuantity <= 0) {
+      setState(() => _quantity = 1);
+    } else if (_quantity > product.stockQuantity) {
+      setState(() => _quantity = product.stockQuantity);
     }
   }
 
-  void _incrementQuantity() {
-    if (_quantity < _currentProduct.stockQuantity) {
+  void _incrementQuantity(ProductEntity product) {
+    if (_quantity < product.stockQuantity) {
       setState(() => _quantity++);
     }
   }
@@ -69,11 +69,38 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocConsumer<ProductDetailsCubit, ProductDetailsState>(
+      listenWhen: (a, b) => a.product != b.product && b.product != null,
+      listener: (context, state) => _clampQuantity(state.product!),
+      builder: (context, state) {
+        final product = state.product;
+        if (product != null) return _buildContent(context, state, product);
+        return Scaffold(
+          appBar: AppBar(
+            centerTitle: true,
+            title: Text(context.l10n.productDetails),
+          ),
+          body: state.errorKey != null
+              ? ErrorStateView(
+                  errorKey: state.errorKey,
+                  onRetry: () => context.read<ProductDetailsCubit>().load(),
+                )
+              : const Center(child: CircularProgressIndicator()),
+        );
+      },
+    );
+  }
+
+  Widget _buildContent(
+    BuildContext context,
+    ProductDetailsState state,
+    ProductEntity product,
+  ) {
     final theme = Theme.of(context);
-    final hasStock = _currentProduct.stockQuantity > 0;
+    final hasStock = product.isInStock;
     final isArabicDesc = RegExp(
       r'[\u0600-\u06FF]',
-    ).hasMatch(_currentProduct.description);
+    ).hasMatch(product.description);
 
     return Scaffold(
       appBar: AppBar(
@@ -113,7 +140,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                       ? () async {
                           final provider = context.read<StoreProvider>();
                           final success = await provider.addToCart(
-                            _currentProduct.id,
+                            product.id.toString(),
                             _quantity,
                           );
 
@@ -140,7 +167,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                 flex: 1,
                 child: QuantityCounter(
                   quantity: _quantity,
-                  onIncrement: _incrementQuantity,
+                  onIncrement: () => _incrementQuantity(product),
                   onDecrement: _decrementQuantity,
                 ),
               ),
@@ -155,9 +182,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Hero(
-              tag: 'product_image_${_currentProduct.id}',
+              tag: 'product_image_${product.id}',
               child: SmartImageDisplay(
-                path: _currentProduct.imageUrl,
+                path: product.imageUrl,
                 height: 300.h,
                 width: double.infinity,
                 customBorderRadius: BorderRadius.circular(20.r),
@@ -165,7 +192,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             ),
             SizedBox(height: 20.h),
 
-            // حالة المخزن
+            // Stock status
             Row(
               children: [
                 Container(
@@ -194,9 +221,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                         padding: EdgeInsets.only(top: 4.h),
                         child: Text(
                           hasStock
-                              ? context.l10n.inStock(
-                                  _currentProduct.stockQuantity,
-                                )
+                              ? context.l10n.inStock(product.stockQuantity)
                               : context.l10n.outOfStock,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: hasStock
@@ -210,7 +235,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                   ),
                 ),
 
-                if (_isRefreshing) ...[
+                if (state.isLoading) ...[
                   SizedBox(width: 12.w),
                   SizedBox(
                     width: 14.r,
@@ -223,7 +248,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             SizedBox(height: 16.h),
 
             Text(
-              _currentProduct.name,
+              product.name,
               textAlign: isArabicDesc ? TextAlign.right : TextAlign.left,
               textDirection: isArabicDesc
                   ? TextDirection.rtl
@@ -238,7 +263,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             Row(
               children: [
                 Text(
-                  "${_currentProduct.price % 1 == 0 ? _currentProduct.price.toInt() : _currentProduct.price}",
+                  "${product.price % 1 == 0 ? product.price.toInt() : product.price}",
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w500,
                     fontSize: 30.sp,
@@ -262,7 +287,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
             SizedBox(height: 10.h),
 
             ExpandableText(
-              _currentProduct.description,
+              product.description,
               style: theme.textTheme.labelMedium,
               isArabic: isArabicDesc,
             ),

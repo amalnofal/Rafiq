@@ -8,12 +8,11 @@ import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/store/data/product_model.dart';
+import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 
 class ProductCardItem extends StatelessWidget {
-  final ProductModel product;
+  final ProductEntity product;
   final bool isAdmin;
-  final VoidCallback onCartTap;
   final VoidCallback? onDelete;
   final VoidCallback? onEdit;
   final VoidCallback onTap;
@@ -22,7 +21,6 @@ class ProductCardItem extends StatelessWidget {
     super.key,
     required this.product,
     required this.isAdmin,
-    required this.onCartTap,
     required this.onTap,
     this.onDelete,
     this.onEdit,
@@ -30,7 +28,7 @@ class ProductCardItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 💡 1. التحقق من حالة المخزون
+    // Stock check
     final bool isOutOfStock = product.stockQuantity <= 0;
 
     return GestureDetector(
@@ -43,7 +41,7 @@ class ProductCardItem extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 💡 2. صورة المنتج مع تأثير نفاذ الكمية
+                // Product image (dimmed when out of stock)
                 Expanded(
                   flex: 5,
                   child: Stack(
@@ -57,7 +55,7 @@ class ProductCardItem extends StatelessWidget {
                         ),
                       ),
 
-                      // نفذت الكمية
+                      // Out of stock
                       if (isOutOfStock)
                         Container(
                           decoration: BoxDecoration(
@@ -90,7 +88,7 @@ class ProductCardItem extends StatelessWidget {
                   ),
                 ),
 
-                // تفاصيل المنتج
+                // Product info
                 Expanded(
                   flex: 4,
                   child: Padding(
@@ -121,7 +119,7 @@ class ProductCardItem extends StatelessWidget {
                                   ),
                             ),
 
-                            // أيقونة السلة
+                            // Cart icon
                             CircleIconButton(
                               "assets/icons/cart.svg",
                               size: 28.r,
@@ -133,7 +131,7 @@ class ProductCardItem extends StatelessWidget {
                                           .read<StoreProvider>();
 
                                       final success = await provider.addToCart(
-                                        product.id,
+                                        product.id.toString(),
                                         1,
                                       );
 
@@ -166,7 +164,7 @@ class ProductCardItem extends StatelessWidget {
               ],
             ),
 
-            // تعديل وحذف المنتج للادمن
+            // Edit and delete (admin)
             if (isAdmin)
               PositionedDirectional(
                 top: 8.h,

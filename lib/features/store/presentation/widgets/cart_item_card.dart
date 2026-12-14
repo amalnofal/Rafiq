@@ -1,7 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
@@ -23,36 +21,18 @@ class CartItemCard extends StatelessWidget {
     required this.onRemove,
   });
 
-  void _goToDetails(BuildContext context) async {
-    // 1. عرض مؤشر تحميل (Loading) عشان اليوزر يعرف إننا بنجيب الداتا
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => const Center(child: CircularProgressIndicator()),
+  void _goToDetails(BuildContext context) {
+    final productId = int.tryParse(item.productId);
+    if (productId == null) {
+      showSnackBar(context, context.l10n.unexpectedError, isError: true);
+      return;
+    }
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ProductDetailsScreen(productId: productId),
+      ),
     );
-
-    // 2. جلب الداتا الحقيقية للمنتج من السيرفر
-    final provider = context.read<StoreProvider>();
-    final realProduct = await provider.getProductById(item.productId);
-
-    // 3. إخفاء مؤشر التحميل
-    if (context.mounted) {
-      Navigator.pop(context);
-    }
-
-    // 4. التأكد إن الداتا رجعت، وبعدين نفتح الشاشة
-    if (context.mounted) {
-      if (realProduct != null) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailsScreen(product: realProduct),
-          ),
-        );
-      } else {
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
-      }
-    }
   }
 
   @override
@@ -63,7 +43,7 @@ class CartItemCard extends StatelessWidget {
       margin: EdgeInsets.all(0),
       child: Row(
         children: [
-          // صورة المنتج (قابلة للضغط)
+          // Product image (tap opens the details)
           GestureDetector(
             onTap: () => _goToDetails(context),
             child: ClipRRect(
@@ -77,12 +57,12 @@ class CartItemCard extends StatelessWidget {
           ),
 
           SizedBox(width: 16.w),
-          // تفاصيل المنتج والأزرار
+          // Product info and buttons
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // اسم المنتج (قابل للضغط)
+                // Product name (tap opens the details)
                 GestureDetector(
                   onTap: () => _goToDetails(context),
                   child: Text(
@@ -100,7 +80,7 @@ class CartItemCard extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // سعر الوحدة
+                        // Unit price
                         RichText(
                           text: TextSpan(
                             children: [
@@ -118,7 +98,7 @@ class CartItemCard extends StatelessWidget {
                           ),
                         ),
                         SizedBox(height: 8.h),
-                        // متحكم الكمية
+                        // Quantity counter
                         SizedBox(
                           height: 32.h,
                           width: 90.w,
@@ -138,7 +118,7 @@ class CartItemCard extends StatelessWidget {
                       ],
                     ),
                     Spacer(),
-                    // زر الحذف
+                    // Remove button
                     CircleIconButton(
                       "assets/icons/trash.svg",
                       onTap: onRemove,
