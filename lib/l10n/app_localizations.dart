@@ -3080,6 +3080,24 @@ abstract class AppLocalizations {
   /// **'Unknown product'**
   String get unknownProduct;
 
+  /// No description provided for @orderCancelledStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get orderCancelledStatus;
+
+  /// No description provided for @acceptOrderBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Order'**
+  String get acceptOrderBtn;
+
+  /// No description provided for @customerFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Rafiq customer'**
+  String get customerFallback;
+
   /// No description provided for @emptyCart.
   ///
   /// In en, this message translates to:

@@ -9,7 +9,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
@@ -114,7 +113,6 @@ void main() async {
         providers: [
           ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CollarProvider>()),
-          ChangeNotifierProvider(create: (_) => getIt<StoreProvider>()),
         ],
         child: RafiqApp(initialRoute: startRoute),
       ),

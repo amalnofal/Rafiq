@@ -1565,6 +1565,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unknownProduct => 'Unknown product';
 
   @override
+  String get orderCancelledStatus => 'Cancelled';
+
+  @override
+  String get acceptOrderBtn => 'Accept Order';
+
+  @override
+  String get customerFallback => 'Rafiq customer';
+
+  @override
   String get emptyCart => 'Empty Cart';
 
   @override

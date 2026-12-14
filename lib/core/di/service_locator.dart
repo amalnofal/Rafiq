@@ -3,13 +3,11 @@ import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/services/community_service.dart';
-import 'package:rafiq/core/services/store_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:rafiq/features/auth/data/repositories/auth_repository_impl.dart';
@@ -64,7 +62,11 @@ import 'package:rafiq/features/clinics/presentation/cubit/clinics_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 
 import 'package:rafiq/features/store/data/datasources/cart_remote_data_source.dart';
+import 'package:rafiq/features/store/data/datasources/order_remote_data_source.dart';
 import 'package:rafiq/features/store/data/datasources/product_remote_data_source.dart';
+import 'package:rafiq/features/store/data/repositories/order_repository_impl.dart';
+import 'package:rafiq/features/store/domain/repositories/order_repository.dart';
+import 'package:rafiq/features/store/presentation/cubit/orders_cubit.dart';
 import 'package:rafiq/features/store/data/repositories/cart_repository_impl.dart';
 import 'package:rafiq/features/store/domain/repositories/cart_repository.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
@@ -83,8 +85,6 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => CommunityService(getIt()));
   getIt.registerLazySingleton(() => CommunityProvider(getIt()));
   getIt.registerLazySingleton(() => ChatService(getIt<Dio>()));
-  getIt.registerLazySingleton(() => StoreService(getIt<Dio>()));
-  getIt.registerLazySingleton(() => StoreProvider(getIt<StoreService>()));
   getIt.registerLazySingleton(() => CollarService(getIt<Dio>()));
   getIt.registerLazySingleton(() => CollarProvider(getIt<CollarService>()));
   getIt.registerLazySingleton(() => TokenStorage());
@@ -139,6 +139,13 @@ Future<void> setupServiceLocator({
     () => CartRepositoryImpl(getIt()),
   );
   getIt.registerLazySingleton(() => CartCubit(getIt()));
+  getIt.registerLazySingleton(() => OrderRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<OrderRepository>(
+    () => OrderRepositoryImpl(getIt()),
+  );
+  getIt.registerFactoryParam<OrdersCubit, bool, void>(
+    (isAdmin, _) => OrdersCubit(getIt(), isAdmin: isAdmin),
+  );
   getIt.registerFactory(() => ProductsCubit(getIt()));
   getIt.registerFactoryParam<ProductDetailsCubit, int, ProductEntity?>(
     (productId, initial) => ProductDetailsCubit(

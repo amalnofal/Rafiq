@@ -1705,6 +1705,12 @@
   "@shoppingCart": {},
   "unknownProduct": "منتج غير معروف",
   "@unknownProduct": {},
+  "orderCancelledStatus": "ملغي",
+  "@orderCancelledStatus": {},
+  "acceptOrderBtn": "قبول الطلب",
+  "@acceptOrderBtn": {},
+  "customerFallback": "عميل رفيق",
+  "@customerFallback": {},
   "emptyCart": "إفراغ السلة",
   "@emptyCart": {},
 

@@ -1,236 +1,264 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/store_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
+import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/store/data/order_model.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import 'package:rafiq/features/store/domain/entities/order_entity.dart';
+import 'package:rafiq/features/store/presentation/cubit/orders_cubit.dart';
 import 'package:rafiq/features/store/presentation/widgets/order_card.dart';
+import 'package:rafiq/features/store/presentation/widgets/order_status_ui.dart';
 
-class OrdersScreen extends StatefulWidget {
+class OrdersScreen extends StatelessWidget {
   final bool isAdmin;
 
   const OrdersScreen({super.key, this.isAdmin = false});
 
   @override
-  State<OrdersScreen> createState() => _OrdersScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<OrdersCubit>(param1: isAdmin)..load(),
+      child: _OrdersView(isAdmin: isAdmin),
+    );
+  }
 }
 
-class _OrdersScreenState extends State<OrdersScreen> {
-  int _selectedFilterIndex = 0;
+class _OrdersView extends StatefulWidget {
+  const _OrdersView({required this.isAdmin});
 
-  List<OrderModel> _realOrders = [];
-  bool _isLoading = true;
+  final bool isAdmin;
+
+  @override
+  State<_OrdersView> createState() => _OrdersViewState();
+}
+
+class _OrdersViewState extends State<_OrdersView> {
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _fetchOrders();
+    _scrollController.addListener(_onScroll);
   }
 
-  Future<void> _fetchOrders() async {
-    final provider = context.read<StoreProvider>();
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
-    final orders = widget.isAdmin
-        ? await provider.getAllOrders()
-        : await provider.getMyOrders();
+  void _onScroll() {
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 50) {
+      context.read<OrdersCubit>().loadMore();
+    }
+  }
 
-    if (mounted) {
-      setState(() {
-        _realOrders = orders;
-        _isLoading = false;
-      });
+  // Runs an order action and shows the result.
+  Future<void> _run(Future<String?> action, String successText) async {
+    final errorKey = await action;
+    if (!mounted) return;
+    if (errorKey == null) {
+      showSnackBar(context, successText);
+    } else {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
-
-    // حساب أعداد الطلبات لكل فلتر
-    final pendingCount = _realOrders.where((o) => o.status == 0).length;
-    final approvedCount = _realOrders.where((o) => o.status == 1).length;
-
-    // قائمة الفلاتر
-    final List<Map<String, dynamic>> filters = [
-      {
-        'title': '${context.l10n.pending} ($pendingCount)',
-        'activeColor': Theme.of(context).colorScheme.primary,
-        'inactiveBg': isDark
-            ? const Color(0xFFE87E41).withValues(alpha: 0.15)
-            : const Color(0xFFFFF3EB),
-        'inactiveText': const Color(0xFFE87E41),
-      },
-      {
-        'title': '${context.l10n.confirmed} ($approvedCount)',
-        'activeColor': Theme.of(context).colorScheme.primary,
-        'inactiveBg': isDark
-            ? const Color(0xFF34C759).withValues(alpha: 0.15)
-            : const Color(0xFFE0FBE8),
-        'inactiveText': const Color(0xFF34C759),
-      },
-    ];
-
-    // تطبيق الفلتر
-    final filteredOrders = _realOrders.where((order) {
-      if (_selectedFilterIndex == 0) return order.status == 0;
-      if (_selectedFilterIndex == 1) return order.status == 1;
-      return true;
-    }).toList();
-
     return RafiqScaffold(
       appBar: AppBar(title: Text(context.l10n.ordersTitle), centerTitle: true),
       padding: EdgeInsets.symmetric(
         horizontal: AppDimensions.padding,
         vertical: 16.h,
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                // شريط الفلاتر
-                Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(filters.length, (index) {
-                      final filter = filters[index];
-                      final isSelected = _selectedFilterIndex == index;
+      body: BlocBuilder<OrdersCubit, OrdersState>(
+        builder: (context, state) {
+          if (state.isLoading && state.orders.isEmpty) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          if (state.errorKey != null && state.orders.isEmpty) {
+            return ErrorStateView(
+              errorKey: state.errorKey,
+              onRetry: () => context.read<OrdersCubit>().load(),
+            );
+          }
 
-                      return Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4.w),
-                        child: GestureDetector(
-                          onTap: () =>
-                              setState(() => _selectedFilterIndex = index),
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: 24.w,
-                              vertical: 8.h,
-                            ),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? filter['activeColor']
-                                  : filter['inactiveBg'],
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              filter['title'],
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                color: isSelected
-                                    ? Colors.white
-                                    : filter['inactiveText'],
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-
-                // قائمة الطلبات
-                Expanded(
-                  child: RefreshIndicator(
-                    onRefresh: _fetchOrders,
-                    child: filteredOrders.isEmpty
-                        ? CustomScrollView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            slivers: [
-                              SliverFillRemaining(
-                                hasScrollBody: false,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SvgPicture.asset(
-                                      "assets/icons/bag.svg",
-                                      width: 100.w,
-                                      height: 100.h,
-                                      colorFilter: ColorFilter.mode(
-                                        theme.colorScheme.onTertiary,
-                                        BlendMode.srcIn,
-                                      ),
+          final orders = state.visibleOrders;
+          return Stack(
+            children: [
+              Column(
+                children: [
+                  _FilterBar(state: state),
+                  Expanded(
+                    child: RefreshIndicator(
+                      onRefresh: () => context.read<OrdersCubit>().load(),
+                      child: orders.isEmpty
+                          ? const _EmptyOrders()
+                          : ListView.builder(
+                              controller: _scrollController,
+                              physics: const AlwaysScrollableScrollPhysics(),
+                              padding: EdgeInsets.symmetric(vertical: 8.h),
+                              itemCount:
+                                  orders.length + (state.isLoadingMore ? 1 : 0),
+                              itemBuilder: (context, index) {
+                                if (index == orders.length) {
+                                  return Padding(
+                                    padding: EdgeInsets.all(16.r),
+                                    child: const Center(
+                                      child: CircularProgressIndicator(),
                                     ),
-                                    SizedBox(height: 16.h),
-                                    Text(
-                                      context.l10n.noOrdersToDisplay,
-                                      style: theme.textTheme.labelLarge,
+                                  );
+                                }
+                                final order = orders[index];
+                                return OrderCard(
+                                  order: order,
+                                  isAdmin: widget.isAdmin,
+                                  onAccept: () => _run(
+                                    context.read<OrdersCubit>().accept(
+                                      order.id,
                                     ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                        : ListView.builder(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.symmetric(vertical: 8.h),
-                            itemCount: filteredOrders.length,
-                            itemBuilder: (context, index) {
-                              return OrderCard(
-                                order: filteredOrders[index],
-                                isAdmin: widget.isAdmin,
-                                onAccept: () async {
-                                  // إرسال ريكويست القبول للباك إند (status = 1)
-                                  final success = await context
-                                      .read<StoreProvider>()
-                                      .updateOrderStatus(
-                                        filteredOrders[index].orderId,
-                                        1,
-                                      );
-
-                                  if (context.mounted) {
-                                    if (success) {
-                                      _fetchOrders();
-                                      showSnackBar(
-                                        context,
-                                        context.l10n.orderAcceptedSuccessfully,
-                                      );
-                                    } else {
-                                      showSnackBar(
-                                        context,
-                                        context.l10n.unexpectedError,
-                                        isError: true,
-                                      );
-                                    }
-                                  }
-                                },
-                                onCancel: () async {
-                                  final success = await context
-                                      .read<StoreProvider>()
-                                      .cancelOrder(
-                                        filteredOrders[index].orderId
-                                            .toString(),
-                                      );
-
-                                  if (context.mounted) {
-                                    if (success) {
-                                      _fetchOrders();
-                                      showSnackBar(
-                                        context,
-                                        context.l10n.orderCanceledSuccessfully,
-                                      );
-                                    } else {
-                                      showSnackBar(
-                                        context,
-                                        context.l10n.unexpectedError,
-                                        isError: true,
-                                      );
-                                    }
-                                  }
-                                },
-                              );
-                            },
-                          ),
+                                    context.l10n.orderAcceptedSuccessfully,
+                                  ),
+                                  onCancel: () => _run(
+                                    context.read<OrdersCubit>().cancel(
+                                      order.id,
+                                    ),
+                                    context.l10n.orderCanceledSuccessfully,
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
                   ),
+                ],
+              ),
+              if (state.isBusy) const Positioned.fill(child: LoadingOverlay()),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _FilterBar extends StatelessWidget {
+  const _FilterBar({required this.state});
+
+  final OrdersState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Center(
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8.w,
+        runSpacing: 8.h,
+        children: [
+          for (final status in OrderStatus.values)
+            // The backend uses 0 (pending) and 1 (approved). The chip for 2
+            // shows only if such orders exist.
+            if (status != OrderStatus.cancelled ||
+                state.countOf(status) > 0 ||
+                state.filter == status)
+              _FilterChip(
+                title:
+                    '${orderStatusLabel(context, status)} (${state.countOf(status)})',
+                isSelected: state.filter == status,
+                inactiveBg: orderStatusBackground(status, isDark),
+                inactiveText: orderStatusColor(status),
+                onTap: () => context.read<OrdersCubit>().selectFilter(status),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FilterChip extends StatelessWidget {
+  const _FilterChip({
+    required this.title,
+    required this.isSelected,
+    required this.inactiveBg,
+    required this.inactiveText,
+    required this.onTap,
+  });
+
+  final String title;
+  final bool isSelected;
+  final Color inactiveBg;
+  final Color inactiveText;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+        decoration: BoxDecoration(
+          color: isSelected ? theme.colorScheme.primary : inactiveBg,
+          borderRadius: BorderRadius.circular(20.r),
+        ),
+        child: Text(
+          title,
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: isSelected ? Colors.white : inactiveText,
+            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyOrders extends StatelessWidget {
+  const _EmptyOrders();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                "assets/icons/bag.svg",
+                width: 100.w,
+                height: 100.h,
+                colorFilter: ColorFilter.mode(
+                  theme.colorScheme.onTertiary,
+                  BlendMode.srcIn,
                 ),
-              ],
-            ),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                context.l10n.noOrdersToDisplay,
+                style: theme.textTheme.labelLarge,
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

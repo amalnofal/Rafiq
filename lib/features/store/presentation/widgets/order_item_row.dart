@@ -26,7 +26,7 @@ class OrderItemRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 1. صورة المنتج
+          // 1. Product image
           SmartImageDisplay(
             path: imageUrl,
             width: 48.r,
@@ -37,7 +37,7 @@ class OrderItemRow extends StatelessWidget {
 
           SizedBox(width: 12.w),
 
-          // 2. اسم المنتج
+          // 2. Product name
           Expanded(
             child: Text(
               productName,
@@ -51,7 +51,7 @@ class OrderItemRow extends StatelessWidget {
 
           SizedBox(width: 12.w),
 
-          // 3. السعر والكمية
+          // 3. Price and quantity
           Text(
             "$quantity × $unitPrice ${context.l10n.currencyEGP}",
             style: theme.textTheme.labelSmall!.copyWith(

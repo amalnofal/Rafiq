@@ -6,11 +6,12 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/stat_card.dart';
-import 'package:rafiq/features/store/data/order_model.dart';
+import 'package:rafiq/features/store/domain/entities/order_entity.dart';
 import 'package:rafiq/features/store/presentation/widgets/order_item_row.dart';
+import 'package:rafiq/features/store/presentation/widgets/order_status_ui.dart';
 
 class OrderCard extends StatefulWidget {
-  final OrderModel order;
+  final OrderEntity order;
   final bool isAdmin;
   final VoidCallback? onAccept;
   final VoidCallback? onCancel;
@@ -35,39 +36,17 @@ class _OrderCardState extends State<OrderCard> {
     final theme = Theme.of(context);
     final bool isDark = theme.brightness == Brightness.dark;
 
-    final int status = widget.order.status;
-    final List items = widget.order.items;
+    final OrderStatus status = widget.order.status;
+    final List<OrderItemEntity> items = widget.order.items;
 
-    final Color statusColor = status == 1
-        ? const Color(0xFF34C759)
-        : const Color(0xFFE87E41);
-    final Color statusBgColor = status == 1
-        ? (isDark
-              ? const Color(0xFF34C759).withValues(alpha: 0.15)
-              : const Color(0xFFE0FBE8))
-        : (isDark
-              ? const Color(0xFFE87E41).withValues(alpha: 0.15)
-              : const Color(0xFFFFF3EB));
+    final Color statusColor = orderStatusColor(status);
+    final Color statusBgColor = orderStatusBackground(status, isDark);
+    final String statusText = orderStatusLabel(context, status);
+    final IconData statusIcon = orderStatusIcon(status);
 
-    final String statusText = status == 1
-        ? context.l10n.confirmed
-        : context.l10n.pending;
-    final IconData statusIcon = status == 1
-        ? Icons.check_circle_outline
-        : Icons.access_time;
-
-    String dateStr = widget.order.orderDate;
-    if (dateStr.isNotEmpty &&
-        !dateStr.endsWith('Z') &&
-        !dateStr.contains('+')) {
-      dateStr += 'Z';
-    }
-
-    DateTime orderDate =
-        DateTime.tryParse(dateStr)?.toLocal() ?? DateTime.now();
-
-    String formattedDate = DateHelper.formatFullDate(orderDate, context);
-    String formattedTime = DateHelper.formatTime(
+    final DateTime orderDate = widget.order.orderDate ?? DateTime.now();
+    final String formattedDate = DateHelper.formatFullDate(orderDate, context);
+    final String formattedTime = DateHelper.formatTime(
       "${orderDate.hour.toString().padLeft(2, '0')}:${orderDate.minute.toString().padLeft(2, '0')}",
       context,
     );
@@ -76,7 +55,7 @@ class _OrderCardState extends State<OrderCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. الهيدر (رقم الطلب + الحالة)
+          // 1. Header (order number and status)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -93,12 +72,12 @@ class _OrderCardState extends State<OrderCard> {
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    context.l10n.orderNumber(widget.order.orderId),
+                    context.l10n.orderNumber(widget.order.id.toString()),
                     style: theme.textTheme.bodyMedium,
                   ),
                 ],
               ),
-              // حالة الطلب
+              // Order status
               StatCard(
                 title: statusText,
                 bgcolor: statusBgColor,
@@ -108,7 +87,7 @@ class _OrderCardState extends State<OrderCard> {
             ],
           ),
 
-          // التاريخ
+          // Date
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Text(
@@ -118,7 +97,7 @@ class _OrderCardState extends State<OrderCard> {
           ),
           SizedBox(height: 8.h),
 
-          // 2. بيانات العميل (للآدمن فقط)
+          // 2. Customer info (admin only)
           if (widget.isAdmin) ...[
             Card(
               child: Padding(
@@ -127,12 +106,12 @@ class _OrderCardState extends State<OrderCard> {
                   children: [
                     _buildAdminInfoRow(
                       "assets/icons/user_icon.svg",
-                      widget.order.userName ?? "عميل رفيق",
+                      widget.order.userName ?? context.l10n.customerFallback,
                     ),
                     SizedBox(height: 8.h),
                     _buildAdminInfoRow(
                       "assets/icons/phone.svg",
-                      widget.order.phoneNumber ?? "رقم الهاتف غير متوفر",
+                      widget.order.phoneNumber ?? context.l10n.phoneNumberNotAvailable,
                       isLtr: true,
                     ),
                     SizedBox(height: 8.h),
@@ -148,7 +127,7 @@ class _OrderCardState extends State<OrderCard> {
           SizedBox(height: 12.h),
           Divider(),
 
-          // 3. المنتجات
+          // 3. Products
           Padding(
             padding: EdgeInsets.all(16.r),
             child: Column(
@@ -197,7 +176,7 @@ class _OrderCardState extends State<OrderCard> {
           Divider(),
           SizedBox(height: 12.h),
 
-          // 4. الفوتر (الإجمالي + أزرار التحكم)
+          // 4. Footer (total and actions)
           Column(
             children: [
               Row(
@@ -218,20 +197,20 @@ class _OrderCardState extends State<OrderCard> {
                 ],
               ),
 
-              // لو الطلب قيد الانتظار (Status == 0)
-              if (status == 0) ...[
+              // A pending order can be accepted (admin) or cancelled (owner)
+              if (status == OrderStatus.pending) ...[
                 SizedBox(height: 16.h),
 
                 if (widget.isAdmin)
-                  // تأكيد طلبات اليوزرز (للأدمن)
+                  // Accept the user's order (admin)
                   CustomButton(
                     onPressed: widget.onAccept,
-                    title: context.l10n.completeOrderBtn,
+                    title: context.l10n.acceptOrderBtn,
                     fontWeight: FontWeight.w500,
                     height: 52.h,
                   )
                 else
-                  // إلغاء الاوردر بتاعي
+                  // Cancel my order
                   InkWell(
                     onTap: widget.onCancel != null
                         ? () => widget.onCancel!()

@@ -1577,6 +1577,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unknownProduct => 'منتج غير معروف';
 
   @override
+  String get orderCancelledStatus => 'ملغي';
+
+  @override
+  String get acceptOrderBtn => 'قبول الطلب';
+
+  @override
+  String get customerFallback => 'عميل رفيق';
+
+  @override
   String get emptyCart => 'إفراغ السلة';
 
   @override
