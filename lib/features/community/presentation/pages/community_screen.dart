@@ -8,7 +8,7 @@ import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/no_internet_widget.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/pages/community_search_screen.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
 import 'package:rafiq/features/community/presentation/widgets/create_post_trigger.dart';
@@ -77,7 +77,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ),
                     );
 
-                    if (newPost != null && newPost is PostModel) {
+                    if (newPost != null && newPost is PostEntity) {
                       provider.addPost(newPost);
 
                       if (context.mounted) {

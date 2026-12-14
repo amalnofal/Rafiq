@@ -1,7 +1,7 @@
 // ignore_for_file: curly_braces_in_flow_control_structures
 
 import 'package:rafiq/core/enums/post_category.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 export 'package:rafiq/features/profile/domain/entities/user_entity.dart'
     show UserType;
@@ -10,7 +10,8 @@ class UserModel extends UserEntity {
   final Map<String, dynamic>? petOwnerDetails;
   final Map<String, dynamic>? doctorDetails;
 
-  final List<PostModel>? posts;
+  /// Filled by `ProfileRepository` (not parsed here).
+  final List<PostEntity>? posts;
 
   UserModel({
     super.id,
@@ -41,6 +42,37 @@ class UserModel extends UserEntity {
     super.publicPetView,
     super.receiveChatFromOtherUsers,
   });
+
+  /// Builds a model from an entity (keeps the entity's data).
+  factory UserModel.fromEntity(UserEntity user) {
+    if (user is UserModel) return user;
+    return UserModel(
+      id: user.id,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      email: user.email,
+      phone: user.phone,
+      role: user.role,
+      gender: user.gender,
+      birthDate: user.birthDate,
+      specialization: user.specialization,
+      subSpecialization: user.subSpecialization,
+      vetLicenseUrl: user.vetLicenseUrl,
+      frontNationalIdUrl: user.frontNationalIdUrl,
+      backNationalIdUrl: user.backNationalIdUrl,
+      isVerified: user.isVerified,
+      isFollowing: user.isFollowing,
+      photoUrl: user.photoUrl,
+      coverUrl: user.coverUrl,
+      joinedAt: user.joinedAt,
+      postsCount: user.postsCount,
+      followersCount: user.followersCount,
+      followingCount: user.followingCount,
+      interests: user.interests,
+      publicPetView: user.publicPetView,
+      receiveChatFromOtherUsers: user.receiveChatFromOtherUsers,
+    );
+  }
 
   // ==========================================================
   // fromJson
@@ -122,7 +154,7 @@ class UserModel extends UserEntity {
 
     final docDetails = data['doctorDetails'] ?? {};
 
-    final parsedUser = UserModel(
+    return UserModel(
       id: parsedId,
       firstName: fName,
       lastName: lName,
@@ -185,8 +217,6 @@ class UserModel extends UserEntity {
       interests: loadedInterests,
       petOwnerDetails: data['petOwnerDetails'],
       doctorDetails: data['doctorDetails'],
-      posts: const [],
-
       publicPetView: data['publicPetView'] ?? data['PublicPetView'] ?? true,
       receiveChatFromOtherUsers:
           data['reciveChatFromOtherUsers'] ??
@@ -194,15 +224,6 @@ class UserModel extends UserEntity {
           data['Recivechatfromotherusers'] ??
           true,
     );
-
-    final parsedPosts = data['posts'] != null
-        ? (data['posts'] as List).map((p) {
-            final post = PostModel.fromMap(p);
-            return post.copyWith(user: parsedUser);
-          }).toList()
-        : <PostModel>[];
-
-    return parsedUser.copyWith(posts: parsedPosts);
   }
 
   // ==========================================================
@@ -242,7 +263,6 @@ class UserModel extends UserEntity {
 
       'petOwnerDetails': petOwnerDetails,
       'doctorDetails': doctorDetails,
-      'posts': posts?.map((p) => p.toMap()).toList(),
       'publicPetView': publicPetView,
       'recivechatfromotherusers': receiveChatFromOtherUsers,
     };
@@ -276,7 +296,7 @@ class UserModel extends UserEntity {
     List<PostCategory>? interests,
     Map<String, dynamic>? petOwnerDetails,
     Map<String, dynamic>? doctorDetails,
-    List<PostModel>? posts,
+    List<PostEntity>? posts,
     bool? publicPetView,
     bool? receiveChatFromOtherUsers,
   }) {

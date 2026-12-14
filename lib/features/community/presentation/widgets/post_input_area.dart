@@ -5,7 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 
 class PostInputArea extends StatelessWidget {

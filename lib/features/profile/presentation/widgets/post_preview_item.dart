@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 
 class PostPreviewItem extends StatelessWidget {
-  final PostModel post;
+  final PostEntity post;
   final VoidCallback? onTap;
 
   const PostPreviewItem({super.key, required this.post, this.onTap});

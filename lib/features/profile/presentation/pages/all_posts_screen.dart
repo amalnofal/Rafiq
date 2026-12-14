@@ -4,13 +4,13 @@ import 'package:provider/provider.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/post_preview_item.dart';
 import 'package:rafiq/features/profile/presentation/pages/post_details_screen.dart';
 
 class AllPostsScreen extends StatelessWidget {
-  final List<PostModel> posts;
+  final List<PostEntity> posts;
 
   const AllPostsScreen({super.key, required this.posts});
 
@@ -18,7 +18,7 @@ class AllPostsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final me = context.watch<ProfileCubit>().user;
 
-    List<PostModel> displayPosts = posts;
+    List<PostEntity> displayPosts = posts;
     if (posts.isNotEmpty && me != null && posts.first.userId == me.id) {
       displayPosts = me.posts ?? posts;
     }

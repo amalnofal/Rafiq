@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/presentation/pages/post_details_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/empty_state_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/post_preview_item.dart';
@@ -10,7 +10,7 @@ import 'package:rafiq/l10n/app_localizations.dart';
 
 class ProfilePostsSection extends StatelessWidget {
   final VoidCallback onSeeAllTap;
-  final List<PostModel> posts;
+  final List<PostEntity> posts;
   final bool isMe;
 
   const ProfilePostsSection({

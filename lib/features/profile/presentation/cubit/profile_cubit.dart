@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 
@@ -59,10 +59,10 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   /// Adds a new post of mine at the top of my profile posts.
-  void addPost(PostModel post) {
+  void addPost(PostEntity post) {
     final current = user;
     if (current == null) return;
-    final posts = current.posts ?? <PostModel>[];
+    final posts = current.posts ?? <PostEntity>[];
     if (posts.any((p) => p.id == post.id)) return;
     emit(
       ProfileLoaded(
@@ -91,13 +91,13 @@ class ProfileCubit extends Cubit<ProfileState> {
   }
 
   /// Replaces a post in my profile (edit, like). Does nothing if it is not there.
-  void updatePost(PostModel updated) {
+  void updatePost(PostEntity updated) {
     final current = user;
     final posts = current?.posts;
     if (current == null || posts == null) return;
     final index = posts.indexWhere((p) => p.id == updated.id);
     if (index == -1) return;
-    final next = List<PostModel>.of(posts)..[index] = updated;
+    final next = List<PostEntity>.of(posts)..[index] = updated;
     emit(ProfileLoaded(current.copyWith(posts: next)));
   }
 

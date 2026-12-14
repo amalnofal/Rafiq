@@ -4,13 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
-import 'package:rafiq/features/community/data/models/comment_model.dart';
+import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
+import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 
 class CommentItem extends StatelessWidget {
-  final CommentModel comment;
+  final CommentEntity comment;
   final VoidCallback? onLongPress;
 
   const CommentItem({super.key, required this.comment, this.onLongPress});
@@ -30,7 +31,10 @@ class CommentItem extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) =>
-                      ProfileScreen(user: comment.user, isMe: isMe),
+                      ProfileScreen(
+                        user: UserModel.fromEntity(comment.user),
+                        isMe: isMe,
+                      ),
                 ),
               );
             },
@@ -52,7 +56,10 @@ class CommentItem extends StatelessWidget {
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
-                              ProfileScreen(user: comment.user, isMe: isMe),
+                              ProfileScreen(
+                        user: UserModel.fromEntity(comment.user),
+                        isMe: isMe,
+                      ),
                         ),
                       );
                     },

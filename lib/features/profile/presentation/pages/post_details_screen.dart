@@ -12,8 +12,8 @@ import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/animated_input_area.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/community/data/models/comment_model.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
@@ -21,7 +21,7 @@ import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PostDetailsScreen extends StatefulWidget {
-  final PostModel post;
+  final PostEntity post;
 
   const PostDetailsScreen({super.key, required this.post});
 
@@ -34,10 +34,10 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   final FocusNode _focusNode = FocusNode();
   final ScrollController _scrollController = ScrollController();
 
-  late PostModel _currentPost;
+  late PostEntity _currentPost;
   bool _isLoadingDetails = false;
 
-  List<CommentModel> _comments = [];
+  List<CommentEntity> _comments = [];
   bool _isLoadingComments = true;
   bool _isFetchingMoreComments = false;
   int _currentPage = 1;
@@ -159,7 +159,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
       _commentController.clear();
 
       // نبني كومنت وهمي ليظهر فوراً في الواجهة
-      final tempComment = CommentModel(
+      final tempComment = CommentEntity(
         id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
         content: text,
         createdAt: DateTime.now(),
@@ -212,7 +212,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     });
   }
 
-  void _showCommentOptions(CommentModel comment) {
+  void _showCommentOptions(CommentEntity comment) {
     showModalBottomSheet(
       context: context,
       builder: (bottomSheetContext) {

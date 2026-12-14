@@ -1,39 +1,38 @@
+import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 
-class CommentModel {
-  final String id;
-  final String content;
-  final DateTime createdAt;
-  final UserModel user;
-  final bool isEdited;
-  final bool isMine;
-
-  CommentModel({
-    required this.id,
-    required this.content,
-    required this.createdAt,
-    required this.user,
-    this.isEdited = false,
-    this.isMine = false,
+class CommentModel extends CommentEntity {
+  const CommentModel({
+    required super.id,
+    required super.content,
+    required super.createdAt,
+    required super.user,
+    super.isEdited,
+    super.isMine,
   });
+
+  factory CommentModel.fromEntity(CommentEntity comment) {
+    return CommentModel(
+      id: comment.id,
+      content: comment.content,
+      createdAt: comment.createdAt,
+      user: comment.user,
+      isEdited: comment.isEdited,
+      isMine: comment.isMine,
+    );
+  }
 
   factory CommentModel.fromMap(Map<String, dynamic> map) {
     return CommentModel(
-      // مطابقة مفاتيح الباك إند بالملي من الـ Log
       id:
           map['commentID']?.toString() ??
           map['commentId']?.toString() ??
           map['id']?.toString() ??
           '',
       content: map['commentText'] ?? map['content'] ?? map['text'] ?? '',
-      createdAt: map['timestamp'] != null
-          ? _parseServerDateTime(map['timestamp'].toString())
-          : (map['createdAt'] != null
-                ? _parseServerDateTime(map['createdAt'].toString())
-                : DateTime.now()),
-
+      createdAt: _parseDate(map['timestamp'] ?? map['createdAt']),
       user: map['user'] != null
-          ? UserModel.fromJson(map['user'])
+          ? UserModel.fromJson(Map<String, dynamic>.from(map['user'] as Map))
           : UserModel(
               id: map['userID']?.toString() ?? map['userId']?.toString() ?? '',
               firstName: map['userFullName'] ?? map['userName'] ?? 'مستخدم',
@@ -46,28 +45,11 @@ class CommentModel {
                   map['userPhotoUrl'],
             ),
       isEdited: map['isEdited'] ?? false,
-      isMine: map['isMine'] ?? map['isMine'] == true,
+      isMine: map['isMine'] ?? false,
     );
   }
 
-  CommentModel copyWith({
-    String? id,
-    String? content,
-    DateTime? createdAt,
-    UserModel? user,
-    bool? isEdited,
-    bool? isMine,
-  }) {
-    return CommentModel(
-      id: id ?? this.id,
-      content: content ?? this.content,
-      createdAt: createdAt ?? this.createdAt,
-      user: user ?? this.user,
-      isEdited: isEdited ?? this.isEdited,
-      isMine: isMine ?? this.isMine,
-    );
-  }
-
+  /// Used for the comments cache. Read back with [CommentModel.fromMap].
   Map<String, dynamic> toMap() {
     return {
       'id': id,
@@ -85,9 +67,9 @@ class CommentModel {
   }
 }
 
-DateTime _parseServerDateTime(String dateStr) {
-  if (!dateStr.endsWith('Z') && !dateStr.contains('+')) {
-    dateStr = '${dateStr}Z';
-  }
-  return DateTime.parse(dateStr).toLocal();
+DateTime _parseDate(dynamic value) {
+  if (value == null) return DateTime.now();
+  var text = value.toString();
+  if (!text.endsWith('Z') && !text.contains('+')) text = '${text}Z';
+  return DateTime.parse(text).toLocal();
 }

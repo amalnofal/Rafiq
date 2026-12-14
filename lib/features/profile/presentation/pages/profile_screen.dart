@@ -13,7 +13,7 @@ import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
@@ -264,7 +264,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   child: Builder(
                     builder: (context) {
-                      final List<PostModel> userPosts = currentUser.posts ?? [];
+                      final List<PostEntity> userPosts = currentUser.posts ?? [];
 
                       return Column(
                         children: [

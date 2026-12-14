@@ -8,7 +8,7 @@ import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/animated_input_area.dart';
-import 'package:rafiq/features/community/data/models/comment_model.dart';
+import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
@@ -28,14 +28,14 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final FocusNode _focusNode = FocusNode();
   ScrollController? _scrollController;
 
-  List<CommentModel> _comments = [];
+  List<CommentEntity> _comments = [];
   bool _isLoading = true;
   bool _isFetchingMore = false;
   int _currentPage = 1;
   bool _hasMoreData = true;
 
   bool _isEditing = false;
-  CommentModel? _commentToEdit;
+  CommentEntity? _commentToEdit;
 
   bool _isClosing = false;
 
@@ -114,7 +114,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
       _commentController.clear();
 
       // 1. بناء كومنت وهمي عشان يظهر في الـ UI فوراً
-      final tempComment = CommentModel(
+      final tempComment = CommentEntity(
         id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
         content: text,
         createdAt: DateTime.now(),
@@ -139,7 +139,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     }
   }
 
-  Future<void> _deleteComment(CommentModel comment) async {
+  Future<void> _deleteComment(CommentEntity comment) async {
     final provider = context.read<CommunityProvider>();
     final success = await provider.deleteComment(comment.id);
 
@@ -162,7 +162,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     });
   }
 
-  void _showOptions(CommentModel comment) {
+  void _showOptions(CommentEntity comment) {
     showModalBottomSheet(
       context: context,
       builder: (sheetContext) {

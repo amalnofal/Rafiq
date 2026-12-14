@@ -9,7 +9,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_categories_selector.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_input_area.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_tips_card.dart';
@@ -20,7 +20,7 @@ import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/core/controller/community_provider.dart';
 
 class CreatePostScreen extends StatefulWidget {
-  final PostModel? postToEdit;
+  final PostEntity? postToEdit;
 
   const CreatePostScreen({super.key, this.postToEdit});
 
@@ -115,7 +115,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           .map((e) => PostMedia(id: e.key, url: e.value.path))
           .toList();
 
-      final tempPost = PostModel(
+      final tempPost = PostEntity(
         id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
         createdAt: DateTime.now(),
         userId: currentUser.id,

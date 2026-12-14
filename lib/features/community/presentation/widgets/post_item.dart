@@ -12,18 +12,18 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
 import 'package:rafiq/features/community/presentation/widgets/full_screen_image_viewer.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_interaction_bar.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
-import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class PostItem extends StatefulWidget {
-  final UserModel author;
-  final PostModel post;
+  final UserEntity author;
+  final PostEntity post;
   final String timeAgo;
   final String postText;
 
@@ -33,7 +33,7 @@ class PostItem extends StatefulWidget {
   final int likesCount;
   final int commentsCount;
 
-  final Function(PostModel)? onEdit;
+  final Function(PostEntity)? onEdit;
   final VoidCallback? onDelete;
 
   const PostItem({
@@ -75,7 +75,7 @@ class _PostItemState extends State<PostItem> {
         );
 
         if (updatedPost != null &&
-            updatedPost is PostModel &&
+            updatedPost is PostEntity &&
             context.mounted) {
           context.read<CommunityProvider>().updateLocalPost(updatedPost);
 

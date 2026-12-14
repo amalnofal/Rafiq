@@ -17,7 +17,14 @@ import 'package:rafiq/features/auth/presentation/cubit/login_cubit/login_cubit.d
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/cubit/session_cubit/session_cubit.dart';
 import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/data/datasources/comment_remote_data_source.dart';
+import 'package:rafiq/features/community/data/datasources/community_local_data_source.dart';
+import 'package:rafiq/features/community/data/datasources/post_remote_data_source.dart';
+import 'package:rafiq/features/community/data/repositories/comment_repository_impl.dart';
+import 'package:rafiq/features/community/data/repositories/post_repository_impl.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
+import 'package:rafiq/features/community/domain/repositories/comment_repository.dart';
+import 'package:rafiq/features/community/domain/repositories/post_repository.dart';
 import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
@@ -83,6 +90,15 @@ Future<void> setupServiceLocator({
 }) async {
   // ---------- Services & providers ----------
   getIt.registerLazySingleton(() => CommunityService(getIt()));
+  getIt.registerLazySingleton(() => PostRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => CommentRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => CommunityLocalDataSource());
+  getIt.registerLazySingleton<PostRepository>(
+    () => PostRepositoryImpl(getIt(), getIt()),
+  );
+  getIt.registerLazySingleton<CommentRepository>(
+    () => CommentRepositoryImpl(getIt(), getIt()),
+  );
   getIt.registerLazySingleton(() => CommunityProvider(getIt()));
   getIt.registerLazySingleton(() => ChatService(getIt<Dio>()));
   getIt.registerLazySingleton(() => CollarService(getIt<Dio>()));
@@ -190,7 +206,7 @@ Future<void> setupServiceLocator({
   getIt.registerFactoryParam<
     PublicProfileCubit,
     String,
-    Future<PostModel?> Function(String)
+    Future<PostEntity?> Function(String)
   >(
     (userId, loadPostDetails) => PublicProfileCubit(
       getIt(),

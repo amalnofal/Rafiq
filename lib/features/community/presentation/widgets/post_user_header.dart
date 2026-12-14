@@ -3,13 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 
 class PostUserHeader extends StatelessWidget {
-  final UserModel user;
+  final UserEntity user;
   final String? subtitle;
   final Function(Offset)? onMoreTap;
 
@@ -33,7 +34,7 @@ class PostUserHeader extends StatelessWidget {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => ProfileScreen(user: user, isMe: isMe),
+                  builder: (context) => ProfileScreen(user: UserModel.fromEntity(user), isMe: isMe),
                 ),
               );
             },

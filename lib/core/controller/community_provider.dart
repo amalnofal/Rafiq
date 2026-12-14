@@ -8,7 +8,9 @@ import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/services/community_service.dart';
 import 'package:rafiq/features/community/data/models/comment_model.dart';
+import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 class CommunityProvider extends ChangeNotifier {
@@ -16,8 +18,8 @@ class CommunityProvider extends ChangeNotifier {
 
   CommunityProvider(this._communityService);
 
-  final List<PostModel> _posts = [];
-  List<PostModel> get posts => _posts;
+  final List<PostEntity> _posts = [];
+  List<PostEntity> get posts => _posts;
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -38,8 +40,8 @@ class CommunityProvider extends ChangeNotifier {
   bool get hasMoreData => _hasMoreData;
 
   // 1. دالة حفظ البوستات في الكاش
-  Future<void> _savePostsToCache(List<PostModel> posts) async {
-    final encoded = jsonEncode(posts.map((p) => p.toMap()).toList());
+  Future<void> _savePostsToCache(List<PostEntity> posts) async {
+    final encoded = jsonEncode(posts.map((p) => PostModel.fromEntity(p).toMap()).toList());
     await CacheHelper.saveData(key: 'cached_posts', value: encoded);
   }
 
@@ -49,7 +51,10 @@ class CommunityProvider extends ChangeNotifier {
     if (cachedData != null) {
       try {
         final List decoded = jsonDecode(cachedData);
-        _posts.addAll(decoded.map((e) => PostModel.fromMap(e)).toList());
+        // Replace, so a second load never duplicates posts.
+        _posts
+          ..clear()
+          ..addAll(decoded.map((e) => PostModel.fromMap(e)));
         notifyListeners();
       } catch (e) {
         log("❌ خطأ في تحميل كاش البوستات: $e");
@@ -59,13 +64,13 @@ class CommunityProvider extends ChangeNotifier {
 
   Future<void> _saveCommentsToCache(
     String postId,
-    List<CommentModel> comments,
+    List<CommentEntity> comments,
   ) async {
-    final encoded = jsonEncode(comments.map((c) => c.toMap()).toList());
+    final encoded = jsonEncode(comments.map((c) => CommentModel.fromEntity(c).toMap()).toList());
     await CacheHelper.saveData(key: 'cached_comments_$postId', value: encoded);
   }
 
-  Future<List<CommentModel>> _loadCommentsFromCache(String postId) async {
+  Future<List<CommentEntity>> _loadCommentsFromCache(String postId) async {
     final cachedData = CacheHelper.getData(key: 'cached_comments_$postId');
     if (cachedData != null) {
       try {
@@ -234,7 +239,7 @@ class CommunityProvider extends ChangeNotifier {
   // ==========================================
   // 4. حذف بوست
   // ==========================================
-  Future<bool> deletePost(PostModel post) async {
+  Future<bool> deletePost(PostEntity post) async {
     _isActionLoading = true;
     notifyListeners();
 
@@ -260,7 +265,7 @@ class CommunityProvider extends ChangeNotifier {
   // دوال الـ UI المحلية
   // ==========================================
 
-  void addPost(PostModel post) {
+  void addPost(PostEntity post) {
     _posts.insert(0, post);
     notifyListeners();
 
@@ -270,7 +275,7 @@ class CommunityProvider extends ChangeNotifier {
     }
   }
 
-  void updateLocalPost(PostModel updatedPost) {
+  void updateLocalPost(PostEntity updatedPost) {
     final index = _posts.indexWhere((p) => p.id == updatedPost.id);
 
     if (index != -1) {
@@ -290,7 +295,7 @@ class CommunityProvider extends ChangeNotifier {
   // إنشاء بوست في الخلفية (شريط التحميل)
   // ==========================================
   Future<void> createPostInBackground({
-    required PostModel tempPost,
+    required PostEntity tempPost,
     required String contentText,
     required List<File> mediaFiles,
     required Map<String, bool> categories,
@@ -363,7 +368,7 @@ class CommunityProvider extends ChangeNotifier {
   // ==========================================
   // إعادة محاولة الرفع لو فشل
   // ==========================================
-  Future<void> retryPostUpload(PostModel failedPost) async {
+  Future<void> retryPostUpload(PostEntity failedPost) async {
     // 1. نقلب حالة البوست لـ جاري التحميل
     final index = _posts.indexWhere((p) => p.id == failedPost.id);
     if (index != -1) {
@@ -408,7 +413,7 @@ class CommunityProvider extends ChangeNotifier {
     if (feedIndex == -1 && profileIndex == -1) return;
 
     // تحديد البوست الأصلي لمعرفة الأرقام الحالية
-    PostModel? originalPost;
+    PostEntity? originalPost;
     if (feedIndex != -1) {
       originalPost = _posts[feedIndex];
     } else if (profileIndex != -1) {
@@ -453,7 +458,7 @@ class CommunityProvider extends ChangeNotifier {
   // ==========================================
   // جلب تفاصيل بوست معين (النسخة التقيلة بالكومنتات واللايك)
   // ==========================================
-  Future<PostModel?> getPostDetails(String postId) async {
+  Future<PostEntity?> getPostDetails(String postId) async {
     try {
       final response = await _communityService.getPostDetails(postId);
 
@@ -472,7 +477,7 @@ class CommunityProvider extends ChangeNotifier {
   // ==========================================
   //  عمليات التعليقات (Comments CRUD)
   // ==========================================
-  Future<List<CommentModel>> getComments(String postId, {int page = 1}) async {
+  Future<List<CommentEntity>> getComments(String postId, {int page = 1}) async {
     try {
       final response = await _communityService.getPostComments(
         postId,
@@ -504,7 +509,7 @@ class CommunityProvider extends ChangeNotifier {
   // ==========================================
   //  إضافة تعليق (قراءة بيانات السيرفر بالكامل)
   // ==========================================
-  Future<CommentModel?> addComment(String postId, String text) async {
+  Future<CommentEntity?> addComment(String postId, String text) async {
     try {
       final response = await _communityService.addComment(postId, text);
 

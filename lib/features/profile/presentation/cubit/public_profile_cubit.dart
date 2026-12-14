@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
-import 'package:rafiq/features/community/data/models/post_model.dart';
+import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/data/repositories/profile_repository.dart';
 
@@ -19,7 +19,7 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
   final String userId;
 
   /// Loads the full version of a post. Returns null when it fails.
-  final Future<PostModel?> Function(String postId) loadPostDetails;
+  final Future<PostEntity?> Function(String postId) loadPostDetails;
 
   /// Loads the profile. A reload keeps the current content on failure.
   Future<void> load() async {
@@ -29,8 +29,8 @@ class PublicProfileCubit extends Cubit<PublicProfileState> {
     try {
       final fetched = await _repository.fetchUserProfile(userId);
 
-      final posts = <PostModel>[];
-      for (final post in fetched.posts ?? <PostModel>[]) {
+      final posts = <PostEntity>[];
+      for (final post in fetched.posts ?? <PostEntity>[]) {
         posts.add(await loadPostDetails(post.id) ?? post);
       }
 
