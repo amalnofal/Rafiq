@@ -4,12 +4,15 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/animated_input_area.dart';
-import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/core/helper/custom_snackbar.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/features/chat/presentation/widgets/chat_bubble.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
-import '../cubit/chat_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
+import '../cubit/chat_messages_cubit.dart';
 import '../widgets/chat_shimmer_loading.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
 
@@ -32,11 +35,12 @@ class ChatDetailsScreen extends StatefulWidget {
 class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
+  late final ChatMessagesCubit _cubit;
 
   @override
   void initState() {
     super.initState();
-    context.read<ChatCubit>().startChatSession(widget.otherUserId);
+    _cubit = getIt<ChatMessagesCubit>(param1: widget.otherUserId)..load();
     _messageController.addListener(() {
       if (mounted) setState(() {});
     });
@@ -44,17 +48,26 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
   @override
   void dispose() {
+    _cubit.close();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
-  void _sendMessage() {
+  Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
     if (text.isEmpty) return;
-    context.read<ChatCubit>().sendMessage(widget.otherUserId, text);
     _messageController.clear();
     _scrollToBottom();
+
+    final errorKey = await _cubit.send(text);
+    if (errorKey != null && mounted) {
+      showSnackBar(
+        context,
+        imageUploadErrorMessage(context, errorKey),
+        isError: true,
+      );
+    }
   }
 
   void _scrollToBottom() {
@@ -69,14 +82,14 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
     }
   }
 
-  // دالة لمقارنة إذا كان التاريخين في نفس اليوم
+  // True when both dates are on the same day
   bool _isSameDay(DateTime date1, DateTime date2) {
     return date1.year == date2.year &&
         date1.month == date2.month &&
         date1.day == date2.day;
   }
 
-  // دالة لرسم فاصل التاريخ (اليوم، أمس، أو التاريخ كامل)
+  // Date separator (today, yesterday, or the full date)
   Widget _buildDateSeparator(DateTime date, BuildContext context) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -89,7 +102,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
     } else if (difference == 1) {
       dateText = context.l10n.yesterday;
     } else {
-      // صيغة التاريخ العادية لباقي الأيام
+      // Plain date for older days
       dateText =
           "${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}";
     }
@@ -113,6 +126,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider.value(value: _cubit, child: _buildScreen(context));
+  }
+
+  Widget _buildScreen(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 0,
@@ -158,15 +175,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 ),
               ),
               SizedBox(width: 12.w),
-              BlocBuilder<ChatCubit, ChatState>(
+              BlocBuilder<ChatMessagesCubit, ChatMessagesState>(
                 builder: (context, state) {
-                  bool isOnline = false;
-                  bool isTyping = false;
-
-                  if (state is ChatMessagesLoaded) {
-                    isOnline = state.isOtherUserOnline;
-                    isTyping = state.isOtherUserTyping;
-                  }
+                  final isOnline = state.isOtherUserOnline;
+                  final isTyping = state.isOtherUserTyping;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,7 +189,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      // إظهار "يكتب الآن..." أو "أونلاين"
+                      // Show "typing..." or "online"
                       if (isTyping)
                         Text(
                           context.l10n.isTyping,
@@ -200,82 +212,64 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
       body: Column(
         children: [
           Expanded(
-            child: BlocConsumer<ChatCubit, ChatState>(
-              listener: (context, state) {
-                if (state is ChatMessagesLoaded) _scrollToBottom();
-              },
+            child: BlocConsumer<ChatMessagesCubit, ChatMessagesState>(
+              listenWhen: (prev, curr) =>
+                  prev.messages.length != curr.messages.length,
+              listener: (context, state) => _scrollToBottom(),
               builder: (context, state) {
-                if (state is ChatLoading) return const ChatShimmerLoading();
+                if (state.isLoading) return const ChatShimmerLoading();
 
-                if (state is ChatError) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                if (state.errorKey != null && state.messages.isEmpty) {
+                  return ErrorStateView(
+                    errorKey: state.errorKey,
+                    onRetry: _cubit.load,
+                  );
+                }
+
+                final reversedMessages = state.messages.reversed.toList();
+
+                return ListView.builder(
+                  reverse: true,
+                  controller: _scrollController,
+                  padding: EdgeInsets.all(AppDimensions.padding),
+                  itemCount: reversedMessages.length,
+                  itemBuilder: (context, index) {
+                    final message = reversedMessages[index];
+                    final currentMessageDate = message.sentAt.toLocal();
+
+                    bool showDateSeparator = false;
+
+                    if (index == reversedMessages.length - 1) {
+                      showDateSeparator = true;
+                    } else {
+                      final previousMessageDate = reversedMessages[index + 1]
+                          .sentAt
+                          .toLocal();
+
+                      if (!_isSameDay(
+                        currentMessageDate,
+                        previousMessageDate,
+                      )) {
+                        showDateSeparator = true;
+                      }
+                    }
+
+                    return Column(
                       children: [
-                        Icon(Icons.wifi_off_rounded, size: 60.sp),
-                        SizedBox(height: 16.h),
-                        Text(context.l10n.unexpectedError),
-                        SizedBox(height: 24.h),
-                        CustomButton(
-                          title: context.l10n.retryBtn,
-                          onPressed: () => context
-                              .read<ChatCubit>()
-                              .startChatSession(widget.otherUserId),
+                        if (showDateSeparator)
+                          _buildDateSeparator(currentMessageDate, context),
+
+                        ChatBubble(
+                          message: message.content,
+                          time: TimeOfDay.fromDateTime(
+                            currentMessageDate,
+                          ).format(context),
+                          isMe: message.senderId != widget.otherUserId,
                         ),
                       ],
-                    ),
-                  );
-                }
-
-                if (state is ChatMessagesLoaded) {
-                  final messages = state.messages;
-                  final reversedMessages = messages.reversed.toList();
-
-                  return ListView.builder(
-                    reverse: true,
-                    controller: _scrollController,
-                    padding: EdgeInsets.all(AppDimensions.padding),
-                    itemCount: reversedMessages.length,
-                    itemBuilder: (context, index) {
-                      final message = reversedMessages[index];
-                      final currentMessageDate = message.sentAt.toLocal();
-
-                      bool showDateSeparator = false;
-
-                      if (index == reversedMessages.length - 1) {
-                        showDateSeparator = true;
-                      } else {
-                        final previousMessageInTime =
-                            reversedMessages[index + 1];
-                        final previousMessageDate = previousMessageInTime.sentAt
-                            .toLocal();
-
-                        if (!_isSameDay(
-                          currentMessageDate,
-                          previousMessageDate,
-                        )) {
-                          showDateSeparator = true;
-                        }
-                      }
-
-                      return Column(
-                        children: [
-                          if (showDateSeparator)
-                            _buildDateSeparator(currentMessageDate, context),
-
-                          ChatBubble(
-                            message: message.content,
-                            time: TimeOfDay.fromDateTime(
-                              currentMessageDate,
-                            ).format(context),
-                            isMe: message.senderId != widget.otherUserId,
-                          ),
-                        ],
-                      );
-                    },
-                  );
-                }
-                return const SizedBox.shrink();
+                    );
+                  },
+                );
               },
             ),
           ),
@@ -290,7 +284,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
               ),
               onChanged: (text) {
                 setState(() {});
-                context.read<ChatCubit>().notifyTyping(widget.otherUserId);
+                _cubit.notifyTyping();
               },
               onSend: _sendMessage,
             ),

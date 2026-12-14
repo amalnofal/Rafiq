@@ -23,7 +23,7 @@ import 'package:rafiq/features/auth/presentation/pages/forget_pass.dart';
 import 'package:rafiq/features/auth/presentation/pages/register_screen.dart';
 import 'package:rafiq/features/auth/presentation/pages/login_screen.dart';
 import 'package:rafiq/features/auth/presentation/widgets/session_expired_dialog.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:rafiq/features/chat/presentation/cubit/conversations_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:rafiq/features/clinics/presentation/pages/clinics_screen.dart';
 import 'package:rafiq/features/collar/presentation/pages/smart_collar_screen.dart';
@@ -105,9 +105,7 @@ void main() async {
         BlocProvider.value(value: getIt<CartCubit>()),
         BlocProvider.value(value: getIt<CommunityCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
-        BlocProvider(
-          create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
-        ),
+        BlocProvider.value(value: getIt<ConversationsCubit>()),
       ],
 
       child: MultiProvider(
@@ -131,6 +129,12 @@ class RafiqApp extends StatelessWidget {
 
     return MultiBlocListener(
       listeners: [
+        // Open the chat connection once a user is logged in (login or app start).
+        BlocListener<ProfileCubit, ProfileState>(
+          listenWhen: (prev, curr) =>
+              curr.user != null && prev.user?.id != curr.user?.id,
+          listener: (context, _) => context.read<ConversationsCubit>().start(),
+        ),
         BlocListener<SessionCubit, SessionState>(
           listener: (context, state) {
             if (state is! SessionExpired) return;

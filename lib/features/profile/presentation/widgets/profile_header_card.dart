@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/image_picker_helper.dart';
@@ -11,7 +10,6 @@ import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
@@ -266,13 +264,10 @@ class ProfileHeaderCard extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => BlocProvider(
-                              create: (context) => getIt<ChatCubit>(),
-                              child: ChatDetailsScreen(
-                                otherUserId: user.id.toString(),
-                                otherUserName: user.fullName,
-                                otherUserPhotoUrl: user.photoUrl,
-                              ),
+                            builder: (context) => ChatDetailsScreen(
+                              otherUserId: user.id.toString(),
+                              otherUserName: user.fullName,
+                              otherUserPhotoUrl: user.photoUrl,
                             ),
                           ),
                         );

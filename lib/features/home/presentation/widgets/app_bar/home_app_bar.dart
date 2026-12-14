@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/di/service_locator.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:rafiq/features/home/presentation/widgets/app_bar/settings_icon.dart';
 import 'package:rafiq/features/home/presentation/widgets/app_bar/user_greeting.dart';
@@ -21,7 +18,7 @@ AppBar homeAppBar(
         UserGreeting(),
         Row(
           children: [
-            // 1. أيقونة الشات
+            // 1. Chat icon
             BadgedIconButton(
               iconPath: "assets/icons/chat.svg",
               // badgeCount: unreadMessagesCount,
@@ -29,17 +26,14 @@ AppBar homeAppBar(
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => BlocProvider(
-                      create: (context) => getIt<ChatCubit>(),
-                      child: const ConversationsScreen(),
-                    ),
+                    builder: (context) => const ConversationsScreen(),
                   ),
                 );
               },
             ),
             SizedBox(width: AppDimensions.paddingM),
 
-            // // 2. أيقونة الإشعارات
+            // // 2. Notifications icon
             // BadgedIconButton(
             //   iconPath: "assets/icons/notifications.svg",
             //   // badgeCount: notificationsCount,

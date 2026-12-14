@@ -4,7 +4,6 @@ import 'package:get_it/get_it.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
-import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -14,7 +13,13 @@ import 'package:rafiq/features/auth/presentation/cubit/forget_password_cubit/for
 import 'package:rafiq/features/auth/presentation/cubit/login_cubit/login_cubit.dart';
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/cubit/session_cubit/session_cubit.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:rafiq/features/chat/data/datasources/chat_local_data_source.dart';
+import 'package:rafiq/features/chat/data/datasources/chat_realtime_data_source.dart';
+import 'package:rafiq/features/chat/data/datasources/chat_remote_data_source.dart';
+import 'package:rafiq/features/chat/data/repositories/chat_repository_impl.dart';
+import 'package:rafiq/features/chat/domain/repositories/chat_repository.dart';
+import 'package:rafiq/features/chat/presentation/cubit/chat_messages_cubit.dart';
+import 'package:rafiq/features/chat/presentation/cubit/conversations_cubit.dart';
 import 'package:rafiq/features/community/data/datasources/comment_remote_data_source.dart';
 import 'package:rafiq/features/community/data/datasources/community_local_data_source.dart';
 import 'package:rafiq/features/community/data/datasources/post_remote_data_source.dart';
@@ -98,7 +103,12 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<CommentRepository>(
     () => CommentRepositoryImpl(getIt(), getIt()),
   );
-  getIt.registerLazySingleton(() => ChatService(getIt<Dio>()));
+  getIt.registerLazySingleton(() => ChatRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton(() => ChatLocalDataSource());
+  getIt.registerLazySingleton(() => ChatRealtimeDataSource(getIt()));
+  getIt.registerLazySingleton<ChatRepository>(
+    () => ChatRepositoryImpl(getIt(), getIt(), getIt()),
+  );
   getIt.registerLazySingleton(() => CollarService(getIt<Dio>()));
   getIt.registerLazySingleton(() => CollarProvider(getIt<CollarService>()));
   getIt.registerLazySingleton(() => TokenStorage());
@@ -195,7 +205,14 @@ Future<void> setupServiceLocator({
   getIt.registerFactory(() => ForgetPasswordCubit(getIt()));
   getIt.registerFactory(() => LoginCubit(getIt()));
   getIt.registerFactory(() => RegisterCubit(getIt()));
-  getIt.registerFactory(() => ChatCubit(getIt()));
+  getIt.registerLazySingleton(() => ConversationsCubit(getIt()));
+  getIt.registerFactoryParam<ChatMessagesCubit, String, void>(
+    (otherUserId, _) => ChatMessagesCubit(
+      getIt(),
+      currentUserId: getIt<ProfileCubit>().user?.id ?? '',
+      otherUserId: otherUserId,
+    ),
+  );
   getIt.registerFactory(
     () => AccountInfoCubit(repository: getIt(), profileCubit: getIt()),
   );
@@ -243,4 +260,5 @@ Future<void> _clearLocalSession() async {
   getIt<AppointmentsCubit>().clear();
   getIt<CartCubit>().clear();
   getIt<CommunityCubit>().clear();
+  await getIt<ConversationsCubit>().clear();
 }

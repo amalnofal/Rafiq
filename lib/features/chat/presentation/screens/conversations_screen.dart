@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
+import 'package:rafiq/features/chat/presentation/cubit/conversations_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/chat/presentation/widgets/conversation_shimmer.dart';
 import '../widgets/conversation_tile.dart';
@@ -21,7 +21,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<ChatCubit>().getConversations();
+    context.read<ConversationsCubit>().load();
   }
 
   @override
@@ -31,115 +31,77 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       body: Stack(
         children: [
-          BlocBuilder<ChatCubit, ChatState>(
+          BlocBuilder<ConversationsCubit, ConversationsState>(
             builder: (context, state) {
-              if (state is ChatLoading) {
-                return const ConversationShimmer();
+              if (state.isLoading) return const ConversationShimmer();
+
+              if (state.errorKey != null && state.conversations.isEmpty) {
+                return ErrorStateView(
+                  errorKey: state.errorKey,
+                  onRetry: () => context.read<ConversationsCubit>().load(),
+                );
               }
 
-              if (state is ChatError) {
+              final conversations = state.conversations;
+
+              if (conversations.isEmpty) {
                 return Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.wifi_off_rounded,
-                        size: 60,
-                        color: Colors.grey.shade400,
-                      ),
+                      const Icon(Icons.chat_bubble_outline, size: 60),
                       const SizedBox(height: 16),
                       Text(
-                        context.l10n.unexpectedError,
+                        context.l10n.noConversationsYet,
                         style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                      const SizedBox(height: 24),
-                      CustomButton(
-                        title: context.l10n.retryBtn,
-                        onPressed: () =>
-                            context.read<ChatCubit>().getConversations(),
                       ),
                     ],
                   ),
                 );
               }
 
-              if (state is ConversationsLoaded) {
-                final conversations = state.conversations;
+              return RefreshIndicator(
+                onRefresh: () => context.read<ConversationsCubit>().load(),
+                child: ListView.separated(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  itemCount: conversations.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final conversation = conversations[index];
 
-                if (conversations.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.chat_bubble_outline, size: 60),
-                        const SizedBox(height: 16),
-                        Text(
-                          context.l10n.noConversationsYet,
-                          style: Theme.of(context).textTheme.labelLarge,
-                        ),
-                      ],
-                    ),
-                  );
-                }
+                    return ConversationTile(
+                      name: conversation.fullName,
+                      lastMessage: conversation.lastMessageContent,
+                      time: DateHelper.timeAgo(
+                        conversation.lastMessageSentAt,
+                        context,
+                      ),
+                      isOnline: state.onlineUsers.contains(
+                        conversation.otherUserId,
+                      ),
+                      isTyping: state.typingUsers.contains(
+                        conversation.otherUserId,
+                      ),
+                      photoUrl: conversation.photoUrl,
+                      onTap: () {
+                        final cubit = context.read<ConversationsCubit>();
 
-                return RefreshIndicator(
-                  onRefresh: () async {
-                    await context.read<ChatCubit>().getConversations();
-                  },
-                  child: ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: conversations.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 8),
-                    itemBuilder: (context, index) {
-                      final conversation = conversations[index];
-                      final isUserOnline = context
-                          .read<ChatCubit>()
-                          .onlineUsers
-                          .contains(conversation.otherUserId.toString());
-
-                      final isUserTyping = context
-                          .read<ChatCubit>()
-                          .typingUsers
-                          .contains(conversation.otherUserId.toString());
-
-                      return ConversationTile(
-                        name: conversation.fullName,
-                        lastMessage: conversation.lastMessageContent,
-                        time: DateHelper.timeAgo(
-                          conversation.lastMessageSentAt,
+                        Navigator.push(
                           context,
-                        ),
-                        isOnline: isUserOnline,
-                        isTyping: isUserTyping,
-                        photoUrl: conversation.photoUrl,
-                        onTap: () {
-                          final chatCubit = context.read<ChatCubit>();
-
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (innerContext) => BlocProvider.value(
-                                value: chatCubit,
-                                child: ChatDetailsScreen(
-                                  otherUserId: conversation.otherUserId
-                                      .toString(),
-                                  otherUserName: conversation.fullName,
-                                  otherUserPhotoUrl: conversation.photoUrl,
-                                ),
-                              ),
+                          MaterialPageRoute(
+                            builder: (_) => ChatDetailsScreen(
+                              otherUserId: conversation.otherUserId,
+                              otherUserName: conversation.fullName,
+                              otherUserPhotoUrl: conversation.photoUrl,
                             ),
-                          ).then((_) {
-                            chatCubit.leaveChatSession();
-                          });
-                        },
-                      );
-                    },
-                  ),
-                );
-              }
-
-              return const ConversationShimmer();
+                          ),
+                        ).then((_) => cubit.load());
+                      },
+                    );
+                  },
+                ),
+              );
             },
           ),
         ],
