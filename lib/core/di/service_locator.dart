@@ -2,12 +2,10 @@ import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/services/chat_service.dart';
 import 'package:rafiq/core/services/collar_service.dart';
-import 'package:rafiq/core/services/community_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:rafiq/features/auth/data/repositories/auth_repository_impl.dart';
@@ -25,6 +23,8 @@ import 'package:rafiq/features/community/data/repositories/post_repository_impl.
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/domain/repositories/comment_repository.dart';
 import 'package:rafiq/features/community/domain/repositories/post_repository.dart';
+import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_local_data_source.dart';
 import 'package:rafiq/features/profile/data/datasources/profile_remote_data_source.dart';
@@ -89,7 +89,6 @@ Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
   // ---------- Services & providers ----------
-  getIt.registerLazySingleton(() => CommunityService(getIt()));
   getIt.registerLazySingleton(() => PostRemoteDataSource(getIt<Dio>()));
   getIt.registerLazySingleton(() => CommentRemoteDataSource(getIt<Dio>()));
   getIt.registerLazySingleton(() => CommunityLocalDataSource());
@@ -99,7 +98,6 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<CommentRepository>(
     () => CommentRepositoryImpl(getIt(), getIt()),
   );
-  getIt.registerLazySingleton(() => CommunityProvider(getIt()));
   getIt.registerLazySingleton(() => ChatService(getIt<Dio>()));
   getIt.registerLazySingleton(() => CollarService(getIt<Dio>()));
   getIt.registerLazySingleton(() => CollarProvider(getIt<CollarService>()));
@@ -203,6 +201,10 @@ Future<void> setupServiceLocator({
   );
   getIt.registerFactory(() => ChangePasswordCubit(getIt()));
   getIt.registerFactory(() => UserSearchCubit(getIt()));
+  getIt.registerLazySingleton(() => CommunityCubit(getIt(), getIt()));
+  getIt.registerFactoryParam<CommentsCubit, String, void>(
+    (postId, _) => CommentsCubit(getIt(), getIt(), postId: postId),
+  );
   getIt.registerFactoryParam<
     PublicProfileCubit,
     String,
@@ -240,4 +242,5 @@ Future<void> _clearLocalSession() async {
   getIt<ClinicActionsCubit>().clear();
   getIt<AppointmentsCubit>().clear();
   getIt<CartCubit>().clear();
+  getIt<CommunityCubit>().clear();
 }

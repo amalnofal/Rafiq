@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/di/service_locator.dart';
+import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/widgets/comments_bottom_sheet.dart';
 
 class PostInteractionBar extends StatelessWidget {
@@ -28,7 +30,6 @@ class PostInteractionBar extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            // زر اللايكات
             _buildInteractionButton(
               context,
               count: likesCount,
@@ -43,12 +44,10 @@ class PostInteractionBar extends StatelessWidget {
                 ),
               ),
               onTap: () {
-                // 🚨 ندهنا على الدالة اللي عملناها في الـ Provider
-                context.read<CommunityProvider>().toggleLike(postId, isLiked);
+                context.read<CommunityCubit>().toggleLike(postId);
               },
             ),
             SizedBox(width: 16.w),
-            // زر التعليقات
             _buildInteractionButton(
               context,
               count: commentsCount,
@@ -66,7 +65,11 @@ class PostInteractionBar extends StatelessWidget {
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
                   enableDrag: false,
-                  builder: (context) => CommentsBottomSheet(postId: postId),
+                  builder: (_) => BlocProvider(
+                    create: (_) =>
+                        getIt<CommentsCubit>(param1: postId)..load(),
+                    child: const CommentsBottomSheet(),
+                  ),
                 );
               },
             ),

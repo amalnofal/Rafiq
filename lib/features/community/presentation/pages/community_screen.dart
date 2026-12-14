@@ -1,21 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
-import 'package:rafiq/core/widgets/no_internet_widget.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/pages/community_search_screen.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
 import 'package:rafiq/features/community/presentation/widgets/create_post_trigger.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_shimmer_item.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
-import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 
 class CommunityScreen extends StatefulWidget {
   const CommunityScreen({super.key});
@@ -30,13 +28,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CommunityProvider>(context, listen: false).fetchPosts();
+      context.read<CommunityCubit>().load();
     });
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 200) {
-        context.read<CommunityProvider>().loadMorePosts();
+        context.read<CommunityCubit>().loadMore();
       }
     });
   }
@@ -47,7 +45,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     final double headerHeight = MediaQuery.of(context).padding.top + 90.h;
     final double overlap = 15.h;
 
-    final provider = context.watch<CommunityProvider>();
+    final state = context.watch<CommunityCubit>().state;
 
     return RafiqScaffold(
       padding: EdgeInsets.zero,
@@ -58,7 +56,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             color: Theme.of(context).colorScheme.primary,
             edgeOffset: headerHeight,
             onRefresh: () async {
-              await context.read<CommunityProvider>().fetchPosts();
+              await context.read<CommunityCubit>().load();
             },
             child: ListView(
               controller: _scrollController,
@@ -70,50 +68,32 @@ class _CommunityScreenState extends State<CommunityScreen> {
               children: [
                 CreatePostTrigger(
                   onTap: () async {
-                    final newPost = await Navigator.push(
+                    final created = await Navigator.push<bool>(
                       context,
                       MaterialPageRoute(
                         builder: (context) => const CreatePostScreen(),
                       ),
                     );
 
-                    if (newPost != null && newPost is PostEntity) {
-                      provider.addPost(newPost);
-
-                      if (context.mounted) {
-                        context.read<ProfileCubit>().addPost(newPost);
-
-                        showSnackBar(context, context.l10n.postCreatedSuccess);
-                      }
+                    if (created == true && context.mounted) {
+                      showSnackBar(context, context.l10n.postCreatedSuccess);
                     }
                   },
                 ),
 
                 SizedBox(height: 4.h),
 
-                if (provider.isLoading && provider.posts.isEmpty)
+                if (state.isLoading && state.posts.isEmpty)
                   ...List.generate(3, (index) => const PostShimmerItem())
-                else if (provider.hasConnectionError && provider.posts.isEmpty)
+                else if (state.errorKey != null && state.posts.isEmpty)
                   Padding(
                     padding: EdgeInsets.only(top: 80.h),
-                    child: NoInternetWidget(
-                      onRetry: () {
-                        context.read<CommunityProvider>().fetchPosts();
-                      },
+                    child: ErrorStateView(
+                      errorKey: state.errorKey,
+                      onRetry: () => context.read<CommunityCubit>().load(),
                     ),
                   )
-                else if (provider.errorMessage != null &&
-                    provider.posts.isEmpty)
-                  Padding(
-                    padding: EdgeInsets.only(top: 50.h),
-                    child: Center(
-                      child: Text(
-                        context.l10n.unexpectedError,
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ),
-                  )
-                else if (provider.posts.isEmpty && !provider.isLoading)
+                else if (state.posts.isEmpty)
                   Column(
                     children: [
                       SizedBox(height: 50.h),
@@ -126,7 +106,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ],
                   )
                 else
-                  ...provider.posts.map((post) {
+                  ...state.posts.map((post) {
                     return Padding(
                       padding: EdgeInsets.only(bottom: 3.h),
                       child: PostItem(
@@ -145,7 +125,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       ),
                     );
                   }),
-                if (provider.isFetchingMore)
+                if (state.isFetchingMore)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 20.h),
                     child: const Center(child: CircularProgressIndicator()),
@@ -174,7 +154,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             ),
           ),
 
-          if (provider.isActionLoading)
+          if (state.isBusy)
             const Positioned.fill(child: LoadingOverlay()),
         ],
       ),

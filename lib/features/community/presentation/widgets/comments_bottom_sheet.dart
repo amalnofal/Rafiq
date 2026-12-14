@@ -1,23 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/animated_input_area.dart';
+import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
+import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/empty_comments_view.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
-  final String postId;
-  const CommentsBottomSheet({super.key, required this.postId});
+  const CommentsBottomSheet({super.key});
 
   @override
   State<CommentsBottomSheet> createState() => _CommentsBottomSheetState();
@@ -28,22 +29,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   final FocusNode _focusNode = FocusNode();
   ScrollController? _scrollController;
 
-  List<CommentEntity> _comments = [];
-  bool _isLoading = true;
-  bool _isFetchingMore = false;
-  int _currentPage = 1;
-  bool _hasMoreData = true;
-
   bool _isEditing = false;
   CommentEntity? _commentToEdit;
 
   bool _isClosing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _fetchInitialComments();
-  }
 
   @override
   void dispose() {
@@ -52,105 +41,52 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
     super.dispose();
   }
 
-  Future<void> _fetchInitialComments() async {
-    final provider = context.read<CommunityProvider>();
-
-    final data = await provider.getComments(widget.postId, page: 1);
-
-    if (mounted) {
-      setState(() {
-        _comments = data;
-        _isLoading = false;
-        if (data.length < 20) _hasMoreData = false;
-      });
-    }
-  }
-
-  Future<void> _loadMoreComments() async {
-    if (_isFetchingMore || !_hasMoreData) return;
-    setState(() => _isFetchingMore = true);
-
-    _currentPage++;
-    final provider = context.read<CommunityProvider>();
-    final data = await provider.getComments(widget.postId, page: _currentPage);
-
-    if (mounted) {
-      setState(() {
-        if (data.isEmpty || data.length < 20) _hasMoreData = false;
-        _comments.addAll(data);
-        _isFetchingMore = false;
-      });
-    }
+  void _showError(String errorKey) {
+    showSnackBar(
+      context,
+      imageUploadErrorMessage(context, errorKey),
+      isError: true,
+    );
   }
 
   Future<void> _handleSend() async {
-    if (_commentController.text.trim().isEmpty) return;
-
     final text = _commentController.text.trim();
-    final provider = context.read<CommunityProvider>();
+    if (text.isEmpty) return;
+
+    final cubit = context.read<CommentsCubit>();
     final user = context.read<ProfileCubit>().user;
+    if (user == null) return;
 
     FocusScope.of(context).unfocus();
 
     if (_isEditing && _commentToEdit != null) {
-      final success = await provider.editComment(_commentToEdit!.id, text);
-      if (success && mounted) {
-        final index = _comments.indexWhere((c) => c.id == _commentToEdit!.id);
-        if (index != -1) {
-          setState(() {
-            _comments[index] = _commentToEdit!.copyWith(
-              content: text,
-              isEdited: true,
-            );
-            _resetState();
-          });
-        }
+      final errorKey = await cubit.edit(_commentToEdit!, text);
+      if (!mounted) return;
+      if (errorKey == null) {
+        _resetState();
       } else {
-        if (mounted) {
-          showSnackBar(context, context.l10n.unexpectedError, isError: true);
-        }
+        _showError(errorKey);
       }
     } else {
       _commentController.clear();
-
-      // 1. بناء كومنت وهمي عشان يظهر في الـ UI فوراً
-      final tempComment = CommentEntity(
-        id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
-        content: text,
-        createdAt: DateTime.now(),
-        user: user!,
-        isMine: true,
-      );
-
-      setState(() {
-        _comments = [tempComment, ..._comments];
-      });
 
       if (_scrollController != null && _scrollController!.hasClients) {
         _scrollController!.jumpTo(0);
       }
 
-      // 2. إرسال الكومنت للسيرفر
-      await provider.addComment(widget.postId, text);
-
-      // 3. تحديث عدد التعليقات في الـ Bar والـ UI وتحديث القائمة بالبيانات الحقيقية
-      provider.incrementCommentCount(widget.postId);
-      _fetchInitialComments();
+      final errorKey = await cubit.add(text, user);
+      if (errorKey != null && mounted) _showError(errorKey);
     }
   }
 
   Future<void> _deleteComment(CommentEntity comment) async {
-    final provider = context.read<CommunityProvider>();
-    final success = await provider.deleteComment(comment.id);
+    final errorKey = await context.read<CommentsCubit>().delete(comment);
+    if (!mounted) return;
 
-    if (success && mounted) {
-      setState(() {
-        _comments.removeWhere((c) => c.id == comment.id);
-      });
-
-      provider.decrementCommentCount(widget.postId);
-
+    if (errorKey == null) {
       showSnackBar(context, context.l10n.commentDeletedSuccessfully);
+    } else {
+      _showError(errorKey);
     }
   }
 
@@ -219,6 +155,8 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final state = context.watch<CommentsCubit>().state;
+
     return Scaffold(
       backgroundColor: Colors.transparent,
       resizeToAvoidBottomInset: true,
@@ -233,10 +171,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             child: const SizedBox.expand(),
           ),
 
-          // قائمة التعليقات (قابلة للسحب)
+          // Comments list (draggable)
           NotificationListener<DraggableScrollableNotification>(
             onNotification: (notification) {
-              // إغلاق الشاشة بأمان عندما تصل لحد الإغلاق (النص)
+              // Close safely when the sheet is dragged down to the minimum
               if (notification.extent <= notification.minExtent + 0.02 &&
                   !_isClosing) {
                 _isClosing = true;
@@ -267,7 +205,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       // Pagination
                       if (scrollInfo.metrics.pixels >=
                           scrollInfo.metrics.maxScrollExtent - 50) {
-                        _loadMoreComments();
+                        context.read<CommentsCubit>().loadMore();
                       }
                       return false;
                     },
@@ -277,9 +215,11 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           ScrollViewKeyboardDismissBehavior.onDrag,
                       padding: EdgeInsets.only(bottom: 120.h),
                       itemCount:
-                          1 + _comments.length + (_isFetchingMore ? 1 : 0),
+                          1 +
+                          state.comments.length +
+                          (state.isFetchingMore ? 1 : 0),
                       itemBuilder: (context, index) {
-                        // أ. شريط السحب وحالة التحميل
+                        // A. Drag handle and loading state
                         if (index == 0) {
                           return Column(
                             children: [
@@ -294,7 +234,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                                   ),
                                 ),
                               ),
-                              if (_isLoading)
+                              if (state.isLoading)
                                 ListView.builder(
                                   shrinkWrap: true,
                                   physics: const NeverScrollableScrollPhysics(),
@@ -302,7 +242,20 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                                   itemBuilder: (context, _) =>
                                       const CommentShimmerItem(),
                                 ),
-                              if (!_isLoading && _comments.isEmpty)
+                              if (!state.isLoading &&
+                                  state.comments.isEmpty &&
+                                  state.errorKey != null)
+                                SizedBox(
+                                  height:
+                                      MediaQuery.of(context).size.height * 0.4,
+                                  child: ErrorStateView(
+                                    errorKey: state.errorKey,
+                                    onRetry: () =>
+                                        context.read<CommentsCubit>().load(),
+                                  ),
+                                )
+                              else if (!state.isLoading &&
+                                  state.comments.isEmpty)
                                 SizedBox(
                                   height:
                                       MediaQuery.of(context).size.height * 0.4,
@@ -312,10 +265,10 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           );
                         }
 
-                        // ب. التعليقات
+                        // B. Comments
                         final commentIndex = index - 1;
-                        if (commentIndex < _comments.length) {
-                          final comment = _comments[commentIndex];
+                        if (commentIndex < state.comments.length) {
+                          final comment = state.comments[commentIndex];
                           return CommentItem(
                             comment: comment,
                             onLongPress: comment.isMine
@@ -324,7 +277,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           );
                         }
 
-                        // ج. مؤشر تحميل المزيد
+                        // C. Load-more indicator
                         return const Center(
                           child: Padding(
                             padding: EdgeInsets.all(16.0),
@@ -339,7 +292,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
             ),
           ),
 
-          // 3. حقل الكتابة الملتصق بالأسفل
+          // Input field fixed at the bottom
           Align(
             alignment: Alignment.bottomCenter,
             child: Container(

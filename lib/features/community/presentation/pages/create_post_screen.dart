@@ -1,23 +1,23 @@
 import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_categories_selector.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_input_area.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_tips_card.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
-import 'package:rafiq/features/profile/data/models/user_model.dart';
+import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
 
 class CreatePostScreen extends StatefulWidget {
   final PostEntity? postToEdit;
@@ -61,55 +61,38 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     super.dispose();
   }
 
-  Map<String, bool> _getCategoryBooleans(List<int> selectedIds) {
-    return selectedIds.map(PostCategory.fromId).toRequestFlags();
-  }
-
   Future<void> _handlePostAction({
     required bool isEditing,
-    required UserModel currentUser,
+    required UserEntity currentUser,
   }) async {
-    final provider = context.read<CommunityProvider>();
-
-    final categoryBooleans = _getCategoryBooleans(_selectedCategoryIds);
+    final cubit = context.read<CommunityCubit>();
 
     final selectedCategories = _selectedCategoryIds
-        .map((id) => PostCategory.fromId(id))
+        .map(PostCategory.fromId)
         .toList();
 
     if (isEditing) {
-      final success = await provider.updatePost(
-        postId: widget.postToEdit!.id,
-        contentText: _postController.text.trim(),
-        newMediaFiles: _selectedImages.isNotEmpty ? _selectedImages : null,
-        categories: categoryBooleans,
-        mediaIdsToRemove: _mediaIdsToRemove.isNotEmpty
-            ? _mediaIdsToRemove
-            : null,
+      final errorKey = await cubit.updatePost(
+        post: widget.postToEdit!,
+        text: _postController.text.trim(),
+        categories: selectedCategories,
+        newMediaFiles: _selectedImages,
+        mediaIdsToRemove: _mediaIdsToRemove,
       );
 
       if (!mounted) return;
 
-      if (success) {
-        List<PostMedia> updatedMedia = [
-          ..._existingMedia,
-          ..._selectedImages.asMap().entries.map(
-            (e) => PostMedia(id: e.key, url: e.value.path),
-          ),
-        ];
-
-        final updatedPost = widget.postToEdit!.copyWith(
-          text: _postController.text.trim(),
-          categories: selectedCategories,
-          media: updatedMedia,
-        );
-
-        Navigator.of(context).pop(updatedPost);
+      if (errorKey == null) {
+        Navigator.of(context).pop(true);
       } else {
-        showSnackBar(context, context.l10n.unexpectedError, isError: true);
+        showSnackBar(
+          context,
+          imageUploadErrorMessage(context, errorKey),
+          isError: true,
+        );
       }
     } else {
-      List<PostMedia> tempMedia = _selectedImages
+      final tempMedia = _selectedImages
           .asMap()
           .entries
           .map((e) => PostMedia(id: e.key, url: e.value.path))
@@ -126,16 +109,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         isUploading: true,
       );
 
-      provider.createPostInBackground(
-        tempPost: tempPost,
-        contentText: _postController.text.trim(),
-        mediaFiles: _selectedImages,
-        categories: categoryBooleans,
-      );
-
-      if (context.mounted) {
-        Navigator.of(context).pop();
-      }
+      // The upload runs in the background, so the screen closes at once.
+      cubit.createPost(tempPost: tempPost, mediaFiles: _selectedImages);
+      Navigator.of(context).pop(true);
     }
   }
 
@@ -144,7 +120,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     final currentUser = context.watch<ProfileCubit>().user;
     final isEditing = widget.postToEdit != null;
 
-    final isLoading = context.watch<CommunityProvider>().isActionLoading;
+    final isLoading = context.watch<CommunityCubit>().state.isBusy;
 
     if (currentUser == null) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));

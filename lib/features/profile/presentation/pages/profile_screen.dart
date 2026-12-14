@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -51,7 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } else {
       _publicCubit = getIt<PublicProfileCubit>(
         param1: widget.user.id,
-        param2: context.read<CommunityProvider>().getPostDetails,
+        param2: context.read<CommunityCubit>().loadPostDetails,
       )..load();
     }
   }
@@ -86,11 +86,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final posts = profileCubit.user?.posts;
     if (posts == null || !mounted) return;
 
-    final communityProvider = context.read<CommunityProvider>();
+    final community = context.read<CommunityCubit>();
     try {
-      await Future.wait(
-        posts.map((p) => communityProvider.getPostDetails(p.id)),
-      );
+      await Future.wait(posts.map((p) => community.loadPostDetails(p.id)));
     } catch (_) {
       // The posts already in the profile are still shown.
     }

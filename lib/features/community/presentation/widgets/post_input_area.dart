@@ -42,7 +42,7 @@ class PostInputArea extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. حقل النص
+          // 1. Text field
           TextField(
             controller: controller,
             maxLines: 5,
@@ -60,20 +60,20 @@ class PostInputArea extends StatelessWidget {
 
           SizedBox(height: 8.h),
 
-          // 2. منطقة عرض الميديا (شريط أفقي)
+          // 2. Media strip (horizontal)
           if (hasAnyMedia) ...[
             SizedBox(
               height: 100.h,
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  // أ. الصور والفيديوهات القديمة (الجاية من السيرفر)
+                  // A. Existing media (from the server)
                   ...existingMedia.asMap().entries.map((entry) {
                     int index = entry.key;
                     PostMedia media = entry.value;
                     return _buildMediaItem(
                       context,
-                      // 🚨 الـ Key السحري لمنع لخبطة المسح
+                      // Unique key so removing an item does not mix up the list
                       key: ValueKey('existing_${media.id}'),
                       isNetwork: true,
                       path: media.url,
@@ -82,7 +82,7 @@ class PostInputArea extends StatelessWidget {
                     );
                   }),
 
-                  // ب. الصور والفيديوهات الجديدة (من الجهاز)
+                  // B. New media (from the device)
                   ...selectedImages.asMap().entries.map((entry) {
                     int index = entry.key;
                     File file = entry.value;
@@ -103,13 +103,13 @@ class PostInputArea extends StatelessWidget {
                     );
                   }),
 
-                  // ج. زر إضافة المزيد
+                  // C. Add more button
                   _buildAddMoreButton(context),
                 ],
               ),
             ),
           ] else ...[
-            // زر إضافة ميديا لأول مرة
+            // Add media button (first time)
             _buildInitialAddButton(context),
           ],
         ],

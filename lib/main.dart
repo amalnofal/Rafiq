@@ -8,7 +8,6 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 import 'package:rafiq/core/controller/collar_provider.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
@@ -28,6 +27,7 @@ import 'package:rafiq/features/chat/presentation/cubit/chat_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:rafiq/features/clinics/presentation/pages/clinics_screen.dart';
 import 'package:rafiq/features/collar/presentation/pages/smart_collar_screen.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/pages/community_screen.dart';
 import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart';
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -103,6 +103,7 @@ void main() async {
         BlocProvider.value(value: getIt<MyClinicsCubit>()),
         BlocProvider.value(value: getIt<AppointmentsCubit>()),
         BlocProvider.value(value: getIt<CartCubit>()),
+        BlocProvider.value(value: getIt<CommunityCubit>()),
         BlocProvider.value(value: getIt<SettingsCubit>()),
         BlocProvider(
           create: (context) => getIt<ChatCubit>()..connectAppWideRealtime(),
@@ -111,7 +112,6 @@ void main() async {
 
       child: MultiProvider(
         providers: [
-          ChangeNotifierProvider(create: (_) => getIt<CommunityProvider>()),
           ChangeNotifierProvider(create: (_) => getIt<CollarProvider>()),
         ],
         child: RafiqApp(initialRoute: startRoute),

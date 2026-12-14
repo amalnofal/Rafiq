@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -13,6 +12,7 @@ import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
 import 'package:rafiq/features/community/presentation/widgets/full_screen_image_viewer.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_interaction_bar.dart';
@@ -20,6 +20,7 @@ import 'package:rafiq/features/community/presentation/widgets/post_user_header.d
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PostItem extends StatefulWidget {
   final UserEntity author;
@@ -58,30 +59,23 @@ class _PostItemState extends State<PostItem> {
   int _currentMediaIndex = 0;
 
   void _showPostOptions(BuildContext context, Offset globalPosition) {
-    final latestPost = context.read<CommunityProvider>().posts.firstWhere(
-      (p) => p.id == widget.post.id,
-      orElse: () => widget.post,
-    );
+    final cubit = context.read<CommunityCubit>();
+    final latestPost = cubit.findPost(widget.post.id) ?? widget.post;
 
     MenuUtils.showContextMenu(
       context,
       globalPosition,
       onEdit: () async {
-        final updatedPost = await Navigator.push(
+        final edited = await Navigator.push<bool>(
           context,
           MaterialPageRoute(
             builder: (context) => CreatePostScreen(postToEdit: latestPost),
           ),
         );
 
-        if (updatedPost != null &&
-            updatedPost is PostEntity &&
-            context.mounted) {
-          context.read<CommunityProvider>().updateLocalPost(updatedPost);
-
-          if (widget.onEdit != null) {
-            widget.onEdit!(updatedPost);
-          }
+        if (edited == true && widget.onEdit != null) {
+          final updated = cubit.findPost(widget.post.id);
+          if (updated != null) widget.onEdit!(updated);
         }
       },
       onDelete: () {
@@ -95,18 +89,21 @@ class _PostItemState extends State<PostItem> {
               mainColor: Colors.red,
               onConfirm: () async {
                 final successMsg = context.l10n.postDeletedSuccessfully;
-                final provider = context.read<CommunityProvider>();
 
                 Navigator.pop(dialogContext);
 
-                bool deleted = await provider.deletePost(widget.post);
+                final errorKey = await cubit.deletePost(widget.post);
+                if (!context.mounted) return;
 
-                if (deleted && context.mounted) {
+                if (errorKey == null) {
                   showSnackBar(context, successMsg, isError: false);
-
-                  if (widget.onDelete != null) {
-                    widget.onDelete!();
-                  }
+                  widget.onDelete?.call();
+                } else {
+                  showSnackBar(
+                    context,
+                    imageUploadErrorMessage(context, errorKey),
+                    isError: true,
+                  );
                 }
               },
             );
@@ -193,9 +190,7 @@ class _PostItemState extends State<PostItem> {
                     constraints: const BoxConstraints(),
                     tooltip: context.l10n.retryBtn,
                     onPressed: () {
-                      context.read<CommunityProvider>().retryPostUpload(
-                        widget.post,
-                      );
+                      context.read<CommunityCubit>().retryUpload(widget.post);
                     },
                   ),
                   SizedBox(width: 16.w),
@@ -205,7 +200,7 @@ class _PostItemState extends State<PostItem> {
                     constraints: const BoxConstraints(),
                     tooltip: context.l10n.cancelUploadBtn,
                     onPressed: () {
-                      context.read<CommunityProvider>().removeLocalPost(
+                      context.read<CommunityCubit>().cancelUpload(
                         widget.post.id,
                       );
                     },
@@ -224,7 +219,7 @@ class _PostItemState extends State<PostItem> {
 
           SizedBox(height: 16.h),
 
-          // نص البوست
+          // Post text
           if (widget.postText.isNotEmpty) ...[
             SizedBox(
               width: double.infinity,
@@ -241,7 +236,7 @@ class _PostItemState extends State<PostItem> {
             SizedBox(height: 12.h),
           ],
 
-          // منطقة عرض الصور المتعددة (Carousel)
+          // Media carousel
           if (widget.postMedia.isNotEmpty) ...[
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
@@ -250,7 +245,7 @@ class _PostItemState extends State<PostItem> {
                 child: Stack(
                   alignment: Alignment.bottomCenter,
                   children: [
-                    // الـ PageView عشان نقلب بين الصور
+                    // Swipe between media
                     PageView.builder(
                       itemCount: widget.postMedia.length,
                       onPageChanged: (index) {
@@ -262,7 +257,7 @@ class _PostItemState extends State<PostItem> {
                         final media = widget.postMedia[index];
                         final isLocal = !media.url.startsWith('http');
 
-                        // لو فيديو، هنعرض المشغل اللي لسه عاملينه
+                        // Videos use the video player
                         if (media.isVideo) {
                           return PostVideoPlayer(
                             videoUrl: media.url,
@@ -270,7 +265,7 @@ class _PostItemState extends State<PostItem> {
                           );
                         }
 
-                        // لو صوره اعرضها كامله عند الضغط
+                        // Tap an image to open it full screen
                         return GestureDetector(
                           onTap: () {
                             Navigator.push(
@@ -296,7 +291,7 @@ class _PostItemState extends State<PostItem> {
                       },
                     ),
 
-                    // النقط (Dots) بتظهر بس لو في أكتر من صورة
+                    // Dots show only when there is more than one item
                     if (widget.postMedia.length > 1)
                       Container(
                         margin: EdgeInsets.only(bottom: 8.h),

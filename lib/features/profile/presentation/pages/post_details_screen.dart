@@ -1,23 +1,25 @@
-import 'dart:developer';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/controller/community_provider.dart';
+import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
+import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/animated_input_area.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
+import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
+import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PostDetailsScreen extends StatefulWidget {
@@ -35,42 +37,36 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   final ScrollController _scrollController = ScrollController();
 
   late PostEntity _currentPost;
+  late final CommentsCubit _commentsCubit;
   bool _isLoadingDetails = false;
 
-  List<CommentEntity> _comments = [];
-  bool _isLoadingComments = true;
-  bool _isFetchingMoreComments = false;
-  int _currentPage = 1;
-  bool _hasMoreComments = true;
-
   bool _isEditing = false;
-  String? _commentToEditId;
+  CommentEntity? _commentToEdit;
+
   @override
   void initState() {
     super.initState();
     _currentPost = widget.post;
+    _commentsCubit = getIt<CommentsCubit>(param1: widget.post.id);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _initPageData();
-    });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initPageData());
 
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
           _scrollController.position.maxScrollExtent - 50) {
-        _loadMoreComments();
+        _commentsCubit.loadMore();
       }
     });
   }
 
   Future<void> _initPageData() async {
     await _fetchFullPostData();
-    if (mounted) {
-      await _fetchInitialComments();
-    }
+    if (mounted) await _commentsCubit.load();
   }
 
   @override
   void dispose() {
+    _commentsCubit.close();
     _commentController.dispose();
     _focusNode.dispose();
     _scrollController.dispose();
@@ -81,134 +77,60 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
     if (!mounted) return;
     setState(() => _isLoadingDetails = true);
 
-    final provider = context.read<CommunityProvider>();
-    final fullPost = await provider.getPostDetails(_currentPost.id);
+    final fullPost = await context.read<CommunityCubit>().loadPostDetails(
+      _currentPost.id,
+    );
 
     if (mounted) {
       setState(() {
-        if (fullPost != null) {
-          _currentPost = fullPost;
-        }
+        if (fullPost != null) _currentPost = fullPost;
         _isLoadingDetails = false;
       });
     }
   }
 
-  Future<void> _fetchInitialComments() async {
-    if (!mounted) return;
-    setState(() => _isLoadingComments = true);
-
-    final provider = context.read<CommunityProvider>();
-    final realComments = await provider.getComments(_currentPost.id, page: 1);
-
-    if (mounted) {
-      setState(() {
-        _comments = realComments;
-        _isLoadingComments = false;
-        _currentPage = 1;
-        _hasMoreComments = realComments.length >= 20;
-      });
-    }
-  }
-
-  Future<void> _loadMoreComments() async {
-    if (_isFetchingMoreComments || !_hasMoreComments) return;
-    setState(() => _isFetchingMoreComments = true);
-
-    _currentPage++;
-    final provider = context.read<CommunityProvider>();
-    final realComments = await provider.getComments(
-      _currentPost.id,
-      page: _currentPage,
+  void _showError(String errorKey) {
+    showSnackBar(
+      context,
+      imageUploadErrorMessage(context, errorKey),
+      isError: true,
     );
-
-    if (mounted) {
-      setState(() {
-        if (realComments.isEmpty || realComments.length < 20) {
-          _hasMoreComments = false;
-        }
-        _comments.addAll(realComments);
-        _isFetchingMoreComments = false;
-      });
-    }
   }
 
   Future<void> _handleSend() async {
-    if (_commentController.text.trim().isEmpty) return;
     final text = _commentController.text.trim();
-    final provider = context.read<CommunityProvider>();
+    if (text.isEmpty) return;
+
     final user = context.read<ProfileCubit>().user;
+    if (user == null) return;
 
     FocusScope.of(context).unfocus();
 
-    if (_isEditing && _commentToEditId != null) {
-      final success = await provider.editComment(_commentToEditId!, text);
-      if (success && mounted) {
-        setState(() {
-          final index = _comments.indexWhere((c) => c.id == _commentToEditId);
-          if (index != -1) {
-            _comments[index] = _comments[index].copyWith(
-              content: text,
-              isEdited: true,
-            );
-          }
-          _resetCommentInputState();
-        });
+    if (_isEditing && _commentToEdit != null) {
+      final errorKey = await _commentsCubit.edit(_commentToEdit!, text);
+      if (!mounted) return;
+      if (errorKey == null) {
+        _resetCommentInputState();
+      } else {
+        _showError(errorKey);
       }
     } else {
       _commentController.clear();
-
-      // نبني كومنت وهمي ليظهر فوراً في الواجهة
-      final tempComment = CommentEntity(
-        id: 'temp_${DateTime.now().millisecondsSinceEpoch}',
-        content: text,
-        createdAt: DateTime.now(),
-        user: user!,
-        isMine: true,
-      );
-
-      // تحديث الواجهة فوراً (إضافة الكومنت وزيادة العدد)
-      setState(() {
-        _comments = [tempComment, ..._comments];
-        _currentPost = _currentPost.copyWith(
-          commentsCount: _currentPost.commentsCount + 1,
-        );
-      });
-      provider.updateLocalPost(_currentPost);
-
-      final newComment = await provider.addComment(_currentPost.id, text);
-
-      if (newComment != null) {
-        setState(() {
-          _comments = _comments
-              .map((c) => c.id == tempComment.id ? newComment : c)
-              .toList();
-        });
-      } else {
-        log("Comment added successfully");
-      }
+      final errorKey = await _commentsCubit.add(text, user);
+      if (errorKey != null && mounted) _showError(errorKey);
     }
   }
 
-  Future<void> _deleteComment(String commentId) async {
-    final provider = context.read<CommunityProvider>();
-    final success = await provider.deleteComment(commentId);
-    if (success && mounted) {
-      setState(() {
-        _comments.removeWhere((c) => c.id == commentId);
-        _currentPost = _currentPost.copyWith(
-          commentsCount: (_currentPost.commentsCount - 1).clamp(0, 999999),
-        );
-        provider.updateLocalPost(_currentPost);
-      });
-    }
+  Future<void> _deleteComment(CommentEntity comment) async {
+    final errorKey = await _commentsCubit.delete(comment);
+    if (errorKey != null && mounted) _showError(errorKey);
   }
 
   void _resetCommentInputState() {
     setState(() {
       _commentController.clear();
       _isEditing = false;
-      _commentToEditId = null;
+      _commentToEdit = null;
     });
   }
 
@@ -230,7 +152,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                   Navigator.pop(bottomSheetContext);
                   setState(() {
                     _isEditing = true;
-                    _commentToEditId = comment.id;
+                    _commentToEdit = comment;
                     _commentController.text = comment.content;
                   });
                   _focusNode.requestFocus();
@@ -262,7 +184,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                       mainColor: Colors.red,
                       onConfirm: () {
                         Navigator.pop(dialogContext);
-                        _deleteComment(comment.id);
+                        _deleteComment(comment);
                       },
                     ),
                   );
@@ -276,20 +198,35 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
   }
 
   Future<void> _onRefresh() async {
+    final community = context.read<CommunityCubit>();
     await _fetchFullPostData();
-    await _fetchInitialComments();
-    if (!mounted) return;
-    await context.read<CommunityProvider>().fetchPosts();
+    await _commentsCubit.load();
+    await community.load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<CommunityProvider>();
-
-    final displayPost = provider.posts.firstWhere(
+    final posts = context.watch<CommunityCubit>().state.posts;
+    final displayPost = posts.firstWhere(
       (p) => p.id == _currentPost.id,
       orElse: () => _currentPost,
     );
+
+    return BlocProvider.value(
+      value: _commentsCubit,
+      child: BlocBuilder<CommentsCubit, CommentsState>(
+        builder: (context, commentsState) =>
+            _buildPage(context, displayPost, commentsState),
+      ),
+    );
+  }
+
+  Widget _buildPage(
+    BuildContext context,
+    PostEntity displayPost,
+    CommentsState commentsState,
+  ) {
+    final comments = commentsState.comments;
 
     return RafiqScaffold(
       padding: const EdgeInsets.all(0),
@@ -318,7 +255,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: EdgeInsets.only(bottom: 20.h),
                   children: [
-                    // البوست
+                    // Post
                     PostItem(
                       post: displayPost,
                       author: displayPost.user,
@@ -341,7 +278,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                     Divider(thickness: 2.h),
                     SizedBox(height: 16.h),
 
-                    // التعليقات
+                    // Comments
                     Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppDimensions.paddingXS,
@@ -354,21 +291,21 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                               horizontal: AppDimensions.padding,
                             ),
                             child: Text(
-                              context.l10n.commentsWithCount(_comments.length),
+                              context.l10n.commentsWithCount(comments.length),
                               style: Theme.of(context).textTheme.bodyLarge!
                                   .copyWith(fontWeight: FontWeight.w500),
                             ),
                           ),
                           SizedBox(height: 8.h),
 
-                          if (_isLoadingComments)
+                          if (commentsState.isLoading)
                             const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(16.0),
                                 child: CircularProgressIndicator(),
                               ),
                             )
-                          else if (_comments.isEmpty)
+                          else if (comments.isEmpty)
                             Center(
                               child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 20.h),
@@ -379,7 +316,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                               ),
                             )
                           else
-                            ..._comments.map((comment) {
+                            ...comments.map((comment) {
                               final isMyComment = comment.isMine;
 
                               return CommentItem(
@@ -390,7 +327,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                               );
                             }),
 
-                          if (_isFetchingMoreComments)
+                          if (commentsState.isFetchingMore)
                             const Center(
                               child: Padding(
                                 padding: EdgeInsets.all(8.0),
@@ -413,7 +350,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 onCancel: _resetCommentInputState,
               ),
 
-            // حقل إدخال التعليق
+            // Comment input
             AnimatedInputArea(
               controller: _commentController,
               focusNode: _focusNode,
