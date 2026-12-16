@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
-import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/features/collar/domain/entities/collar_reading.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PetStatsRow extends StatelessWidget {
-  const PetStatsRow({super.key});
+  const PetStatsRow({super.key, required this.reading});
+
+  /// The latest collar reading. Null until the first one arrives.
+  final CollarReading? reading;
 
   @override
   Widget build(BuildContext context) {
-    final reading = context.watch<CollarProvider>().latestReading;
+    // Local copy so Dart can promote it to non-null.
+    final reading = this.reading;
 
     final String heartRate = reading != null
         ? reading.heartRateBpm.toString()
@@ -26,20 +29,20 @@ class PetStatsRow extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // الحرارة
+            // Temperature
             _buildStatItem(
               context: context,
               title: AppLocalizations.of(context)!.temperature,
               iconPath: "assets/icons/temp.svg",
               value: "$temp°",
             ),
-            // الخط الفاصل
+            // Divider
             VerticalDivider(
               color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
               thickness: 1.5,
               width: 1.w,
             ),
-            // النبض
+            // Pulse
             _buildStatItem(
               context: context,
               title: AppLocalizations.of(context)!.pulse,

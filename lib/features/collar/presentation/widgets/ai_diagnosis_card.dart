@@ -4,11 +4,11 @@ import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/collar/data/models/ai_diagnosis_model.dart';
+import 'package:rafiq/features/collar/domain/entities/ai_diagnosis.dart';
 import 'package:rafiq/features/collar/presentation/widgets/semi_circle_gauge.dart';
 
 class AiDiagnosisCard extends StatefulWidget {
-  final AiDiagnosisModel diagnosis;
+  final AiDiagnosis diagnosis;
 
   const AiDiagnosisCard({super.key, required this.diagnosis});
 

@@ -6,8 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
@@ -108,12 +106,7 @@ void main() async {
         BlocProvider.value(value: getIt<ConversationsCubit>()),
       ],
 
-      child: MultiProvider(
-        providers: [
-          ChangeNotifierProvider(create: (_) => getIt<CollarProvider>()),
-        ],
-        child: RafiqApp(initialRoute: startRoute),
-      ),
+      child: RafiqApp(initialRoute: startRoute),
     ),
   );
 }

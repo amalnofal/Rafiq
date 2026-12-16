@@ -1,10 +1,8 @@
 import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
-import 'package:rafiq/core/controller/collar_provider.dart';
 import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/network/dio_client.dart';
-import 'package:rafiq/core/services/collar_service.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
 import 'package:rafiq/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:rafiq/features/auth/data/repositories/auth_repository_impl.dart';
@@ -53,6 +51,10 @@ import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
+import 'package:rafiq/features/collar/data/datasources/collar_remote_data_source.dart';
+import 'package:rafiq/features/collar/data/repositories/collar_repository_impl.dart';
+import 'package:rafiq/features/collar/domain/repositories/collar_repository.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
@@ -109,8 +111,10 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton<ChatRepository>(
     () => ChatRepositoryImpl(getIt(), getIt(), getIt()),
   );
-  getIt.registerLazySingleton(() => CollarService(getIt<Dio>()));
-  getIt.registerLazySingleton(() => CollarProvider(getIt<CollarService>()));
+  getIt.registerLazySingleton(() => CollarRemoteDataSource(getIt<Dio>()));
+  getIt.registerLazySingleton<CollarRepository>(
+    () => CollarRepositoryImpl(getIt()),
+  );
   getIt.registerLazySingleton(() => TokenStorage());
 
   getIt.registerLazySingleton(() => AuthRemoteDataSource(getIt()));
@@ -132,6 +136,7 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => PetActionsCubit(getIt(), getIt()));
   getIt.registerLazySingleton(() => PetsCubit(getIt(), getIt()));
   getIt.registerFactory(() => PetProfileCubit(getIt()));
+  getIt.registerFactory(() => CollarMonitorCubit(getIt()));
 
   getIt.registerLazySingleton(() => ClinicRemoteDataSource(getIt<Dio>()));
   getIt.registerLazySingleton(() => ClinicLocalDataSource());

@@ -1,16 +1,12 @@
-class CollarReadingModel {
-  final String timestamp;
-  final double heartRateBpm;
-  final double temperatureCelsius;
-  final double latitude;
-  final double longitude;
+import 'package:rafiq/features/collar/domain/entities/collar_reading.dart';
 
-  CollarReadingModel({
-    required this.timestamp,
-    required this.heartRateBpm,
-    required this.temperatureCelsius,
-    required this.latitude,
-    required this.longitude,
+class CollarReadingModel extends CollarReading {
+  const CollarReadingModel({
+    required super.timestamp,
+    required super.heartRateBpm,
+    required super.temperatureCelsius,
+    required super.latitude,
+    required super.longitude,
   });
 
   factory CollarReadingModel.fromJson(Map<String, dynamic> json) {

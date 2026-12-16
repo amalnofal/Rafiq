@@ -1,26 +1,21 @@
-class AiDiagnosisModel {
-  final String motionStatus;
-  final String vitalStatus;
-  final String finalStatus;
-  final List<String> motionReasons;
-  final List<String> vitalReasons;
-  final List<String> combinedReasons;
-  final int severityScore;
-  final String alertLevel;
+import 'package:rafiq/features/collar/domain/entities/ai_diagnosis.dart';
 
-  AiDiagnosisModel({
-    required this.motionStatus,
-    required this.vitalStatus,
-    required this.finalStatus,
-    required this.motionReasons,
-    required this.vitalReasons,
-    required this.combinedReasons,
-    required this.severityScore,
-    required this.alertLevel,
+class AiDiagnosisModel extends AiDiagnosis {
+  const AiDiagnosisModel({
+    required super.motionStatus,
+    required super.vitalStatus,
+    required super.finalStatus,
+    required super.motionReasons,
+    required super.vitalReasons,
+    required super.combinedReasons,
+    required super.severityScore,
+    required super.alertLevel,
   });
 
   factory AiDiagnosisModel.fromJson(Map<String, dynamic> json) {
-    final data = (json.containsKey('data') && json['data'] != null) ? json['data'] : json;
+    final data = (json.containsKey('data') && json['data'] != null)
+        ? json['data']
+        : json;
 
     List<String> motionR = [];
     List<String> vitalR = [];
@@ -31,9 +26,15 @@ class AiDiagnosisModel {
       vitalR = List<String>.from(data['reason']['vital'] ?? []);
       combinedR = List<String>.from(data['reason']['combined'] ?? []);
     } else {
-      motionR = List<String>.from(data['motionReasons'] ?? data['motion_reasons'] ?? []);
-      vitalR = List<String>.from(data['vitalReasons'] ?? data['vital_reasons'] ?? []);
-      combinedR = List<String>.from(data['combinedReasons'] ?? data['combined_reasons'] ?? []);
+      motionR = List<String>.from(
+        data['motionReasons'] ?? data['motion_reasons'] ?? [],
+      );
+      vitalR = List<String>.from(
+        data['vitalReasons'] ?? data['vital_reasons'] ?? [],
+      );
+      combinedR = List<String>.from(
+        data['combinedReasons'] ?? data['combined_reasons'] ?? [],
+      );
     }
 
     return AiDiagnosisModel(
@@ -43,7 +44,10 @@ class AiDiagnosisModel {
       motionReasons: motionR,
       vitalReasons: vitalR,
       combinedReasons: combinedR,
-      severityScore: data['severityScore'] ?? data['severity_score'] ?? 0,
+      severityScore:
+          ((data['severityScore'] ?? data['severity_score']) as num?)
+              ?.toInt() ??
+          0,
       alertLevel: data['alertLevel'] ?? data['alert_level'] ?? 'Unknown',
     );
   }
