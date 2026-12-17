@@ -6,7 +6,7 @@ import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/confirm_delete_dialog.dart';
+import 'package:rafiq/features/settings/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_action_state.dart';
 import 'package:rafiq/features/settings/presentation/cubit/delete_account_cubit.dart';
 import 'package:rafiq/features/settings/presentation/error_message.dart';

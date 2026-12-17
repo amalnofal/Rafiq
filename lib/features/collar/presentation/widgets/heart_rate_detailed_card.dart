@@ -5,7 +5,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/segmented_circular_indicator.dart';
+import 'package:rafiq/features/collar/presentation/widgets/segmented_circular_indicator.dart';
 
 class HeartRateDetailedCard extends StatelessWidget {
   /// Null while there is no heart-rate signal yet.

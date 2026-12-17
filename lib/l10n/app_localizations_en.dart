@@ -51,25 +51,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPetTitle => 'Edit Pet Details';
 
   @override
-  String get removePetTitle => 'Remove Pet';
-
-  @override
-  String get removePetDesc => 'Are you sure you want to remove';
-
-  @override
-  String get actionCannotBeUndone => 'This action cannot be undone.';
-
-  @override
-  String get removeBtn => 'Remove';
-
-  @override
   String get tipTitle => 'Quick Tip';
 
   @override
   String get ownerTipContent => 'After adding your pet, you can order a smart collar for comprehensive monitoring of its health and activity in real-time!';
-
-  @override
-  String get vetTipContent => 'Complete your clinic profile by adding working hours and available services to make it easier for pet owners to contact you and book appointments!';
 
   @override
   String get healthTrackingTitle => 'Health Tracker';
@@ -103,9 +88,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get joinRafiq => 'Join Rafiq Community';
-
-  @override
-  String get signUpSubtitle => 'Create your account to enjoy all features';
 
   @override
   String get firstName => 'First Name';
@@ -159,18 +141,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get petOwnerSubtitle => 'Manage your pets\' health and connect with the community';
 
   @override
-  String get petInfoTitle => 'Pet Information';
-
-  @override
-  String get petInfoSubtitle => 'Tell us a little about your little friend';
-
-  @override
-  String get petNameHint => 'Pet Name';
-
-  @override
-  String get petTypeHint => 'Type (e.g. Dog, Cat)';
-
-  @override
   String get vetTitle => 'Veterinarian';
 
   @override
@@ -205,9 +175,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vetCardLabel => 'Veterinary ID Card';
-
-  @override
-  String get supportedFormats => 'JPG, PNG or HEIC';
 
   @override
   String get reviewNote => 'Your professional info will be reviewed by our team within 24-48 hours for verification';
@@ -276,9 +243,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get ageTooYoung => 'You must be at least 18 years old';
 
   @override
-  String get nameRequired => 'Name is required';
-
-  @override
   String get nameTooShort => 'Name is too short';
 
   @override
@@ -298,9 +262,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get petTypeRequiredError => 'Please select type';
-
-  @override
-  String get invalidData => 'Invalid data provided';
 
   @override
   String get registrationFailed => 'Registration failed, please try again';
@@ -339,43 +300,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wrongCredentials => 'Wrong email or password';
 
   @override
-  String get termsAgreementStart => 'By creating an account, you agree to ';
-
-  @override
-  String get termsAndConditions => 'Terms and Conditions';
-
-  @override
   String get and => ' & ';
-
-  @override
-  String get privacyPolicy => 'Privacy Policy';
-
-  @override
-  String get dontHaveAccount => 'Don\'t have an account? ';
 
   @override
   String get or => 'OR';
 
   @override
-  String get signUpWithGoogle => 'Sign up with Google';
-
-  @override
-  String get signUpWithApple => 'Sign up with Apple';
-
-  @override
-  String get login_with_email => 'Log in with Email';
-
-  @override
-  String get login_with_apple => 'Log in with Apple';
-
-  @override
-  String get login_with_google => 'Log in with Google';
-
-  @override
   String get welcome => 'Welcome';
-
-  @override
-  String get alreadyHaveAccount => 'Already have an account? ';
 
   @override
   String get back => 'Back';
@@ -391,12 +322,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startJourney => 'Start Your Journey';
-
-  @override
-  String get welcomeBack => 'Welcome back to Rafiq';
-
-  @override
-  String get signInSubtitle => 'Log in to continue';
 
   @override
   String get forgotPassword => 'Forgot Password?';
@@ -436,9 +361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get verifyCodeButton => 'Verify Code';
-
-  @override
   String get chooseStrongPassword => 'Choose a strong password';
 
   @override
@@ -454,15 +376,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profile => 'Profile';
 
   @override
-  String get notificationsTitle => 'Notifications';
-
-  @override
-  String get noNotificationsYet => 'No notifications yet';
-
-  @override
-  String get notificationsSubtitle => 'Stay updated on your pet\'s health,\n appointments, and more.';
-
-  @override
   String get followBtn => 'Follow';
 
   @override
@@ -475,12 +388,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commentDeletedSuccessfully => 'Comment deleted successfully';
-
-  @override
-  String get commentEditedSuccessfully => 'Comment edited successfully';
-
-  @override
-  String get manageAppointmentsBtn => 'Manage Appointments';
 
   @override
   String get addPrivateAppointment => 'Add Private Appointment';
@@ -551,9 +458,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noClinicsFoundDescription => 'You must add a clinic first to be able to book a work appointment in it.';
 
   @override
-  String get okButton => 'OK';
-
-  @override
   String get noAppointmentsToday => 'No appointments for this day';
 
   @override
@@ -593,12 +497,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitReasonHint => 'e.g., Annual checkup, vaccination...';
 
   @override
-  String get dateHintText => 'DD/MM/YYYY';
-
-  @override
-  String get timeHintText => '00:00';
-
-  @override
   String get privateAppointment => 'Private Appointment';
 
   @override
@@ -630,12 +528,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addClinicSuccess => 'Clinic added successfully';
-
-  @override
-  String get addPetPhoto => 'Add Pet Photo';
-
-  @override
-  String get basicInfoSection => 'Basic Info';
 
   @override
   String get petTypeLabel => 'Pet Type';
@@ -671,34 +563,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get other => 'Other';
 
   @override
-  String petAgeYears(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count years',
-      one: '1 year',
-      zero: 'Less than a year',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String petAgeMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count months',
-      one: '1 month',
-      zero: 'Less than a month',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get breedLabel => 'Breed';
-
-  @override
-  String get submitAddPetBtn => 'Add Pet';
 
   @override
   String get removePetSuccess => 'Pet removed successfully';
@@ -788,9 +653,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clinicDescriptionHint => 'Write a brief description of the clinic and its services...';
 
   @override
-  String get uploadClinicPhotoHint => 'Upload your clinic\'s photo';
-
-  @override
   String get addClinicBtn => 'Add Your Clinic';
 
   @override
@@ -800,9 +662,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deletePetWarning => 'This action cannot be undone. All associated appointments will be canceled';
-
-  @override
-  String get clinicAddedSuccess => 'Clinic added successfully!';
 
   @override
   String get deleteClinicSuccess => 'Clinic deleted successfully!';
@@ -944,9 +803,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postBtn => 'Post';
 
   @override
-  String get addPhotoLabel => 'Add Photo';
-
-  @override
   String get postCreatedSuccess => 'Posted!';
 
   @override
@@ -958,9 +814,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String commentsWithCount(int count) {
     return 'Comments ($count)';
   }
-
-  @override
-  String get likeAction => 'Like';
 
   @override
   String get deleteAction => 'Delete';
@@ -975,13 +828,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editPost => 'Edit Post';
 
   @override
-  String get postEditedSuccessfully => 'Post updated successfully';
-
-  @override
   String get editingCommentHint => 'Editing comment...';
-
-  @override
-  String get replyingToHint => 'Replying to';
 
   @override
   String get deletePostTitle => 'Delete Post?';
@@ -1005,19 +852,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteReviewMessage => 'This review will be permanently removed.';
 
   @override
-  String get commentAction => 'Comment';
-
-  @override
   String get writeCommentHint => 'Write a comment...';
 
   @override
   String get firstCommentPlaceholder => 'Be the first to comment!';
-
-  @override
-  String get replyAction => 'Reply';
-
-  @override
-  String get replyingTo => 'Replying to';
 
   @override
   String get selectPostCategoriesTitle => 'Select relevant categories';
@@ -1220,9 +1058,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get version => 'Version';
 
   @override
-  String get last_update => 'Last update';
-
-  @override
   String get danger_zone => 'Danger Zone';
 
   @override
@@ -1250,25 +1085,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyNote => '🔒 We respect your privacy and protect your data. You control who sees your information and pets.';
 
   @override
-  String get privacySettingsTitle => 'Privacy Settings';
-
-  @override
-  String get publicProfileTitle => 'Public Profile';
-
-  @override
-  String get publicProfileSubtitle => 'Allow others to view profile';
-
-  @override
   String get displayPetsTitle => 'Display Pets';
 
   @override
   String get displayPetsSubtitle => 'Show on your public profile';
-
-  @override
-  String get displayPhoneTitle => 'Display Phone Number';
-
-  @override
-  String get displayPhoneSubtitle => 'Show on your public profile';
 
   @override
   String get allowMessagesTitle => 'Allow Messages';
@@ -1284,14 +1104,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
-
-  @override
-  String password_last_update(Object time) {
-    return 'Last updated: $time';
-  }
-
-  @override
-  String get dailyTip => 'Daily Tip';
 
   @override
   String get temperature => 'Temp';
@@ -1315,28 +1127,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get currentLocation => 'Current Location';
 
   @override
-  String get viewDetailedStatistics => 'View Detailed Statistics';
-
-  @override
-  String get hideStatistics => 'Hide Statistics';
-
-  @override
   String get details => 'Details';
 
   @override
   String get latestHealthRecord => 'Latest Health Record';
-
-  @override
-  String get recordCompleted => 'Completed';
-
-  @override
-  String get recordIncomplete => 'Incomplete';
-
-  @override
-  String get healthExcellent => 'Excellent';
-
-  @override
-  String get healthGood => 'Good';
 
   @override
   String get upcomingAppointments => 'Upcoming Appointments';
@@ -1346,12 +1140,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noUpcomingAppointments => 'No upcoming appointments';
-
-  @override
-  String get noReminders => 'No reminders';
-
-  @override
-  String get noSmartCollarTitle => 'This pet has no smart collar';
 
   @override
   String connectedCollarsCount(int count) {
@@ -1369,16 +1157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get connected => 'Connected';
 
   @override
-  String get disconnected => 'Disconnected';
-
-  @override
   String get lastSync => 'Last sync';
-
-  @override
-  String get deviceStatus => 'Device Status';
-
-  @override
-  String get battery => 'Battery';
 
   @override
   String get collectingDataForAnalysis => 'Collecting sufficient data for analysis...';
@@ -1459,9 +1238,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get linkedToLabel => 'Linked to';
 
   @override
-  String get aiModelResults => 'AI Model Results';
-
-  @override
   String get noSmartCollarLinked => 'No smart collar linked';
 
   @override
@@ -1522,11 +1298,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get isTyping => 'typing...';
 
   @override
-  String startConversationWith(String userName) {
-    return 'Start a conversation with $userName...';
-  }
-
-  @override
   String get wrongPassword => 'Wrong password, please check and try again';
 
   @override
@@ -1534,9 +1305,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productAddedToCart => 'Product added to cart successfully!';
-
-  @override
-  String get orderSmartCollarDescription => 'Order a smart collar to track your pet\'s health.';
 
   @override
   String get orderNow => 'Order Now';

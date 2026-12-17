@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/account_info_row.dart';
+import 'package:rafiq/features/settings/presentation/widgets/account_info_row.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class VersionSection extends StatelessWidget {

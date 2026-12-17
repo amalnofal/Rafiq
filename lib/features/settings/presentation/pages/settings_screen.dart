@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/log_out_button.dart';
+import 'package:rafiq/features/settings/presentation/widgets/log_out_button.dart';
 import 'package:rafiq/features/settings/presentation/sections/settings_sections/account_section.dart';
 import 'package:rafiq/features/settings/presentation/sections/settings_sections/general_section.dart';
 import 'package:rafiq/l10n/app_localizations.dart';

@@ -4,7 +4,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/features/auth/presentation/widgets/password_field.dart';
 import 'package:rafiq/features/auth/presentation/widgets/next_button.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/password_rules.dart';
+import 'package:rafiq/features/settings/presentation/widgets/password_rules.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class Step4Password extends StatefulWidget {

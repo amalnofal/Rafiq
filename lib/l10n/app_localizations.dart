@@ -176,30 +176,6 @@ abstract class AppLocalizations {
   /// **'Edit Pet Details'**
   String get editPetTitle;
 
-  /// No description provided for @removePetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove Pet'**
-  String get removePetTitle;
-
-  /// No description provided for @removePetDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Are you sure you want to remove'**
-  String get removePetDesc;
-
-  /// No description provided for @actionCannotBeUndone.
-  ///
-  /// In en, this message translates to:
-  /// **'This action cannot be undone.'**
-  String get actionCannotBeUndone;
-
-  /// No description provided for @removeBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get removeBtn;
-
   /// No description provided for @tipTitle.
   ///
   /// In en, this message translates to:
@@ -211,12 +187,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'After adding your pet, you can order a smart collar for comprehensive monitoring of its health and activity in real-time!'**
   String get ownerTipContent;
-
-  /// No description provided for @vetTipContent.
-  ///
-  /// In en, this message translates to:
-  /// **'Complete your clinic profile by adding working hours and available services to make it easier for pet owners to contact you and book appointments!'**
-  String get vetTipContent;
 
   /// No description provided for @healthTrackingTitle.
   ///
@@ -283,12 +253,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Join Rafiq Community'**
   String get joinRafiq;
-
-  /// Subtitle text in sign up screen
-  ///
-  /// In en, this message translates to:
-  /// **'Create your account to enjoy all features'**
-  String get signUpSubtitle;
 
   /// first name label
   ///
@@ -392,30 +356,6 @@ abstract class AppLocalizations {
   /// **'Manage your pets\' health and connect with the community'**
   String get petOwnerSubtitle;
 
-  /// No description provided for @petInfoTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pet Information'**
-  String get petInfoTitle;
-
-  /// No description provided for @petInfoSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tell us a little about your little friend'**
-  String get petInfoSubtitle;
-
-  /// No description provided for @petNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Pet Name'**
-  String get petNameHint;
-
-  /// No description provided for @petTypeHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Type (e.g. Dog, Cat)'**
-  String get petTypeHint;
-
   /// No description provided for @vetTitle.
   ///
   /// In en, this message translates to:
@@ -487,12 +427,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Veterinary ID Card'**
   String get vetCardLabel;
-
-  /// No description provided for @supportedFormats.
-  ///
-  /// In en, this message translates to:
-  /// **'JPG, PNG or HEIC'**
-  String get supportedFormats;
 
   /// No description provided for @reviewNote.
   ///
@@ -626,12 +560,6 @@ abstract class AppLocalizations {
   /// **'You must be at least 18 years old'**
   String get ageTooYoung;
 
-  /// Error message when the name field is empty
-  ///
-  /// In en, this message translates to:
-  /// **'Name is required'**
-  String get nameRequired;
-
   /// Error message when the name is less than the required length
   ///
   /// In en, this message translates to:
@@ -673,12 +601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please select type'**
   String get petTypeRequiredError;
-
-  /// No description provided for @invalidData.
-  ///
-  /// In en, this message translates to:
-  /// **'Invalid data provided'**
-  String get invalidData;
 
   /// No description provided for @registrationFailed.
   ///
@@ -752,35 +674,11 @@ abstract class AppLocalizations {
   /// **'Wrong email or password'**
   String get wrongCredentials;
 
-  /// First part of terms agreement text
-  ///
-  /// In en, this message translates to:
-  /// **'By creating an account, you agree to '**
-  String get termsAgreementStart;
-
-  /// Link text for terms
-  ///
-  /// In en, this message translates to:
-  /// **'Terms and Conditions'**
-  String get termsAndConditions;
-
   /// Conjunction text
   ///
   /// In en, this message translates to:
   /// **' & '**
   String get and;
-
-  /// Link text for privacy policy
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy Policy'**
-  String get privacyPolicy;
-
-  /// Question shown at the bottom of sign in screen
-  ///
-  /// In en, this message translates to:
-  /// **'Don\'t have an account? '**
-  String get dontHaveAccount;
 
   /// Divider text
   ///
@@ -788,47 +686,11 @@ abstract class AppLocalizations {
   /// **'OR'**
   String get or;
 
-  /// Google sign up button text
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up with Google'**
-  String get signUpWithGoogle;
-
-  /// Apple sign up button text
-  ///
-  /// In en, this message translates to:
-  /// **'Sign up with Apple'**
-  String get signUpWithApple;
-
-  /// Button label to log in using email
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with Email'**
-  String get login_with_email;
-
-  /// Button label to log in using Apple account
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with Apple'**
-  String get login_with_apple;
-
-  /// Button label to log in using Google account
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with Google'**
-  String get login_with_google;
-
   /// Greeting message shown on home or login screen
   ///
   /// In en, this message translates to:
   /// **'Welcome'**
   String get welcome;
-
-  /// Question shown at the bottom of sign up screen
-  ///
-  /// In en, this message translates to:
-  /// **'Already have an account? '**
-  String get alreadyHaveAccount;
 
   /// Label for the back button in the app bar/header
   ///
@@ -859,18 +721,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Your Journey'**
   String get startJourney;
-
-  /// Welcome message displayed in the auth header
-  ///
-  /// In en, this message translates to:
-  /// **'Welcome back to Rafiq'**
-  String get welcomeBack;
-
-  /// Subtitle text in sign in screen
-  ///
-  /// In en, this message translates to:
-  /// **'Log in to continue'**
-  String get signInSubtitle;
 
   /// Forgot password text button
   ///
@@ -938,12 +788,6 @@ abstract class AppLocalizations {
   /// **' {count}s'**
   String second(int count);
 
-  /// No description provided for @verifyCodeButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Verify Code'**
-  String get verifyCodeButton;
-
   /// Subtitle advising the user to pick a secure password
   ///
   /// In en, this message translates to:
@@ -974,24 +818,6 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get profile;
 
-  /// No description provided for @notificationsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Notifications'**
-  String get notificationsTitle;
-
-  /// No description provided for @noNotificationsYet.
-  ///
-  /// In en, this message translates to:
-  /// **'No notifications yet'**
-  String get noNotificationsYet;
-
-  /// No description provided for @notificationsSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stay updated on your pet\'s health,\n appointments, and more.'**
-  String get notificationsSubtitle;
-
   /// No description provided for @followBtn.
   ///
   /// In en, this message translates to:
@@ -1015,18 +841,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comment deleted successfully'**
   String get commentDeletedSuccessfully;
-
-  /// No description provided for @commentEditedSuccessfully.
-  ///
-  /// In en, this message translates to:
-  /// **'Comment edited successfully'**
-  String get commentEditedSuccessfully;
-
-  /// No description provided for @manageAppointmentsBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Manage Appointments'**
-  String get manageAppointmentsBtn;
 
   /// Button or title to add a new appointment
   ///
@@ -1160,12 +974,6 @@ abstract class AppLocalizations {
   /// **'You must add a clinic first to be able to book a work appointment in it.'**
   String get noClinicsFoundDescription;
 
-  /// No description provided for @okButton.
-  ///
-  /// In en, this message translates to:
-  /// **'OK'**
-  String get okButton;
-
   /// No description provided for @noAppointmentsToday.
   ///
   /// In en, this message translates to:
@@ -1244,18 +1052,6 @@ abstract class AppLocalizations {
   /// **'e.g., Annual checkup, vaccination...'**
   String get visitReasonHint;
 
-  /// Hint showing the date format
-  ///
-  /// In en, this message translates to:
-  /// **'DD/MM/YYYY'**
-  String get dateHintText;
-
-  /// Hint showing the time format
-  ///
-  /// In en, this message translates to:
-  /// **'00:00'**
-  String get timeHintText;
-
   /// No description provided for @privateAppointment.
   ///
   /// In en, this message translates to:
@@ -1321,18 +1117,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Clinic added successfully'**
   String get addClinicSuccess;
-
-  /// Label for the image picker to add a photo of the pet
-  ///
-  /// In en, this message translates to:
-  /// **'Add Pet Photo'**
-  String get addPetPhoto;
-
-  /// Header for the basic information section
-  ///
-  /// In en, this message translates to:
-  /// **'Basic Info'**
-  String get basicInfoSection;
 
   /// No description provided for @petTypeLabel.
   ///
@@ -1400,29 +1184,11 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get other;
 
-  /// No description provided for @petAgeYears.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Less than a year} =1{1 year} other{{count} years}}'**
-  String petAgeYears(int count);
-
-  /// No description provided for @petAgeMonths.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{Less than a month} =1{1 month} other{{count} months}}'**
-  String petAgeMonths(int count);
-
   /// No description provided for @breedLabel.
   ///
   /// In en, this message translates to:
   /// **'Breed'**
   String get breedLabel;
-
-  /// No description provided for @submitAddPetBtn.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Pet'**
-  String get submitAddPetBtn;
 
   /// Success message when a pet is removed
   ///
@@ -1598,12 +1364,6 @@ abstract class AppLocalizations {
   /// **'Write a brief description of the clinic and its services...'**
   String get clinicDescriptionHint;
 
-  /// No description provided for @uploadClinicPhotoHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Upload your clinic\'s photo'**
-  String get uploadClinicPhotoHint;
-
   /// No description provided for @addClinicBtn.
   ///
   /// In en, this message translates to:
@@ -1621,12 +1381,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This action cannot be undone. All associated appointments will be canceled'**
   String get deletePetWarning;
-
-  /// No description provided for @clinicAddedSuccess.
-  ///
-  /// In en, this message translates to:
-  /// **'Clinic added successfully!'**
-  String get clinicAddedSuccess;
 
   /// No description provided for @deleteClinicSuccess.
   ///
@@ -1886,12 +1640,6 @@ abstract class AppLocalizations {
   /// **'Post'**
   String get postBtn;
 
-  /// Label text for the add photo button
-  ///
-  /// In en, this message translates to:
-  /// **'Add Photo'**
-  String get addPhotoLabel;
-
   /// Success message shown after creating a new post
   ///
   /// In en, this message translates to:
@@ -1909,12 +1657,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Comments ({count})'**
   String commentsWithCount(int count);
-
-  /// Label for the like button on a post
-  ///
-  /// In en, this message translates to:
-  /// **'Like'**
-  String get likeAction;
 
   /// Label for the delete button
   ///
@@ -1940,23 +1682,11 @@ abstract class AppLocalizations {
   /// **'Edit Post'**
   String get editPost;
 
-  /// Message shown when a post is edited successfully
-  ///
-  /// In en, this message translates to:
-  /// **'Post updated successfully'**
-  String get postEditedSuccessfully;
-
   /// Hint text shown when editing a comment
   ///
   /// In en, this message translates to:
   /// **'Editing comment...'**
   String get editingCommentHint;
-
-  /// Hint text shown when replying to a user
-  ///
-  /// In en, this message translates to:
-  /// **'Replying to'**
-  String get replyingToHint;
 
   /// Title of the delete confirmation dialog
   ///
@@ -2000,12 +1730,6 @@ abstract class AppLocalizations {
   /// **'This review will be permanently removed.'**
   String get deleteReviewMessage;
 
-  /// Label for the comment button on a post
-  ///
-  /// In en, this message translates to:
-  /// **'Comment'**
-  String get commentAction;
-
   /// Hint text shown in the comment input field
   ///
   /// In en, this message translates to:
@@ -2017,18 +1741,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Be the first to comment!'**
   String get firstCommentPlaceholder;
-
-  /// Text for the reply button on a comment
-  ///
-  /// In en, this message translates to:
-  /// **'Reply'**
-  String get replyAction;
-
-  /// Text shown when replying to a specific user (e.g., Replying to John)
-  ///
-  /// In en, this message translates to:
-  /// **'Replying to'**
-  String get replyingTo;
 
   /// No description provided for @selectPostCategoriesTitle.
   ///
@@ -2414,12 +2126,6 @@ abstract class AppLocalizations {
   /// **'Version'**
   String get version;
 
-  /// Last update label
-  ///
-  /// In en, this message translates to:
-  /// **'Last update'**
-  String get last_update;
-
   /// Danger zone section title
   ///
   /// In en, this message translates to:
@@ -2474,24 +2180,6 @@ abstract class AppLocalizations {
   /// **'🔒 We respect your privacy and protect your data. You control who sees your information and pets.'**
   String get privacyNote;
 
-  /// No description provided for @privacySettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Privacy Settings'**
-  String get privacySettingsTitle;
-
-  /// No description provided for @publicProfileTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Public Profile'**
-  String get publicProfileTitle;
-
-  /// No description provided for @publicProfileSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow others to view profile'**
-  String get publicProfileSubtitle;
-
   /// No description provided for @displayPetsTitle.
   ///
   /// In en, this message translates to:
@@ -2503,18 +2191,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Show on your public profile'**
   String get displayPetsSubtitle;
-
-  /// No description provided for @displayPhoneTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Display Phone Number'**
-  String get displayPhoneTitle;
-
-  /// No description provided for @displayPhoneSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Show on your public profile'**
-  String get displayPhoneSubtitle;
 
   /// No description provided for @allowMessagesTitle.
   ///
@@ -2545,18 +2221,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
-
-  /// Shows last password update time dynamically
-  ///
-  /// In en, this message translates to:
-  /// **'Last updated: {time}'**
-  String password_last_update(Object time);
-
-  /// Header for the daily advice section
-  ///
-  /// In en, this message translates to:
-  /// **'Daily Tip'**
-  String get dailyTip;
 
   /// Label for body temperature metric
   ///
@@ -2600,18 +2264,6 @@ abstract class AppLocalizations {
   /// **'Current Location'**
   String get currentLocation;
 
-  /// Button label to navigate to detailed statistics screen
-  ///
-  /// In en, this message translates to:
-  /// **'View Detailed Statistics'**
-  String get viewDetailedStatistics;
-
-  /// No description provided for @hideStatistics.
-  ///
-  /// In en, this message translates to:
-  /// **'Hide Statistics'**
-  String get hideStatistics;
-
   /// Button label to view more details
   ///
   /// In en, this message translates to:
@@ -2623,30 +2275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Latest Health Record'**
   String get latestHealthRecord;
-
-  /// No description provided for @recordCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Completed'**
-  String get recordCompleted;
-
-  /// No description provided for @recordIncomplete.
-  ///
-  /// In en, this message translates to:
-  /// **'Incomplete'**
-  String get recordIncomplete;
-
-  /// No description provided for @healthExcellent.
-  ///
-  /// In en, this message translates to:
-  /// **'Excellent'**
-  String get healthExcellent;
-
-  /// No description provided for @healthGood.
-  ///
-  /// In en, this message translates to:
-  /// **'Good'**
-  String get healthGood;
 
   /// Section header for scheduled future appointments
   ///
@@ -2666,18 +2294,6 @@ abstract class AppLocalizations {
   /// **'No upcoming appointments'**
   String get noUpcomingAppointments;
 
-  /// No description provided for @noReminders.
-  ///
-  /// In en, this message translates to:
-  /// **'No reminders'**
-  String get noReminders;
-
-  /// Title shown when no smart collar is paired
-  ///
-  /// In en, this message translates to:
-  /// **'This pet has no smart collar'**
-  String get noSmartCollarTitle;
-
   /// Number of connected collars
   ///
   /// In en, this message translates to:
@@ -2690,29 +2306,11 @@ abstract class AppLocalizations {
   /// **'Connected'**
   String get connected;
 
-  /// No description provided for @disconnected.
-  ///
-  /// In en, this message translates to:
-  /// **'Disconnected'**
-  String get disconnected;
-
   /// No description provided for @lastSync.
   ///
   /// In en, this message translates to:
   /// **'Last sync'**
   String get lastSync;
-
-  /// No description provided for @deviceStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Device Status'**
-  String get deviceStatus;
-
-  /// No description provided for @battery.
-  ///
-  /// In en, this message translates to:
-  /// **'Battery'**
-  String get battery;
 
   /// No description provided for @collectingDataForAnalysis.
   ///
@@ -2870,12 +2468,6 @@ abstract class AppLocalizations {
   /// **'Linked to'**
   String get linkedToLabel;
 
-  /// No description provided for @aiModelResults.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Model Results'**
-  String get aiModelResults;
-
   /// No description provided for @noSmartCollarLinked.
   ///
   /// In en, this message translates to:
@@ -2996,12 +2588,6 @@ abstract class AppLocalizations {
   /// **'typing...'**
   String get isTyping;
 
-  /// No description provided for @startConversationWith.
-  ///
-  /// In en, this message translates to:
-  /// **'Start a conversation with {userName}...'**
-  String startConversationWith(String userName);
-
   /// Error message shown when the user enters an incorrect password
   ///
   /// In en, this message translates to:
@@ -3019,12 +2605,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product added to cart successfully!'**
   String get productAddedToCart;
-
-  /// Promotional text to order a smart collar
-  ///
-  /// In en, this message translates to:
-  /// **'Order a smart collar to track your pet\'s health.'**
-  String get orderSmartCollarDescription;
 
   /// Button label to order a product
   ///

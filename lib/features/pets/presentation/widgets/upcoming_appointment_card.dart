@@ -3,7 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/upcoming_appointment_item.dart';
+import 'package:rafiq/features/pets/presentation/widgets/upcoming_appointment_item.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_visit.dart';
 

@@ -51,25 +51,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editPetTitle => 'تعديل بيانات الحيوان';
 
   @override
-  String get removePetTitle => 'إزالة الحيوان الأليف';
-
-  @override
-  String get removePetDesc => 'هل أنت متأكد من أنك تريد إزالة';
-
-  @override
-  String get actionCannotBeUndone => 'لا يمكن التراجع عن هذا الإجراء.';
-
-  @override
-  String get removeBtn => 'إزالة';
-
-  @override
   String get tipTitle => 'نصيحة سريعة';
 
   @override
   String get ownerTipContent => 'بعد إضافة حيوانك الأليف، يمكنك طلب طوق ذكي للحصول على مراقبة شاملة لصحته ونشاطه في الوقت الفعلي!';
-
-  @override
-  String get vetTipContent => 'أكمل ملف عيادتك بإضافة ساعات العمل والخدمات المتاحة لتسهل على أصحاب الحيوانات التواصل معك وحجز المواعيد!';
 
   @override
   String get healthTrackingTitle => 'المتابعة الصحية';
@@ -103,9 +88,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get joinRafiq => 'انضم إلى مجتمع رفيق';
-
-  @override
-  String get signUpSubtitle => 'أنشئ حسابك للاستفادة من جميع المميزات';
 
   @override
   String get firstName => 'الاسم الأول';
@@ -159,18 +141,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get petOwnerSubtitle => 'أملك حيوانات أليفة وأريد إدارة صحتهم والتواصل مع المجتمع';
 
   @override
-  String get petInfoTitle => 'معلومات حيوانك الأليف';
-
-  @override
-  String get petInfoSubtitle => 'أخبرنا القليل عن صديقك الصغير';
-
-  @override
-  String get petNameHint => 'اسم الحيوان الأليف';
-
-  @override
-  String get petTypeHint => 'النوع (مثلاً: كلب، قطة)';
-
-  @override
   String get vetTitle => 'طبيب بيطري';
 
   @override
@@ -205,9 +175,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vetCardLabel => 'صورة الكارنيه البيطري';
-
-  @override
-  String get supportedFormats => 'JPG, PNG أو HEIC';
 
   @override
   String get reviewNote => 'سيتم مراجعة معلوماتك المهنية من قبل فريقنا خلال 24-48 ساعة للتحقق من صحة البيانات';
@@ -276,9 +243,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get ageTooYoung => 'يجب أن يكون عمرك 18 عاماً على الأقل';
 
   @override
-  String get nameRequired => 'الاسم مطلوب';
-
-  @override
   String get nameTooShort => 'الاسم قصير جداً';
 
   @override
@@ -298,9 +262,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get petTypeRequiredError => 'يرجى اختيار نوع الحيوان';
-
-  @override
-  String get invalidData => 'البيانات المدخلة غير صحيحة';
 
   @override
   String get registrationFailed => 'فشل عملية التسجيل، حاول مرة أخرى';
@@ -339,43 +300,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wrongCredentials => 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
 
   @override
-  String get termsAgreementStart => 'إنشاء حساب، فإنك توافق على';
-
-  @override
-  String get termsAndConditions => 'الشروط والأحكام';
-
-  @override
   String get and => ' و ';
-
-  @override
-  String get privacyPolicy => 'سياسة الخصوصية';
-
-  @override
-  String get dontHaveAccount => 'ليس لديك حساب؟ ';
 
   @override
   String get or => 'أو';
 
   @override
-  String get signUpWithGoogle => 'التسجيل بحساب جوجل';
-
-  @override
-  String get signUpWithApple => 'التسجيل بحساب Apple';
-
-  @override
-  String get login_with_email => 'تسجيل الدخول بالبريد الإلكتروني';
-
-  @override
-  String get login_with_apple => 'تسجيل الدخول بحساب Apple';
-
-  @override
-  String get login_with_google => 'تسجيل الدخول بحساب جوجل';
-
-  @override
   String get welcome => 'مرحباً';
-
-  @override
-  String get alreadyHaveAccount => 'لديك حساب بالفعل؟ ';
 
   @override
   String get back => 'رجوع';
@@ -391,12 +322,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get startJourney => 'ابدأ رحلتك';
-
-  @override
-  String get welcomeBack => 'مرحباً بعودتك إلى رفيق';
-
-  @override
-  String get signInSubtitle => 'سجل الدخول للمتابعة';
 
   @override
   String get forgotPassword => 'نسيت كلمة المرور؟';
@@ -436,9 +361,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get verifyCodeButton => 'تحقق من الرمز';
-
-  @override
   String get chooseStrongPassword => 'اختر كلمة مرور قوية';
 
   @override
@@ -454,15 +376,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profile => 'الملف الشخصي';
 
   @override
-  String get notificationsTitle => 'الإشعارات';
-
-  @override
-  String get noNotificationsYet => 'لا توجد إشعارات حتى الآن';
-
-  @override
-  String get notificationsSubtitle => 'تابع صحة حيوانك الأليف، مواعيدك،\n وآخر التحديثات المهمة.';
-
-  @override
   String get followBtn => 'متابعة';
 
   @override
@@ -475,12 +388,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get commentDeletedSuccessfully => 'تم حذف التعليق بنجاح';
-
-  @override
-  String get commentEditedSuccessfully => 'تم تعديل التعليق بنجاح';
-
-  @override
-  String get manageAppointmentsBtn => 'إدارة مواعيدي';
 
   @override
   String get addPrivateAppointment => 'إضافة موعد خاص';
@@ -551,9 +458,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noClinicsFoundDescription => 'يجب إضافة عيادة أولاً لتتمكن من حجز موعد عمل بها.';
 
   @override
-  String get okButton => 'حسناً';
-
-  @override
   String get noAppointmentsToday => 'لا توجد مواعيد في هذا اليوم';
 
   @override
@@ -593,12 +497,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get visitReasonHint => 'مثلاً: كشف سنوي، تطعيم...';
 
   @override
-  String get dateHintText => 'السنة/الشهر/اليوم';
-
-  @override
-  String get timeHintText => '00:00';
-
-  @override
   String get privateAppointment => 'موعد خاص';
 
   @override
@@ -630,12 +528,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addClinicSuccess => 'تم إضافة العيادة بنجاح';
-
-  @override
-  String get addPetPhoto => 'إضافة صورة الحيوان الأليف';
-
-  @override
-  String get basicInfoSection => 'المعلومات الأساسية';
 
   @override
   String get petTypeLabel => 'نوع الحيوان';
@@ -671,40 +563,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get other => 'أخرى';
 
   @override
-  String petAgeYears(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count سنة',
-      many: '$count سنة',
-      few: '$count سنوات',
-      two: 'سنتان',
-      one: 'سنة واحدة',
-      zero: 'أقل من سنة',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String petAgeMonths(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count شهر',
-      many: '$count شهراً',
-      few: '$count شهور',
-      two: 'شهران',
-      one: 'شهر واحد',
-      zero: 'أقل من شهر',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get breedLabel => 'السلالة';
-
-  @override
-  String get submitAddPetBtn => 'إضافة الحيوان الأليف';
 
   @override
   String get removePetSuccess => 'تمت إزالة الحيوان بنجاح';
@@ -794,9 +653,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clinicDescriptionHint => 'اكتب وصفاً مختصراً للعيادة وخدماتها...';
 
   @override
-  String get uploadClinicPhotoHint => 'قم برفع صورة عيادتك';
-
-  @override
   String get addClinicBtn => 'إضافة العيادة';
 
   @override
@@ -806,9 +662,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deletePetWarning => 'هذا الإجراء لا يمكن التراجع عنه. سيتم إلغاء جميع المواعيد المرتبطة بها';
-
-  @override
-  String get clinicAddedSuccess => 'تم إضافة العيادة بنجاح!';
 
   @override
   String get deleteClinicSuccess => 'تم حذف العيادة بنجاح!';
@@ -951,9 +804,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postBtn => 'نشر';
 
   @override
-  String get addPhotoLabel => 'أضف صورة';
-
-  @override
   String get postCreatedSuccess => 'تم النشر!';
 
   @override
@@ -965,9 +815,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String commentsWithCount(int count) {
     return 'التعليقات ($count)';
   }
-
-  @override
-  String get likeAction => 'إعجاب';
 
   @override
   String get deleteAction => 'حذف';
@@ -982,13 +829,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editPost => 'تعديل المنشور';
 
   @override
-  String get postEditedSuccessfully => 'تم تعديل المنشور بنجاح';
-
-  @override
   String get editingCommentHint => 'تعديل التعليق...';
-
-  @override
-  String get replyingToHint => 'الرد على';
 
   @override
   String get deletePostTitle => 'حذف المنشور؟';
@@ -1012,19 +853,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteReviewMessage => 'سيتم إزالة هذا التقييم نهائياً.';
 
   @override
-  String get commentAction => 'تعليق';
-
-  @override
   String get writeCommentHint => 'اكتب تعليقاً...';
 
   @override
   String get firstCommentPlaceholder => 'كن أول من يعلق!';
-
-  @override
-  String get replyAction => 'رد';
-
-  @override
-  String get replyingTo => 'الرد على';
 
   @override
   String get selectPostCategoriesTitle => 'اختر الفئات المناسبة للمنشور';
@@ -1229,9 +1061,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get version => 'الإصدار';
 
   @override
-  String get last_update => 'آخر تحديث';
-
-  @override
   String get danger_zone => 'منطقة الخطر';
 
   @override
@@ -1259,25 +1088,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get privacyNote => '🔒 نحن نحترم خصوصيتك ونحمي بياناتك. يمكنك التحكم في من يرى معلوماتك وحيواناتك الأليفة.';
 
   @override
-  String get privacySettingsTitle => 'إعدادات الخصوصية';
-
-  @override
-  String get publicProfileTitle => 'الملف الشخصي العام';
-
-  @override
-  String get publicProfileSubtitle => 'السماح للآخرين برؤيته';
-
-  @override
   String get displayPetsTitle => 'عرض الحيوانات';
 
   @override
   String get displayPetsSubtitle => 'إظهارها في الملف الشخصي';
-
-  @override
-  String get displayPhoneTitle => 'عرض رقم الهاتف';
-
-  @override
-  String get displayPhoneSubtitle => 'إظهاره في الملف الشخصي';
 
   @override
   String get allowMessagesTitle => 'استقبال الرسائل';
@@ -1293,14 +1107,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get cancel => 'إلغاء';
-
-  @override
-  String password_last_update(Object time) {
-    return 'آخر تحديث: $time';
-  }
-
-  @override
-  String get dailyTip => 'نصيحة اليوم';
 
   @override
   String get temperature => 'الحرارة';
@@ -1324,28 +1130,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get currentLocation => 'الموقع الحالي';
 
   @override
-  String get viewDetailedStatistics => 'عرض الإحصائيات المفصلة';
-
-  @override
-  String get hideStatistics => 'إخفاء الإحصائيات';
-
-  @override
   String get details => 'التفاصيل';
 
   @override
   String get latestHealthRecord => 'آخر سجل صحي';
-
-  @override
-  String get recordCompleted => 'مكتمل';
-
-  @override
-  String get recordIncomplete => 'غير مكتمل';
-
-  @override
-  String get healthExcellent => 'ممتاز';
-
-  @override
-  String get healthGood => 'جيد';
 
   @override
   String get upcomingAppointments => 'المواعيد القادمة';
@@ -1355,12 +1143,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noUpcomingAppointments => 'لا توجد مواعيد قادمة';
-
-  @override
-  String get noReminders => 'لا توجد تذكيرات';
-
-  @override
-  String get noSmartCollarTitle => 'هذا الحيوان ليس لديه طوق ذكي';
 
   @override
   String connectedCollarsCount(int count) {
@@ -1381,16 +1163,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get connected => 'متصل';
 
   @override
-  String get disconnected => 'غير متصل';
-
-  @override
   String get lastSync => 'آخر مزامنة';
-
-  @override
-  String get deviceStatus => 'حالة الجهاز';
-
-  @override
-  String get battery => 'البطارية';
 
   @override
   String get collectingDataForAnalysis => 'جاري تجميع بيانات كافية لعمل التحليل...';
@@ -1471,9 +1244,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get linkedToLabel => 'مرتبط بـ';
 
   @override
-  String get aiModelResults => 'نتائج نموذج الذكاء الاصطناعي';
-
-  @override
   String get noSmartCollarLinked => 'لا يوجد طوق ذكي مربوط';
 
   @override
@@ -1534,11 +1304,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get isTyping => 'يكتب الآن...';
 
   @override
-  String startConversationWith(String userName) {
-    return 'ابدأ المحادثة مع $userName...';
-  }
-
-  @override
   String get wrongPassword => 'كلمة المرور خاطئة، يرجى التأكد والمحاولة مرة أخرى';
 
   @override
@@ -1546,9 +1311,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get productAddedToCart => 'تمت إضافة المنتج للسلة بنجاح!';
-
-  @override
-  String get orderSmartCollarDescription => 'اطلب طوقاً ذكياً الآن للحصول على مراقبة شاملة لصحة حيوانك!';
 
   @override
   String get orderNow => 'اطلب الآن';

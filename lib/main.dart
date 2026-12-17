@@ -28,7 +28,6 @@ import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart
 import 'package:rafiq/features/collar/presentation/pages/smart_collar_screen.dart';
 import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/pages/community_screen.dart';
-import 'package:rafiq/features/home/presentation/pages/notifications_screen.dart';
 import 'package:rafiq/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
@@ -192,7 +191,6 @@ class RafiqApp extends StatelessWidget {
               '/add_pet_screen': (context) => const AddPetScreen(),
               '/add_clinic_screen': (context) => const AddClinicScreen(),
               '/home': (context) => const MainLayout(),
-              '/notifications': (context) => const NotificationsScreen(),
               '/conversations': (context) => const ConversationsScreen(),
               '/community': (context) => const CommunityScreen(),
               '/clinics': (context) => const ClinicsScreen(),

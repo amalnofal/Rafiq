@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/custom_switch.dart';
+import 'package:rafiq/features/settings/presentation/widgets/custom_switch.dart';
 
 class SettingSwitchTile extends StatelessWidget {
   const SettingSwitchTile({

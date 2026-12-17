@@ -7,7 +7,7 @@ import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/change_password_sheet.dart';
+import 'package:rafiq/features/settings/presentation/widgets/change_password_sheet.dart';
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 

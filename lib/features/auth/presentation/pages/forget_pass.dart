@@ -124,7 +124,7 @@ class _ForgetPassState extends State<ForgetPass> {
                         onFieldSubmitted: (_) => _submit(context),
                       ),
                       SizedBox(height: 20.h),
-                      // الزرار باهت لو التايمر شغال
+                      // The button is dimmed while the timer runs
                       CustomButton(
                         title: AppLocalizations.of(context)!.sendCode,
                         onPressed: _cooldown > 0

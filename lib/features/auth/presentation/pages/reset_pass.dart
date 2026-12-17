@@ -9,7 +9,7 @@ import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/auth/presentation/cubit/forget_password_cubit/forget_password_cubit.dart';
 import 'package:rafiq/features/auth/presentation/widgets/auth_layout.dart';
 import 'package:rafiq/features/auth/presentation/widgets/password_field.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/password_rules.dart';
+import 'package:rafiq/features/settings/presentation/widgets/password_rules.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ResetPasswordScreen extends StatefulWidget {

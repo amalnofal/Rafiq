@@ -29,13 +29,13 @@ final class RegisterFailure extends RegisterState {
   List<Object> get props => [errorMessage];
 }
 
-// 1. حالة التحميل وقت فحص الإيميل
+// Checking the email.
 class EmailCheckLoading extends RegisterState {}
 
-// 2. حالة إن الإيميل متاح (جديد ومش متسجل قبل كده)
+// The email is free.
 class EmailAvailable extends RegisterState {}
 
-// 3. حالة إن الإيميل محجوز (موجود في الداتا بيز)
+// The email is already registered.
 class EmailTaken extends RegisterState {
   final String message;
   const EmailTaken({required this.message});

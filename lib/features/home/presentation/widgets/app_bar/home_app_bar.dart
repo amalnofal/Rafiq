@@ -5,12 +5,7 @@ import 'package:rafiq/features/home/presentation/widgets/app_bar/settings_icon.d
 import 'package:rafiq/features/home/presentation/widgets/app_bar/user_greeting.dart';
 import 'package:rafiq/features/home/presentation/widgets/app_bar/badged_icon_button.dart';
 
-AppBar homeAppBar(
-  // {
-  // required int notificationsCount,
-  // required int unreadMessagesCount,
-  // }
-) {
+AppBar homeAppBar() {
   return AppBar(
     title: Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -18,10 +13,9 @@ AppBar homeAppBar(
         UserGreeting(),
         Row(
           children: [
-            // 1. Chat icon
+            // Chat icon
             BadgedIconButton(
               iconPath: "assets/icons/chat.svg",
-              // badgeCount: unreadMessagesCount,
               onTap: (context) {
                 Navigator.push(
                   context,
@@ -33,17 +27,7 @@ AppBar homeAppBar(
             ),
             SizedBox(width: AppDimensions.paddingM),
 
-            // // 2. Notifications icon
-            // BadgedIconButton(
-            //   iconPath: "assets/icons/notifications.svg",
-            //   // badgeCount: notificationsCount,
-            //   onTap: (context) {
-            //     Navigator.pushNamed(context, '/notifications');
-            //   },
-            // ),
-            // SizedBox(width: AppDimensions.paddingM),
-
-            // 3. أيقونة الإعدادات
+            // Settings icon
             SettingsIcon(),
           ],
         ),

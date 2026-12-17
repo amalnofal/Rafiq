@@ -10,9 +10,9 @@ import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.da
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_section.dart';
 import 'package:rafiq/features/collar/presentation/widgets/collar_detail_header.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/heart_rate_detailed_card.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/location_detailed_card.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/temperature_detailed_card.dart';
+import 'package:rafiq/features/collar/presentation/widgets/heart_rate_detailed_card.dart';
+import 'package:rafiq/features/collar/presentation/widgets/location_detailed_card.dart';
+import 'package:rafiq/features/collar/presentation/widgets/temperature_detailed_card.dart';
 
 class CollarDetailScreen extends StatefulWidget {
   final CollarLink collar;

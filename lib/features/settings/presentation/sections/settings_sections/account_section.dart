@@ -7,7 +7,7 @@ import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/settings/domain/repositories/privacy_repository.dart';
 import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/setting_choice_tile.dart';
+import 'package:rafiq/features/settings/presentation/widgets/setting_choice_tile.dart';
 import 'package:rafiq/features/settings/presentation/pages/account_management.dart';
 import 'package:rafiq/features/settings/presentation/pages/privacy_security.dart';
 import 'package:rafiq/l10n/app_localizations.dart';

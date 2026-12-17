@@ -44,21 +44,11 @@
   "@addPetBtn": {},
   "editPetTitle": "تعديل بيانات الحيوان",
   "@editPetTitle": {},
-  "removePetTitle": "إزالة الحيوان الأليف",
-  "@removePetTitle": {},
-  "removePetDesc": "هل أنت متأكد من أنك تريد إزالة",
-  "@removePetDesc": {},
-  "actionCannotBeUndone": "لا يمكن التراجع عن هذا الإجراء.",
-  "@actionCannotBeUndone": {},
-  "removeBtn": "إزالة",
-  "@removeBtn": {},
 
   "tipTitle": "نصيحة سريعة",
   "@tipTitle": {},
   "ownerTipContent": "بعد إضافة حيوانك الأليف، يمكنك طلب طوق ذكي للحصول على مراقبة شاملة لصحته ونشاطه في الوقت الفعلي!",
   "@ownerTipContent": {},
-  "vetTipContent": "أكمل ملف عيادتك بإضافة ساعات العمل والخدمات المتاحة لتسهل على أصحاب الحيوانات التواصل معك وحجز المواعيد!",
-  "@vetTipContent": {},
 
   "healthTrackingTitle": "المتابعة الصحية",
   "@healthTrackingTitle": {},
@@ -95,11 +85,6 @@
   "joinRafiq": "انضم إلى مجتمع رفيق",
   "@joinRafiq": {
     "description": "Title text in sign up screen"
-  },
-
-  "signUpSubtitle": "أنشئ حسابك للاستفادة من جميع المميزات",
-  "@signUpSubtitle": {
-    "description": "Subtitle text in sign up screen"
   },
 
   "firstName": "الاسم الأول",
@@ -155,15 +140,6 @@
   "petOwnerSubtitle": "أملك حيوانات أليفة وأريد إدارة صحتهم والتواصل مع المجتمع",
   "@petOwnerSubtitle": {},
 
-  "petInfoTitle": "معلومات حيوانك الأليف",
-  "@petInfoTitle": {},
-  "petInfoSubtitle": "أخبرنا القليل عن صديقك الصغير",
-  "@petInfoSubtitle": {},
-  "petNameHint": "اسم الحيوان الأليف",
-  "@petNameHint": {},
-  "petTypeHint": "النوع (مثلاً: كلب، قطة)",
-  "@petTypeHint": {},
-
   "vetTitle": "طبيب بيطري",
   "@vetTitle": {},
   "vetSubtitle": "أنا طبيب بيطري مرخص وأريد تقديم خدماتي عبر المنصة",
@@ -192,9 +168,6 @@
 
   "vetCardLabel": "صورة الكارنيه البيطري",
   "@vetCardLabel": {},
-
-  "supportedFormats": "JPG, PNG أو HEIC",
-  "@supportedFormats": {},
 
   "reviewNote": "سيتم مراجعة معلوماتك المهنية من قبل فريقنا خلال 24-48 ساعة للتحقق من صحة البيانات",
   "@reviewNote": {},
@@ -262,11 +235,6 @@
   "passwordRuleCase": "حروف كبيرة وحروف صغيرة",
   "@passwordRuleCase": {},
 
-  "nameRequired": "الاسم مطلوب",
-  "@nameRequired": {
-    "description": "Error message when the name field is empty"
-  },
-
   "nameTooShort": "الاسم قصير جداً",
   "@nameTooShort": {
     "description": "Error message when the name is less than the required length"
@@ -291,9 +259,6 @@
 
   "petTypeRequiredError": "يرجى اختيار نوع الحيوان",
   "@petTypeRequiredError": {},
-  
-  "invalidData": "البيانات المدخلة غير صحيحة",
-  "@invalidData": {},
   "registrationFailed": "فشل عملية التسجيل، حاول مرة أخرى",
   "@registrationFailed": {},
   "registrationSuccess": "تم إنشاء الحساب بنجاح!",
@@ -327,34 +292,9 @@
   "imageUpdated": "تم تحديث الصورة بنجاح!",
   "@imageUpdated": {},
 
-  "termsAgreementStart": "إنشاء حساب، فإنك توافق على",
-  "@termsAgreementStart": {
-    "description": "First part of terms agreement text"
-  },
-
-  "termsAndConditions": "الشروط والأحكام",
-  "@termsAndConditions": {
-    "description": "Link text for terms"
-  },
-
   "and": " و ",
   "@and": {
     "description": "Conjunction text"
-  },
-
-  "privacyPolicy": "سياسة الخصوصية",
-  "@privacyPolicy": {
-    "description": "Link text for privacy policy"
-  },
-
-  "dontHaveAccount": "ليس لديك حساب؟ ",
-  "@dontHaveAccount": {
-    "description": "Question shown at the bottom of sign in screen"
-  },
-  
-  "createAccountBtn": "إنشاء حساب",
-  "@createAccountBtn": {
-    "description": "Text on the create account button"
   },
 
   "or": "أو",
@@ -362,43 +302,10 @@
     "description": "Divider text"
   },
 
-  "signUpWithGoogle": "التسجيل بحساب جوجل",
-  "@signUpWithGoogle": {
-    "description": "Google sign up button text"
-  },
-
-  "signUpWithApple": "التسجيل بحساب Apple",
-  "@signUpWithApple": {
-    "description": "Apple sign up button text"
-  },
-
-  "login_with_email": "تسجيل الدخول بالبريد الإلكتروني",
-  "@login_with_email": {
-    "description": "Button label to log in using email",
-    "type": "text"
-  },
-
-  "login_with_apple": "تسجيل الدخول بحساب Apple",
-  "@login_with_apple": {
-  "description": "Button label to log in using Apple account",
-  "type": "text"
-  },
-  
-  "login_with_google": "تسجيل الدخول بحساب جوجل",
-  "@login_with_google": {
-    "description": "Button label to log in using Google account",
-    "type": "text"
-  },
-
   "welcome": "مرحباً",
   "@welcome": {
     "description": "Greeting message shown on home or login screen",
     "type": "text"
-  },
-
-  "alreadyHaveAccount": "لديك حساب بالفعل؟ ",
-  "@alreadyHaveAccount": {
-    "description": "Question shown at the bottom of sign up screen"
   },
 
   "back": "رجوع",
@@ -421,16 +328,6 @@
 
   "startJourney": "ابدأ رحلتك",
   "@startJourney": {},
-
-  "welcomeBack": "مرحباً بعودتك إلى رفيق",
-  "@welcomeBack": {
-    "description": "Welcome message displayed in the auth header"
-  },
-
-  "signInSubtitle": "سجل الدخول للمتابعة",
-  "@signInSubtitle": {
-    "description": "Subtitle text in sign in screen"
-  },
 
   "forgotPassword": "نسيت كلمة المرور؟",
   "@forgotPassword": {
@@ -477,9 +374,6 @@
       }
   }},
 
-  "verifyCodeButton": "تحقق من الرمز",
-  "@verifyCodeButton": {},
-
   "chooseStrongPassword": "اختر كلمة مرور قوية",
   "@chooseStrongPassword": {},
   "changePassword": "تغيير كلمة المرور",
@@ -495,13 +389,6 @@
   "@home": {
     "description": "Bottom navigation bar item: Home"
   },
-
-  "notificationsTitle": "الإشعارات",
-  "@notificationsTitle": {},
-  "noNotificationsYet": "لا توجد إشعارات حتى الآن",
-  "@noNotificationsYet": {},
-  "notificationsSubtitle": "تابع صحة حيوانك الأليف، مواعيدك،\n وآخر التحديثات المهمة.",
-  "@notificationsSubtitle": {},
 
   "profile": "الملف الشخصي",
   "@profile": {
@@ -525,11 +412,6 @@
 
   "commentDeletedSuccessfully": "تم حذف التعليق بنجاح",
   "@commentDeletedSuccessfully": {},
-  "commentEditedSuccessfully": "تم تعديل التعليق بنجاح",
-  "@commentEditedSuccessfully": {},
-
-  "manageAppointmentsBtn": "إدارة مواعيدي",
-  "@manageAppointmentsBtn": {},
 
   "addPrivateAppointment": "إضافة موعد خاص",
   "@addPrivateAppointment": {},
@@ -599,8 +481,6 @@
   "@noClinicsFoundTitle": {},
   "noClinicsFoundDescription": "يجب إضافة عيادة أولاً لتتمكن من حجز موعد عمل بها.",
   "@noClinicsFoundDescription": {},
-  "okButton": "حسناً",
-  "@okButton": {},
 
   "noAppointmentsToday": "لا توجد مواعيد في هذا اليوم",
   "@noAppointmentsToday": {},
@@ -639,12 +519,6 @@
   "visitReasonHint": "مثلاً: كشف سنوي، تطعيم...",
   "@visitReasonHint": {},
 
-  "dateHintText": "السنة/الشهر/اليوم",
-  "@dateHintText": {},
-
-  "timeHintText": "00:00",
-  "@timeHintText": {},
-
   "privateAppointment": "موعد خاص",
   "@privateAppointment": {},
 
@@ -673,12 +547,6 @@
   "@editClinicTitle": {},
   "addClinicSuccess": "تم إضافة العيادة بنجاح",
   "@addClinicSuccess": {},
-
-  "addPetPhoto": "إضافة صورة الحيوان الأليف",
-  "@addPetPhoto": {},
-
-  "basicInfoSection": "المعلومات الأساسية",
-  "@basicInfoSection": {},
 
   "petTypeLabel": "نوع الحيوان",
   "@petTypeLabel": {},
@@ -709,27 +577,6 @@
 
   "breedLabel": "السلالة",
   "@breedLabel": {},
-
-  "petAgeYears": "{count, plural, =0{أقل من سنة} =1{سنة واحدة} =2{سنتان} few{{count} سنوات} many{{count} سنة} other{{count} سنة}}",
-  "@petAgeYears": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
-  "petAgeMonths": "{count, plural, =0{أقل من شهر} =1{شهر واحد} =2{شهران} few{{count} شهور} many{{count} شهراً} other{{count} شهر}}",
-  "@petAgeMonths": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
-  "submitAddPetBtn": "إضافة الحيوان الأليف",
-  "@submitAddPetBtn": {},
 
   "removePetSuccess": "تمت إزالة الحيوان بنجاح",
   "@removePetSuccess": {},
@@ -810,8 +657,6 @@
 
   "clinicDescriptionHint": "اكتب وصفاً مختصراً للعيادة وخدماتها...",
   "@clinicDescriptionHint": {},
-  "uploadClinicPhotoHint": "قم برفع صورة عيادتك",
-  "@uploadClinicPhotoHint": {},
   "addClinicBtn": "إضافة العيادة",
   "@addClinicBtn": {},
 
@@ -825,9 +670,6 @@
   },
   "deletePetWarning": "هذا الإجراء لا يمكن التراجع عنه. سيتم إلغاء جميع المواعيد المرتبطة بها",
   "@deletePetWarning": {},
-
-  "clinicAddedSuccess": "تم إضافة العيادة بنجاح!",
-  "@clinicAddedSuccess": {},
 
   "deleteClinicSuccess": "تم حذف العيادة بنجاح!",
   "@deleteClinicSuccess": {},
@@ -967,19 +809,9 @@
   "newPostTitle": "منشور جديد",
   "@newPostTitle": {},
 
-  "addPhotoLabel": "أضف صورة",
-  "@addPhotoLabel": {
-    "description": "Label text for the add photo button"
-  },
-
   "postCreatedSuccess": "تم النشر!",
   "@postCreatedSuccess": {
     "description": "Success message shown after creating a new post"
-  },
-
-  "likeAction": "إعجاب",
-  "@likeAction": {
-    "description": "Label for the like button on a post"
   },
 
   "deleteAction": "حذف",
@@ -996,10 +828,6 @@
   "@editPost": {
     "description": "Title or button label for editing a post"
   },
-  "postEditedSuccessfully": "تم تعديل المنشور بنجاح",
-  "@postEditedSuccessfully": {
-    "description": "Success message shown after editing a post"
-  },
 
   "edited": "تم التعديل",
   "@edited": {
@@ -1009,11 +837,6 @@
   "editingCommentHint": "تعديل التعليق...",
   "@editingCommentHint": {
     "description": "Hint text shown when editing a comment"
-  },
-
-  "replyingToHint": "الرد على",
-  "@replyingToHint": {
-    "description": "Hint text shown when replying to a user"
   },
 
   "deletePostTitle": "حذف المنشور؟",
@@ -1049,11 +872,6 @@
     "description": "Content message of the delete review confirmation dialog"
   },
 
-  "commentAction": "تعليق",
-  "@commentAction": {
-    "description": "Label for the comment button on a post"
-  },
-
   "firstCommentPlaceholder": "كن أول من يعلق!",
   "@firstCommentPlaceholder": {
     "description": "Placeholder text shown when a post has no comments"
@@ -1062,16 +880,6 @@
   "writeCommentHint": "اكتب تعليقاً...",
   "@writeCommentHint": {
     "description": "Hint text shown in the comment input field"
-  },
-
-  "replyAction": "رد",
-  "@replyAction": {
-    "description": "Text for the reply button on a comment"
-  },
-
-  "replyingTo": "الرد على",
-  "@replyingTo": {
-    "description": "Text shown when replying to a specific user"
   },
   
   "shareMomentHint": "شارك لحظة مع حيوانك الأليف...",
@@ -1342,12 +1150,6 @@
     "type": "text"
   },
 
-  "last_update": "آخر تحديث",
-  "@last_update": {
-    "description": "Last update label",
-    "type": "text"
-  },
-
   "danger_zone": "منطقة الخطر",
   "@danger_zone": {
     "description": "Danger zone section title",
@@ -1398,23 +1200,10 @@
     "description": "Privacy disclaimer text showing user control over data"
   },
 
-  "privacySettingsTitle": "إعدادات الخصوصية",
-  "@privacySettingsTitle": {},
-
-  "publicProfileTitle": "الملف الشخصي العام",
-  "@publicProfileTitle": {},
-  "publicProfileSubtitle": "السماح للآخرين برؤيته",
-  "@publicProfileSubtitle": {},
-
   "displayPetsTitle": "عرض الحيوانات",
   "@displayPetsTitle": {},
   "displayPetsSubtitle": "إظهارها في الملف الشخصي",
   "@displayPetsSubtitle": {},
-
-  "displayPhoneTitle": "عرض رقم الهاتف",
-  "@displayPhoneTitle": {},
-  "displayPhoneSubtitle": "إظهاره في الملف الشخصي",
-  "@displayPhoneSubtitle": {},
 
   "allowMessagesTitle": "استقبال الرسائل",
   "@allowMessagesTitle": {},
@@ -1437,22 +1226,6 @@
   "@cancel": {
     "description": "Button label to cancel",
     "type": "text"
-  },
-
-  "password_last_update": "آخر تحديث: {time}",
-  "@password_last_update": {
-    "description": "Shows last password update time dynamically",
-    "type": "text",
-    "placeholders": {
-      "time": {
-        "description": "Relative time string such as 'منذ 3 أشهر'"
-      }
-    }
-  },
-
-  "dailyTip": "نصيحة اليوم",
-  "@dailyTip": {
-    "description": "Title for daily tip card"
   },
 
   "temperature": "الحرارة",
@@ -1482,14 +1255,6 @@
   "currentLocation": "الموقع الحالي",
   "@currentLocation": {},
 
-  "viewDetailedStatistics": "عرض الإحصائيات المفصلة",
-  "@viewDetailedStatistics": {
-    "description": "Button label to navigate to detailed statistics screen"
-  },
-
-  "hideStatistics": "إخفاء الإحصائيات",
-  "@hideStatistics": {},
-
   "details": "التفاصيل",
   "@details": {
     "description": "Button label to view more details"
@@ -1500,16 +1265,6 @@
     "description": "Header showing the most recent health data entry"
   },
 
-  "recordCompleted": "مكتمل",
-  "@recordCompleted": {},
-  "recordIncomplete": "غير مكتمل",
-  "@recordIncomplete": {},
-
-  "healthExcellent": "ممتاز",
-  "@healthExcellent": {},
-  "healthGood": "جيد",
-  "@healthGood": {},
-
   "upcomingAppointments": "المواعيد القادمة",
   "@upcomingAppointments": {
     "description": "Section header for scheduled future appointments"
@@ -1519,11 +1274,6 @@
   "@noHealthRecord": {},
   "noUpcomingAppointments": "لا توجد مواعيد قادمة",
   "@noUpcomingAppointments": {},
-  "noReminders": "لا توجد تذكيرات",
-  "@noReminders": {},
-
-  "noSmartCollarTitle": "هذا الحيوان ليس لديه طوق ذكي",
-  "@noSmartCollarTitle": {},
 
   "connectedCollarsCount": "{count, plural, =0{لا يوجد أطواق متصلة} =1{طوق واحد متصل} =2{طوقان متصلان} few{{count} أطواق متصلة} many{{count} طوقًا متصلًا} other{{count} طوق متصل}}",
   "@connectedCollarsCount": {
@@ -1537,17 +1287,9 @@
 
   "connected": "متصل",
   "@connected": {},
-  "disconnected": "غير متصل",
-  "@disconnected": {},
   
   "lastSync": "آخر مزامنة",
   "@lastSync": {},
-
-  "deviceStatus": "حالة الجهاز",
-  "@deviceStatus": {},
-
-  "battery": "البطارية",
-  "@battery": {},
 
   "collectingDataForAnalysis": "جاري تجميع بيانات كافية لعمل التحليل...",
   "@collectingDataForAnalysis": {},
@@ -1605,9 +1347,6 @@
   "@collarIdLabel": {},
   "linkedToLabel": "مرتبط بـ",
   "@linkedToLabel": {},
-
-  "aiModelResults": "نتائج نموذج الذكاء الاصطناعي",
-  "@aiModelResults": {},
   "noSmartCollarLinked": "لا يوجد طوق ذكي مربوط",
   "@noSmartCollarLinked": {},
   "getSmartCollarDesc": "احصل على طوق ذكي لمراقبة صحة أليفك في الوقت الفعلي.",
@@ -1658,15 +1397,6 @@
   "isTyping": "يكتب الآن...",
   "@isTyping": {},
 
-  "startConversationWith": "ابدأ المحادثة مع {userName}...",
-  "@startConversationWith": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
-
   "wrongPassword": "كلمة المرور خاطئة، يرجى التأكد والمحاولة مرة أخرى",
   "@wrongPassword": {},
 
@@ -1675,9 +1405,6 @@
 
   "productAddedToCart": "تمت إضافة المنتج للسلة بنجاح!",
   "@productAddedToCart": {},
-
-  "orderSmartCollarDescription": "اطلب طوقاً ذكياً الآن للحصول على مراقبة شاملة لصحة حيوانك!",
-  "@orderSmartCollarDescription": {},
   
   "orderNow": "اطلب الآن",
   "@orderNow": {},

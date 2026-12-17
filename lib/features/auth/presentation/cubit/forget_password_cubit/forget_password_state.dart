@@ -6,13 +6,13 @@ class ForgetPasswordInitial extends ForgetPasswordState {}
 
 class ForgetPasswordLoading extends ForgetPasswordState {}
 
-// 1. نجاح إرسال الكود -> الانتقال لشاشة OTP
+// Code sent: go to the OTP screen.
 class SendCodeSuccess extends ForgetPasswordState {}
 
-// 2. نجاح التحقق من الكود -> الانتقال لشاشة تغيير الباسورد
+// Code verified: go to the new password screen.
 class VerifyOtpSuccess extends ForgetPasswordState {}
 
-// 3. نجاح تغيير الباسورد -> الانتقال لشاشة اللوجين
+// Password changed: go to the login screen.
 class ResetPasswordSuccess extends ForgetPasswordState {}
 
 class ForgetPasswordFailure extends ForgetPasswordState {

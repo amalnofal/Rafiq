@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/edit_field.dart';
+import 'package:rafiq/features/settings/presentation/widgets/edit_field.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class PersonalInfo extends StatelessWidget {

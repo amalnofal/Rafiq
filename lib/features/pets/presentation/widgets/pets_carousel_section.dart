@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/pet_carousel_card.dart';
+import 'package:rafiq/features/pets/presentation/widgets/pet_carousel_card.dart';
 
 class PetsCarouselSection extends StatefulWidget {
   final List<PetModel> pets;

@@ -5,7 +5,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/medical_record_item.dart';
+import 'package:rafiq/features/pets/presentation/widgets/medical_record_item.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_visit.dart';
 
 class LatestMedicalRecordCard extends StatelessWidget {

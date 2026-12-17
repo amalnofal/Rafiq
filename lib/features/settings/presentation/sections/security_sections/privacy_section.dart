@@ -2,7 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/settings/domain/entities/privacy_settings.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/setting_switch_tile.dart';
+import 'package:rafiq/features/settings/presentation/widgets/setting_switch_tile.dart';
 import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 

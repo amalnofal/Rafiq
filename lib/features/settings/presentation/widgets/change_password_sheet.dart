@@ -8,7 +8,7 @@ import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/cancel_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/features/auth/presentation/widgets/password_field.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/password_rules.dart';
+import 'package:rafiq/features/settings/presentation/widgets/password_rules.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_action_state.dart';
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
 import 'package:rafiq/features/settings/presentation/error_message.dart';

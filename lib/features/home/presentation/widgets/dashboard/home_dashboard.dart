@@ -5,11 +5,11 @@ import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_section.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/location_detailed_card.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/latest_medical_record_card.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/upcoming_appointment_card.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/pets_carousel_section.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/pet_stats_row.dart';
+import 'package:rafiq/features/collar/presentation/widgets/location_detailed_card.dart';
+import 'package:rafiq/features/pets/presentation/widgets/latest_medical_record_card.dart';
+import 'package:rafiq/features/pets/presentation/widgets/upcoming_appointment_card.dart';
+import 'package:rafiq/features/pets/presentation/widgets/pets_carousel_section.dart';
+import 'package:rafiq/features/collar/presentation/widgets/pet_stats_row.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/no_collar_card.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
@@ -80,7 +80,11 @@ class _HomeDashboardState extends State<HomeDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final petProfile = context.watch<PetProfileCubit>().state.profile;
+    final profileState = context.watch<PetProfileCubit>().state;
+    final petProfile = profileState.profile;
+    // Dim the two cards while a newly selected pet loads, so they do not
+    // flash the "no records" text before the data arrives.
+    final isWaiting = profileState.isLoading && petProfile == null;
 
     return Column(
       children: [
@@ -112,9 +116,19 @@ class _HomeDashboardState extends State<HomeDashboard> {
           const NoCollarCard(),
 
         // 3. Records and appointments
-        LatestMedicalRecordCard(records: petProfile?.medicalRecords ?? const []),
-        UpcomingAppointmentCard(
-          appointments: petProfile?.upcomingAppointments ?? const [],
+        AnimatedOpacity(
+          opacity: isWaiting ? 0.35 : 1,
+          duration: const Duration(milliseconds: 250),
+          child: Column(
+            children: [
+              LatestMedicalRecordCard(
+                records: petProfile?.medicalRecords ?? const [],
+              ),
+              UpcomingAppointmentCard(
+                appointments: petProfile?.upcomingAppointments ?? const [],
+              ),
+            ],
+          ),
         ),
       ],
     );

@@ -183,7 +183,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             SizedBox(height: AppDimensions.paddingL),
 
-                            // زر الدخول (ثابت هنا، مش بيتغير لـ loading)
+                            // Login button (stays the same while loading)
                             CustomButton(
                               title: AppLocalizations.of(context)!.login,
                               onPressed: () {

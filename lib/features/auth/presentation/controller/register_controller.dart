@@ -33,7 +33,7 @@ class RegisterController extends ChangeNotifier {
   final TextEditingController passController = TextEditingController();
   final TextEditingController confirmPassController = TextEditingController();
 
-  // داتا الدكتور
+  // Doctor data
   final TextEditingController specController = TextEditingController();
   final TextEditingController subSpecController = TextEditingController();
 
@@ -52,9 +52,7 @@ class RegisterController extends ChangeNotifier {
     super.dispose();
   }
 
-  // ==========================
-  // دوال الـ UI (التنقل) فقط
-  // ==========================
+  // UI navigation only
   void nextPage() {
     if (currentPage < 4) {
       pageController.nextPage(

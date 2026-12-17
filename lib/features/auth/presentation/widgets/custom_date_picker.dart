@@ -40,7 +40,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
     super.initState();
     final DateTime targetDate = widget.initialDate ?? widget.lastDate;
 
-    // لستة السنين تقف عند السنة المحددة في lastDate
+    // Years stop at the year of lastDate
     _years = List.generate(
       widget.lastDate.year - widget.firstDate.year + 1,
       (index) => widget.firstDate.year + index,
@@ -73,12 +73,12 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
 
-    // لستة الشهور دائمًا 12
+    // Always 12 months
     List<String> months = List.generate(12, (index) {
       return DateFormat.MMM(locale).format(DateTime(2024, index + 1, 1));
     });
 
-    // لستة الأيام بناءً على الشهر والسنة المحددين
+    // Days depend on the selected month and year
     int daysInMonth = DateTime(_selectedYear, _selectedMonth + 1, 0).day;
     List<int> days = List.generate(daysInMonth, (index) => index + 1);
 
@@ -117,7 +117,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                     height: _pickerHeight,
                     child: Row(
                       children: [
-                        // بكرة الأيام
+                        // Days wheel
                         _buildPicker(
                           controller: _dayController,
                           items: days
@@ -126,7 +126,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                           onChanged: (idx) => _selectedDay = days[idx],
                         ),
                         SizedBox(width: 10.w),
-                        // بكرة الشهور
+                        // Months wheel
                         _buildPicker(
                           controller: _monthController,
                           items: months,
@@ -146,7 +146,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
                           },
                         ),
                         SizedBox(width: 10.w),
-                        // بكرة السنين
+                        // Years wheel
                         _buildPicker(
                           controller: _yearController,
                           items: _years.map((e) => e.toString()).toList(),

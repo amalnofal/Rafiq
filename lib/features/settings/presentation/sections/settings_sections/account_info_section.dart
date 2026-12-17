@@ -6,7 +6,7 @@ import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/account_info_row.dart';
+import 'package:rafiq/features/settings/presentation/widgets/account_info_row.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
 
 class AccountInfoSection extends StatelessWidget {

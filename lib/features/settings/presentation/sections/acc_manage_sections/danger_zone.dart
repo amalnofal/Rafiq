@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/delete_acc_button.dart';
+import 'package:rafiq/features/settings/presentation/widgets/delete_acc_button.dart';
 import 'package:rafiq/l10n/app_localizations.dart' show AppLocalizations;
 
 class DangerZone extends StatelessWidget {

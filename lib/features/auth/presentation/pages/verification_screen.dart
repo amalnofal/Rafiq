@@ -138,7 +138,7 @@ class VerificationScreenState extends State<VerificationScreen> {
         } else if (state is ForgetPasswordFailure) {
           final lang = AppLocalizations.of(context)!;
           
-          // ✅ تحديد رسالة واحدة فقط بناءً على نوع الخطأ
+          // Pick one message based on the error type.
           String errorMessage;
           if (state.errMessage == 'invalidCode') {
             errorMessage = lang.invalidCode;
@@ -172,7 +172,7 @@ class VerificationScreenState extends State<VerificationScreen> {
                       autofocus: true,
                       onCompleted: (pin) {
                         log("Completed: $pin");
-                        // ✅ طلب التحقق من الكيوبت فقط، الـ Navigator موجود في الـ Listener
+                        // Only ask the cubit to verify; the listener does the navigation.
                         context.read<ForgetPasswordCubit>().verifyOtp(
                           email: widget.email,
                           otp: pin,
@@ -203,7 +203,7 @@ class VerificationScreenState extends State<VerificationScreen> {
                         ] else
                           TextButton(
                             onPressed: state is ForgetPasswordLoading
-                                ? null // تعطيل الزر أثناء التحميل
+                                ? null // disabled while loading
                                 : () {
                                     setState(() {
                                       lastTimeCodeSent = DateTime.now();
@@ -225,7 +225,7 @@ class VerificationScreenState extends State<VerificationScreen> {
                 ],
               ),
             ),
-            // Loading Overlay يظهر فوق الـ AuthLayout
+            // Loading overlay on top of the AuthLayout
             if (state is ForgetPasswordLoading) const LoadingOverlay(),
           ],
         );

@@ -46,21 +46,11 @@
   },
   "editPetTitle": "Edit Pet Details",
   "@editPetTitle": {},
-  "removePetTitle": "Remove Pet",
-  "@removePetTitle": {},
-  "removePetDesc": "Are you sure you want to remove",
-  "@removePetDesc": {},
-  "actionCannotBeUndone": "This action cannot be undone.",
-  "@actionCannotBeUndone": {},
-  "removeBtn": "Remove",
-  "@removeBtn": {},
 
   "tipTitle": "Quick Tip",
   "@tipTitle": {},
   "ownerTipContent": "After adding your pet, you can order a smart collar for comprehensive monitoring of its health and activity in real-time!",
   "@ownerTipContent": {},
-  "vetTipContent": "Complete your clinic profile by adding working hours and available services to make it easier for pet owners to contact you and book appointments!",
-  "@vetTipContent": {},
 
   "healthTrackingTitle": "Health Tracker",
   "@healthTrackingTitle": {},
@@ -97,11 +87,6 @@
   "joinRafiq": "Join Rafiq Community",
   "@joinRafiq": {
     "description": "Title text in sign up screen"
-  },
-
-  "signUpSubtitle": "Create your account to enjoy all features",
-  "@signUpSubtitle": {
-    "description": "Subtitle text in sign up screen"
   },
 
   "firstName": "First Name",
@@ -157,15 +142,6 @@
   "petOwnerSubtitle": "Manage your pets' health and connect with the community",
   "@petOwnerSubtitle": {},
 
-  "petInfoTitle": "Pet Information",
-  "@petInfoTitle": {},
-  "petInfoSubtitle": "Tell us a little about your little friend",
-  "@petInfoSubtitle": {},
-  "petNameHint": "Pet Name",
-  "@petNameHint": {},
-  "petTypeHint": "Type (e.g. Dog, Cat)",
-  "@petTypeHint": {},
-
   "vetTitle": "Veterinarian",
   "@vetTitle": {},
   "vetSubtitle": "Offer your services as a licensed veterinarian",
@@ -194,8 +170,6 @@
   
   "vetCardLabel": "Veterinary ID Card",
   "@vetCardLabel": {},
-  "supportedFormats": "JPG, PNG or HEIC",
-  "@supportedFormats": {},
 
   "reviewNote": "Your professional info will be reviewed by our team within 24-48 hours for verification",
   "@reviewNote": {},
@@ -261,11 +235,6 @@
   "ageTooYoung": "You must be at least 18 years old",
   "@ageTooYoung": {},
 
-  "nameRequired": "Name is required",
-  "@nameRequired": {
-    "description": "Error message when the name field is empty"
-  },
-
   "nameTooShort": "Name is too short",
   "@nameTooShort": {
     "description": "Error message when the name is less than the required length"
@@ -290,9 +259,6 @@
 
   "petTypeRequiredError": "Please select type",
   "@petTypeRequiredError":{},
-
-  "invalidData": "Invalid data provided",
-  "@invalidData": {},
   "registrationFailed": "Registration failed, please try again",
   "@registrationFailed": {},
   "registrationSuccess": "Account created successfully!",
@@ -326,28 +292,9 @@
   "wrongCredentials": "Wrong email or password",
   "@wrongCredentials": {},
 
-  "termsAgreementStart": "By creating an account, you agree to ",
-  "@termsAgreementStart": {
-    "description": "First part of terms agreement text"
-  },
-  "termsAndConditions": "Terms and Conditions",
-  "@termsAndConditions": {
-    "description": "Link text for terms"
-  },
-
   "and": " & ",
   "@and": {
     "description": "Conjunction text"
-  },
-
-  "privacyPolicy": "Privacy Policy",
-  "@privacyPolicy": {
-    "description": "Link text for privacy policy"
-  },
-
-  "dontHaveAccount": "Don't have an account? ",
-  "@dontHaveAccount": {
-    "description": "Question shown at the bottom of sign in screen"
   },
 
   "or": "OR",
@@ -355,43 +302,10 @@
     "description": "Divider text"
   },
 
-  "signUpWithGoogle": "Sign up with Google",
-  "@signUpWithGoogle": {
-    "description": "Google sign up button text"
-  },
-
-  "signUpWithApple": "Sign up with Apple",
-  "@signUpWithApple": {
-    "description": "Apple sign up button text"
-  },
-
-  "login_with_email": "Log in with Email",
-  "@login_with_email": {
-    "description": "Button label to log in using email",
-    "type": "text"
-  },
-
-  "login_with_apple": "Log in with Apple",
-  "@login_with_apple": {
-    "description": "Button label to log in using Apple account",
-    "type": "text"
-  },
-
-  "login_with_google": "Log in with Google",
-  "@login_with_google": {
-    "description": "Button label to log in using Google account",
-    "type": "text"
-  },
-
   "welcome": "Welcome",
   "@welcome": {
     "description": "Greeting message shown on home or login screen",
     "type": "text"
-  },
-
-  "alreadyHaveAccount": "Already have an account? ",
-  "@alreadyHaveAccount": {
-    "description": "Question shown at the bottom of sign up screen"
   },
 
   "back": "Back",
@@ -414,16 +328,6 @@
 
   "startJourney": "Start Your Journey",
   "@startJourney": {},
-
-  "welcomeBack": "Welcome back to Rafiq",
-  "@welcomeBack": {
-    "description": "Welcome message displayed in the auth header"
-  },
-
-  "signInSubtitle": "Log in to continue",
-  "@signInSubtitle": {
-    "description": "Subtitle text in sign in screen"
-  },
 
   "forgotPassword": "Forgot Password?",
   "@forgotPassword": {
@@ -470,9 +374,6 @@
       }
     }},
 
-  "verifyCodeButton": "Verify Code",
-  "@verifyCodeButton": {},
-
   "chooseStrongPassword": "Choose a strong password",
   "@chooseStrongPassword": {
     "description": "Subtitle advising the user to pick a secure password"
@@ -499,13 +400,6 @@
     "type": "text"
   },
 
-  "notificationsTitle": "Notifications",
-  "@notificationsTitle": {},
-  "noNotificationsYet": "No notifications yet",
-  "@noNotificationsYet": {},
-  "notificationsSubtitle": "Stay updated on your pet's health,\n appointments, and more.",
-  "@notificationsSubtitle": {},
-
   "followBtn": "Follow",
   "@followBtn": {},
   "unfollowBtn": "Following",
@@ -522,11 +416,6 @@
 
   "commentDeletedSuccessfully": "Comment deleted successfully",
   "@commentDeletedSuccessfully": {},
-  "commentEditedSuccessfully": "Comment edited successfully",
-  "@commentEditedSuccessfully": {},
-
-  "manageAppointmentsBtn": "Manage Appointments",
-  "@manageAppointmentsBtn": {},
 
   "addPrivateAppointment": "Add Private Appointment",
   "@addPrivateAppointment": {
@@ -606,8 +495,6 @@
   "@noClinicsFoundTitle": {},
   "noClinicsFoundDescription": "You must add a clinic first to be able to book a work appointment in it.",
   "@noClinicsFoundDescription": {},
-  "okButton": "OK",
-  "@okButton": {},
 
   "noAppointmentsToday": "No appointments for this day",
   "@noAppointmentsToday": {},
@@ -650,16 +537,6 @@
     "description": "Hint text for the visit reason field"
   },
 
-  "dateHintText": "DD/MM/YYYY",
-  "@dateHintText": {
-    "description": "Hint showing the date format"
-  },
-
-  "timeHintText": "00:00",
-  "@timeHintText": {
-    "description": "Hint showing the time format"
-  },
-
   "privateAppointment": "Private Appointment",
   "@privateAppointment": {},
 
@@ -691,16 +568,6 @@
   "addClinicSuccess": "Clinic added successfully",
   "@addClinicSuccess": {},
 
-  "addPetPhoto": "Add Pet Photo",
-  "@addPetPhoto": {
-    "description": "Label for the image picker to add a photo of the pet"
-  },
-
-  "basicInfoSection": "Basic Info",
-  "@basicInfoSection": {
-    "description": "Header for the basic information section"
-  },
-
   "petTypeLabel": "Pet Type",
   "@petTypeLabel": {},
 
@@ -728,28 +595,8 @@
   "other": "Other",
   "@other": {},
 
-  "petAgeYears": "{count, plural, =0{Less than a year} =1{1 year} other{{count} years}}",
-  "@petAgeYears": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "petAgeMonths": "{count, plural, =0{Less than a month} =1{1 month} other{{count} months}}",
-  "@petAgeMonths": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-
   "breedLabel": "Breed",
   "@breedLabel": {},
-
-  "submitAddPetBtn": "Add Pet",
-  "@submitAddPetBtn": {},
 
   "removePetSuccess": "Pet removed successfully",
   "@removePetSuccess": {
@@ -830,8 +677,6 @@
   "@description": {},
   "clinicDescriptionHint": "Write a brief description of the clinic and its services...",
   "@clinicDescriptionHint": {},
-  "uploadClinicPhotoHint": "Upload your clinic's photo",
-  "@uploadClinicPhotoHint": {},
   "addClinicBtn": "Add Your Clinic",
   "@addClinicBtn": {},
 
@@ -845,9 +690,6 @@
   },
   "deletePetWarning": "This action cannot be undone. All associated appointments will be canceled",
   "@deletePetWarning": {},
-
-  "clinicAddedSuccess": "Clinic added successfully!",
-  "@clinicAddedSuccess": {},
 
   "deleteClinicSuccess": "Clinic deleted successfully!",
   "@deleteClinicSuccess": {},
@@ -999,11 +841,6 @@
   "postBtn": "Post",
   "@postBtn": {},
 
-  "addPhotoLabel": "Add Photo",
-  "@addPhotoLabel": {
-    "description": "Label text for the add photo button"
-  },
-
   "postCreatedSuccess": "Posted!",
   "@postCreatedSuccess": {
     "description": "Success message shown after creating a new post"
@@ -1026,11 +863,6 @@
     }
   },
 
-  "likeAction": "Like",
-  "@likeAction": {
-    "description": "Label for the like button on a post"
-  },
-
   "deleteAction": "Delete",
   "@deleteAction": {
     "description": "Label for the delete button"
@@ -1050,19 +882,10 @@
   "@editPost": {
     "description": "Title or button label for editing a post"
   },
-  "postEditedSuccessfully": "Post updated successfully",
-  "@postEditedSuccessfully": {
-    "description": "Message shown when a post is edited successfully"
-  },
 
   "editingCommentHint": "Editing comment...",
   "@editingCommentHint": {
     "description": "Hint text shown when editing a comment"
-  },
-
-  "replyingToHint": "Replying to",
-  "@replyingToHint": {
-    "description": "Hint text shown when replying to a user"
   },
 
   "deletePostTitle": "Delete Post?",
@@ -1098,11 +921,6 @@
     "description": "Content message of the delete review confirmation dialog"
   },
 
-  "commentAction": "Comment",
-  "@commentAction": {
-    "description": "Label for the comment button on a post"
-  },
-
   "writeCommentHint": "Write a comment...",
   "@writeCommentHint": {
     "description": "Hint text shown in the comment input field"
@@ -1111,16 +929,6 @@
   "firstCommentPlaceholder": "Be the first to comment!",
   "@firstCommentPlaceholder": {
     "description": "Placeholder text shown when a post has no comments"
-  },
-
-  "replyAction": "Reply",
-  "@replyAction": {
-    "description": "Text for the reply button on a comment"
-  },
-
-  "replyingTo": "Replying to",
-  "@replyingTo": {
-    "description": "Text shown when replying to a specific user (e.g., Replying to John)"
   },
 
   "selectPostCategoriesTitle": "Select relevant categories",
@@ -1367,12 +1175,6 @@
     "type": "text"
   },
 
-  "last_update": "Last update",
-  "@last_update": {
-    "description": "Last update label",
-    "type": "text"
-  },
-
   "danger_zone": "Danger Zone",
   "@danger_zone": {
     "description": "Danger zone section title",
@@ -1423,23 +1225,10 @@
     "description": "Privacy disclaimer text showing user control over data"
   },
 
-  "privacySettingsTitle": "Privacy Settings",
-  "@privacySettingsTitle": {},
-
-  "publicProfileTitle": "Public Profile",
-  "@publicProfileTitle": {},
-  "publicProfileSubtitle": "Allow others to view profile",
-  "@publicProfileSubtitle": {},
-
   "displayPetsTitle": "Display Pets",
   "@displayPetsTitle": {}, 
   "displayPetsSubtitle": "Show on your public profile",
   "@displayPetsSubtitle": {},
-
-  "displayPhoneTitle": "Display Phone Number",
-  "@displayPhoneTitle": {},
-  "displayPhoneSubtitle": "Show on your public profile",
-  "@displayPhoneSubtitle": {},
 
   "allowMessagesTitle": "Allow Messages",
   "@allowMessagesTitle": {},
@@ -1462,22 +1251,6 @@
   "@cancel": {
     "description": "Button label to cancel",
     "type": "text"
-  },
-
-  "password_last_update": "Last updated: {time}",
-  "@password_last_update": {
-    "description": "Shows last password update time dynamically",
-    "type": "text",
-    "placeholders": {
-      "time": {
-        "description": "Relative time string such as '3 months ago'"
-      }
-    }
-  },
-
-  "dailyTip": "Daily Tip",
-  "@dailyTip": {
-    "description": "Header for the daily advice section"
   },
 
   "temperature": "Temp",
@@ -1506,14 +1279,6 @@
   "currentLocation": "Current Location",
   "@currentLocation": {},
 
-  "viewDetailedStatistics": "View Detailed Statistics",
-  "@viewDetailedStatistics": {
-    "description": "Button label to navigate to detailed statistics screen"
-  },
-
-  "hideStatistics": "Hide Statistics",
-  "@hideStatistics": {},
-
   "details": "Details",
   "@details": {
     "description": "Button label to view more details"
@@ -1524,16 +1289,6 @@
     "description": "Header showing the most recent health data entry"
   },
 
-  "recordCompleted": "Completed",
-  "@recordCompleted": {},
-  "recordIncomplete": "Incomplete",
-  "@recordIncomplete": {},
-
-  "healthExcellent": "Excellent",
-  "@healthExcellent": {},
-  "healthGood": "Good",
-  "@healthGood": {},
-
   "upcomingAppointments": "Upcoming Appointments",
   "@upcomingAppointments": {
     "description": "Section header for scheduled future appointments"
@@ -1543,13 +1298,6 @@
   "@noHealthRecord": {},
   "noUpcomingAppointments": "No upcoming appointments",
   "@noUpcomingAppointments": {},
-  "noReminders": "No reminders",
-  "@noReminders": {},
-
-  "noSmartCollarTitle": "This pet has no smart collar",
-  "@noSmartCollarTitle": {
-    "description": "Title shown when no smart collar is paired"
-  },
 
   "connectedCollarsCount": "{count, plural, =0{No connected collars} =1{1 connected collar} other{{count} connected collars}}",
   "@connectedCollarsCount": {
@@ -1563,17 +1311,9 @@
 
   "connected": "Connected",
   "@connected": {},
-  "disconnected": "Disconnected",
-  "@disconnected": {},
 
   "lastSync": "Last sync",
   "@lastSync": {},
-
-  "deviceStatus": "Device Status",
-  "@deviceStatus": {},
-
-  "battery": "Battery",
-  "@battery": {},
 
   "collectingDataForAnalysis": "Collecting sufficient data for analysis...",
   "@collectingDataForAnalysis": {},
@@ -1631,9 +1371,6 @@
   "@collarIdLabel": {},
   "linkedToLabel": "Linked to",
   "@linkedToLabel": {},
-
-  "aiModelResults": "AI Model Results",
-  "@aiModelResults": {},
   "noSmartCollarLinked": "No smart collar linked",
   "@noSmartCollarLinked": {},
   "getSmartCollarDesc": "Get a smart collar to monitor your pet's health in real time.",
@@ -1683,15 +1420,6 @@
 
   "isTyping": "typing...",
   "@isTyping": {},
-  
-  "startConversationWith": "Start a conversation with {userName}...",
-  "@startConversationWith": {
-    "placeholders": {
-      "userName": {
-        "type": "String"
-      }
-    }
-  },
 
   "wrongPassword": "Wrong password, please check and try again",
   "@wrongPassword": {
@@ -1701,14 +1429,8 @@
   "passwordChangedSuccessfully": "Password changed successfully",
   "@passwordChangedSuccessfully": {},
 
-
   "productAddedToCart": "Product added to cart successfully!",
   "@productAddedToCart": {},
-
-  "orderSmartCollarDescription": "Order a smart collar to track your pet's health.",
-  "@orderSmartCollarDescription": {
-    "description": "Promotional text to order a smart collar"
-  },
   
   "orderNow": "Order Now",
   "@orderNow": {
