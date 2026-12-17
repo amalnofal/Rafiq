@@ -4,24 +4,39 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/segmented_circular_indicator.dart';
 
 class HeartRateDetailedCard extends StatelessWidget {
-  final int heartRate;
-  const HeartRateDetailedCard({super.key, required this.heartRate});
+  /// Null while there is no heart-rate signal yet.
+  final int? heartRate;
 
-  final List<double> _barHeights = const [39, 38, 39, 41, 37, 40, 36, 33, 31];
+  /// The last heart rates, oldest first (0 = no signal). The bars draw them.
+  final List<double> history;
+
+  const HeartRateDetailedCard({
+    super.key,
+    required this.heartRate,
+    this.history = const [],
+  });
+
+  // The bars use a fixed scale (0 to this value), so a bar is as tall as the
+  // real heart rate and small changes stay small.
+  static const double _barScaleMax = 200;
+  static const double _barMaxHeight = 44;
+  static const double _barMinHeight = 3;
 
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final double progress = (heartRate / 140).clamp(0.0, 1.0);
+    final rate = heartRate;
+    final double progress = rate == null ? 0.0 : (rate / 140).clamp(0.0, 1.0);
 
     return CustomContainer(
       margin: EdgeInsets.all(AppDimensions.paddingS),
       child: Column(
         children: [
-          // 1. الدائرة والأرقام
+          // 1. Circle and numbers
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -46,21 +61,30 @@ class HeartRateDetailedCard extends StatelessWidget {
                             .copyWith(fontWeight: FontWeight.w500),
                       ),
                       SizedBox(height: 4.h),
-                      Row(
-                        children: [
-                          Text(
-                            "$heartRate",
-                            style: Theme.of(
-                              context,
-                            ).textTheme.bodyLarge!.copyWith(fontSize: 20.sp),
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            "bpm",
-                            style: Theme.of(context).textTheme.labelMedium,
-                          ),
-                        ],
-                      ),
+                      if (rate == null)
+                        Text(
+                          context.l10n.noDataLabel,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(
+                                color: Theme.of(context).colorScheme.onTertiary,
+                              ),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Text(
+                              "$rate",
+                              style: Theme.of(
+                                context,
+                              ).textTheme.bodyLarge!.copyWith(fontSize: 20.sp),
+                            ),
+                            SizedBox(width: 4.w),
+                            Text(
+                              "bpm",
+                              style: Theme.of(context).textTheme.labelMedium,
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ],
@@ -71,7 +95,7 @@ class HeartRateDetailedCard extends StatelessWidget {
                 children: [
                   SegmentedCircularIndicator(progress: progress),
                   Text(
-                    "${(progress * 100).toInt()}%",
+                    rate == null ? "--" : "${(progress * 100).toInt()}%",
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ],
@@ -81,40 +105,51 @@ class HeartRateDetailedCard extends StatelessWidget {
 
           SizedBox(height: 12.h),
 
-          // 2. الرسم البياني
-          SizedBox(
-            height: 48.h,
-            child: TweenAnimationBuilder<double>(
-              tween: Tween<double>(begin: 0.0, end: 1.0),
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(_barHeights.length, (index) {
-                    return Expanded(
-                      child: Container(
-                        height: (_barHeights[index] * value).h,
-                        margin: EdgeInsetsDirectional.only(
-                          end: index == _barHeights.length - 1 ? 0 : 4.w,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isDarkMode
-                              ? Color(0xFFFB2C36).withValues(alpha: 0.2)
-                              : Color(0xFFFFE2E2),
-                          borderRadius: BorderRadius.vertical(
-                            top: Radius.circular(4.r),
-                          ),
-                        ),
-                      ),
-                    );
-                  }),
-                );
-              },
-            ),
-          ),
+          // 2. Bars: one per recent reading, the newest one on the end.
+          SizedBox(height: 48.h, child: _buildBars(isDarkMode)),
         ],
       ),
+    );
+  }
+
+  Widget _buildBars(bool isDarkMode) {
+    const slots = CollarMonitorCubit.historySize;
+    final missing = slots - history.length;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: List.generate(slots, (index) {
+        // Slots before the first reading stay empty (null).
+        final dataIndex = index - missing;
+        final double? value = dataIndex < 0 ? null : history[dataIndex];
+        final bool isNewest = index == slots - 1;
+
+        final double height = (value == null || value <= 0)
+            ? _barMinHeight
+            : (value / _barScaleMax * _barMaxHeight).clamp(
+                _barMinHeight,
+                _barMaxHeight,
+              );
+
+        final Color color = isNewest && value != null && value > 0
+            ? const Color(0xFFFB2C36)
+            : (isDarkMode
+                  ? const Color(0xFFFB2C36).withValues(alpha: 0.2)
+                  : const Color(0xFFFFE2E2));
+
+        return Expanded(
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 500),
+            curve: Curves.easeOutCubic,
+            height: height.h,
+            margin: EdgeInsetsDirectional.only(end: index == slots - 1 ? 0 : 4.w),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(4.r)),
+            ),
+          ),
+        );
+      }),
     );
   }
 }

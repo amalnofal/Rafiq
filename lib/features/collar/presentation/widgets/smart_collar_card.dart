@@ -3,17 +3,21 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/core/widgets/smart_image_display.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
+import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
+import 'package:rafiq/features/collar/domain/entities/collar_link.dart';
 import 'package:rafiq/features/collar/presentation/widgets/unlink_button.dart';
 
 class SmartCollarCard extends StatelessWidget {
-  final Map<String, dynamic> collarData;
+  final CollarLink link;
+  final PetEntity pet;
   final VoidCallback onTap;
   final VoidCallback onUnlink;
 
   const SmartCollarCard({
     super.key,
-    required this.collarData,
+    required this.link,
+    required this.pet,
     required this.onTap,
     required this.onUnlink,
   });
@@ -34,7 +38,7 @@ class SmartCollarCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // =====================================
-            // 1. الجزء العلوي (صورة الطوق والبادج)
+            // 1. Top part (collar image and badge)
             // =====================================
             Container(
               height: 150.h,
@@ -51,7 +55,7 @@ class SmartCollarCard extends StatelessWidget {
               ),
               child: Stack(
                 children: [
-                  // بادج "متصل - Connected"
+                  // "Connected" badge
                   Positioned.directional(
                     textDirection: Directionality.of(context),
                     top: 12.h,
@@ -97,7 +101,7 @@ class SmartCollarCard extends StatelessWidget {
             ),
 
             // =====================================
-            // 2. الجزء السفلي (البيانات وزرار الفك)
+            // 2. Bottom part (data and unlink button)
             // =====================================
             Padding(
               padding: EdgeInsets.all(16.w),
@@ -105,7 +109,7 @@ class SmartCollarCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      // --------- بيانات الـ ID (شمال) ---------
+                      // --------- Collar ID (start) ---------
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -115,14 +119,14 @@ class SmartCollarCard extends StatelessWidget {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            collarData['id'] ?? '',
+                            link.collarId,
                             style: Theme.of(context).textTheme.bodyLarge
                                 ?.copyWith(fontWeight: FontWeight.w500),
                           ),
                         ],
                       ),
                       Spacer(),
-                      // --------- بيانات الحيوان (يمين) ---------
+                      // --------- Pet (end) ---------
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -134,7 +138,7 @@ class SmartCollarCard extends StatelessWidget {
                           Row(
                             children: [
                               Text(
-                                collarData['petName'],
+                                pet.name,
                                 style: Theme.of(context).textTheme.bodyLarge
                                     ?.copyWith(fontWeight: FontWeight.w500),
                               ),
@@ -151,27 +155,14 @@ class SmartCollarCard extends StatelessWidget {
                             width: 1.w,
                           ),
                         ),
-                        child: SmartImageDisplay(
-                          path:
-                              (collarData['petImage'] != null &&
-                                  collarData['petImage']
-                                      .toString()
-                                      .trim()
-                                      .isNotEmpty)
-                              ? collarData['petImage']
-                              : "assets/images/pet_placeholder.png",
-                          width: 44.r,
-                          height: 44.r,
-                          radius: 44.r,
-                          iconSize: 16.r,
-                        ),
+                        child: PetImage(imageUrl: pet.imageUrl, size: 44.r),
                       ),
                     ],
                   ),
 
                   SizedBox(height: 20.h),
 
-                  // --------- زرار الفك ---------
+                  // --------- Unlink button ---------
                   UnlinkButton(
                     btnHeight: 45.h,
                     iconSize: 18.sp,

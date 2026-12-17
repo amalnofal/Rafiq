@@ -5,6 +5,7 @@ class CollarMonitorState extends Equatable {
     this.petId,
     this.reading,
     this.isLoading = false,
+    this.heartRateHistory = const [],
     this.readingErrorKey,
     this.diagnosis,
     this.isAiLoading = false,
@@ -21,6 +22,10 @@ class CollarMonitorState extends Equatable {
   /// The first reading is loading and there is nothing to show yet.
   final bool isLoading;
 
+  /// Heart rate of the last readings, oldest first (0 = no signal). The
+  /// heart-rate bars draw it.
+  final List<double> heartRateHistory;
+
   /// The last readings call failed (the old reading, if any, stays).
   final String? readingErrorKey;
 
@@ -34,6 +39,7 @@ class CollarMonitorState extends Equatable {
   CollarMonitorState copyWith({
     CollarReading? reading,
     bool? isLoading,
+    List<double>? heartRateHistory,
     String? readingErrorKey,
     bool clearReadingError = false,
     AiDiagnosis? diagnosis,
@@ -45,6 +51,7 @@ class CollarMonitorState extends Equatable {
     petId: petId,
     reading: reading ?? this.reading,
     isLoading: isLoading ?? this.isLoading,
+    heartRateHistory: heartRateHistory ?? this.heartRateHistory,
     readingErrorKey: clearReadingError
         ? null
         : (readingErrorKey ?? this.readingErrorKey),
@@ -59,6 +66,7 @@ class CollarMonitorState extends Equatable {
     petId,
     reading,
     isLoading,
+    heartRateHistory,
     readingErrorKey,
     diagnosis,
     isAiLoading,

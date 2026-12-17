@@ -3,15 +3,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/widgets/smart_image_display.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
+import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
+import 'package:rafiq/features/collar/domain/entities/collar_link.dart';
 
 class CollarDetailHeader extends StatelessWidget {
-  final Map<String, dynamic> collarData;
+  final CollarLink collar;
+  final PetEntity pet;
+
+  /// Time of the newest reading. Falls back to the time the collar was linked.
+  final DateTime? lastSync;
   final VoidCallback onBackTap;
 
   const CollarDetailHeader({
     super.key,
-    required this.collarData,
+    required this.collar,
+    required this.pet,
+    this.lastSync,
     required this.onBackTap,
   });
 
@@ -19,14 +27,10 @@ class CollarDetailHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    final String rawLastSync = collarData['lastSync']?.toString() ?? '';
-    String displayLastSync = rawLastSync;
-    if (rawLastSync.isNotEmpty) {
-      final parsedDate = DateTime.tryParse(rawLastSync);
-      if (parsedDate != null) {
-        displayLastSync = DateHelper.timeAgo(parsedDate, context);
-      }
-    }
+    final displayLastSync = DateHelper.timeAgo(
+      lastSync ?? collar.linkedAt,
+      context,
+    );
 
     return Container(
       width: double.infinity,
@@ -93,24 +97,14 @@ class CollarDetailHeader extends StatelessWidget {
                       width: 2.w,
                     ),
                   ),
-                  child: SmartImageDisplay(
-                    path:
-                        (collarData['petImage'] != null &&
-                            collarData['petImage'].toString().trim().isNotEmpty)
-                        ? collarData['petImage']
-                        : "assets/images/pet_placeholder.png",
-                    width: 64.r,
-                    height: 64.r,
-                    radius: 64.r,
-                    iconSize: 24.r,
-                  ),
+                  child: PetImage(imageUrl: pet.imageUrl, size: 64.r),
                 ),
                 SizedBox(width: 12.w),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      collarData['petName'],
+                      pet.name,
                       style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onPrimary,
                         fontSize: 18.sp,
@@ -119,7 +113,7 @@ class CollarDetailHeader extends StatelessWidget {
                     ),
                     SizedBox(height: 4.h),
                     Text(
-                      collarData['id'],
+                      collar.collarId,
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(
                           context,

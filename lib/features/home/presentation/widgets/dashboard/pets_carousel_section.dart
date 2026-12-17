@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
-import 'package:rafiq/features/home/presentation/widgets/dashboard/pet_carousel_card.dart'; // 🚀 غيرنا الاستدعاء هنا
+import 'package:rafiq/features/home/presentation/widgets/dashboard/pet_carousel_card.dart';
 
 class PetsCarouselSection extends StatefulWidget {
   final List<PetModel> pets;
@@ -19,8 +19,13 @@ class PetsCarouselSection extends StatefulWidget {
 }
 
 class _PetsCarouselSectionState extends State<PetsCarouselSection> {
-  late PageController _controller;
-  int _currentIndex = 0;
+  late final PageController _controller;
+
+  // Only the arrows listen to the page, so a swipe does not rebuild the cards.
+  final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
+
+  // The last page reported to the parent.
+  int _reportedIndex = 0;
 
   @override
   void initState() {
@@ -31,11 +36,12 @@ class _PetsCarouselSectionState extends State<PetsCarouselSection> {
   @override
   void dispose() {
     _controller.dispose();
+    _currentIndex.dispose();
     super.dispose();
   }
 
   void _nextPage() {
-    if (_currentIndex < widget.pets.length - 1) {
+    if (_currentIndex.value < widget.pets.length - 1) {
       _controller.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -44,7 +50,7 @@ class _PetsCarouselSectionState extends State<PetsCarouselSection> {
   }
 
   void _prevPage() {
-    if (_currentIndex > 0) {
+    if (_currentIndex.value > 0) {
       _controller.previousPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -52,65 +58,83 @@ class _PetsCarouselSectionState extends State<PetsCarouselSection> {
     }
   }
 
+  // The parent rebuilds the whole dashboard when the pet changes, so it is
+  // told only when the swipe has settled, not in the middle of the animation.
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification is! ScrollEndNotification) {
+      return false;
+    }
+    final page = _controller.page?.round();
+    if (page != null && page != _reportedIndex) {
+      _reportedIndex = page;
+      widget.onPageChanged(page);
+    }
+    return false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bool canGoBack = _currentIndex > 0;
-    final bool canGoForward = _currentIndex < widget.pets.length - 1;
     final textDirection = Directionality.of(context);
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOut,
+    return SizedBox(
       height: 220.h,
       width: double.infinity,
       child: Stack(
         alignment: Alignment.topCenter,
         children: [
-          PageView.builder(
-            controller: _controller,
-            itemCount: widget.pets.length,
-            onPageChanged: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-              widget.onPageChanged(index);
-            },
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppDimensions.paddingS,
-                ),
-                child: PetCarouselCard(
-                  pet: widget.pets[index],
-                  currentIndex: index,
-                  totalPets: widget.pets.length,
-                ),
-              );
-            },
+          NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: PageView.builder(
+              controller: _controller,
+              itemCount: widget.pets.length,
+              // Build the next page early, so it is ready when it slides in.
+              allowImplicitScrolling: true,
+              onPageChanged: (index) => _currentIndex.value = index,
+              itemBuilder: (context, index) {
+                return RepaintBoundary(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppDimensions.paddingS,
+                    ),
+                    child: PetCarouselCard(
+                      pet: widget.pets[index],
+                      currentIndex: index,
+                      totalPets: widget.pets.length,
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
 
-          if (widget.pets.length > 1) ...[
-            Positioned.directional(
-              textDirection: textDirection,
-              end: 8.w,
-              top: 90.h,
-              child: _ArrowButton(
-                icon: Icons.arrow_forward_ios_rounded,
-                onTap: _nextPage,
-                isEnabled: canGoForward,
+          if (widget.pets.length > 1)
+            ValueListenableBuilder<int>(
+              valueListenable: _currentIndex,
+              builder: (context, index, _) => Stack(
+                children: [
+                  Positioned.directional(
+                    textDirection: textDirection,
+                    end: 8.w,
+                    top: 90.h,
+                    child: _ArrowButton(
+                      icon: Icons.arrow_forward_ios_rounded,
+                      onTap: _nextPage,
+                      isEnabled: index < widget.pets.length - 1,
+                    ),
+                  ),
+                  Positioned.directional(
+                    textDirection: textDirection,
+                    start: 8.w,
+                    top: 90.h,
+                    child: _ArrowButton(
+                      icon: Icons.arrow_back_ios_rounded,
+                      onTap: _prevPage,
+                      isEnabled: index > 0,
+                    ),
+                  ),
+                ],
               ),
             ),
-            Positioned.directional(
-              textDirection: textDirection,
-              start: 8.w,
-              top: 90.h,
-              child: _ArrowButton(
-                icon: Icons.arrow_back_ios_rounded,
-                onTap: _prevPage,
-                isEnabled: canGoBack,
-              ),
-            ),
-          ],
         ],
       ),
     );
@@ -131,7 +155,7 @@ class _ArrowButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedOpacity(
-      opacity: isEnabled ? 1.0 : 0.0, // إخفاء السهم لو مفيش حيوان بعده
+      opacity: isEnabled ? 1.0 : 0.0, // Hide the arrow when there is no pet after it
       duration: const Duration(milliseconds: 200),
       child: Container(
         width: 36.w,

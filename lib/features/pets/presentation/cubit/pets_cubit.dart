@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart';
 import 'package:rafiq/features/pets/data/models/pet_list_parser.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
@@ -21,30 +21,21 @@ class PetsCubit extends Cubit<PetsState> {
       if (_sameSource(_lastUser, user)) return;
       _apply(user);
     });
+    // A new or removed collar link shows on the pets at once.
+    _linksSubscription = _collarLinks.stream.listen((_) => _apply(_lastUser));
   }
 
   final ProfileCubit _profileCubit;
-  final PetCollarLinksLocalDataSource _collarLinks;
+  final CollarLinksCubit _collarLinks;
   late final StreamSubscription<ProfileState> _subscription;
+  late final StreamSubscription<CollarLinksState> _linksSubscription;
   UserModel? _lastUser;
-
-  /// Shows [collarId] on the pet (local only until Phase 7).
-  void linkCollar(String petId, String collarId) =>
-      _setCollar(petId, collarId);
-
-  void unlinkCollar(String petId) => _setCollar(petId, '');
-
-  void _setCollar(String petId, String collarId) {
-    final pets = [
-      for (final pet in state.pets)
-        pet.id == petId ? pet.copyWith(collarId: collarId) : pet,
-    ];
-    emit(PetsState(pets: pets));
-  }
 
   void _apply(UserModel? user) {
     _lastUser = user;
-    final links = _collarLinks.read();
+    final links = {
+      for (final link in _collarLinks.state.links) link.petId: link.collarId,
+    };
     final pets = [
       for (final pet in parsePets(
         petOwnerDetails: user?.petOwnerDetails,
@@ -65,6 +56,7 @@ class PetsCubit extends Cubit<PetsState> {
   @override
   Future<void> close() {
     _subscription.cancel();
+    _linksSubscription.cancel();
     return super.close();
   }
 }

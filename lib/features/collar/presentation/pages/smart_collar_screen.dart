@@ -1,58 +1,27 @@
-import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
-import 'package:rafiq/core/helper/cache_helper.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/main_header.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
+import 'package:rafiq/features/collar/domain/entities/collar_link.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart';
+import 'package:rafiq/features/collar/presentation/widgets/link_collar_dialog.dart';
 import 'package:rafiq/features/collar/presentation/widgets/smart_collar_card.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
-import 'package:rafiq/features/collar/presentation/widgets/link_collar_dialog.dart';
-import 'collar_detail_screen.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'collar_detail_screen.dart';
 
-class SmartCollarScreen extends StatefulWidget {
+class SmartCollarScreen extends StatelessWidget {
   const SmartCollarScreen({super.key});
 
-  @override
-  State<SmartCollarScreen> createState() => _SmartCollarScreenState();
-}
-
-class _SmartCollarScreenState extends State<SmartCollarScreen> {
-  List<Map<String, dynamic>> _connectedCollars = [];
-
-  @override
-  void initState() {
-    super.initState();
-    _loadSavedCollars();
-  }
-
-  void _loadSavedCollars() {
-    final savedData = CacheHelper.getData(key: 'connected_collars');
-    if (savedData != null) {
-      final List<dynamic> decoded = jsonDecode(savedData);
-      setState(() {
-        _connectedCollars = List<Map<String, dynamic>>.from(decoded);
-      });
-    }
-  }
-
-  void _saveCollarsToLocal() async {
-    await CacheHelper.saveData(
-      key: 'connected_collars',
-      value: jsonEncode(_connectedCollars),
-    );
-  }
-
-  void _showLinkDialog() async {
-    final result = await showDialog<Map<String, dynamic>>(
+  void _showLinkDialog(BuildContext context) {
+    showDialog<void>(
       context: context,
       barrierDismissible: true,
-      builder: (context) => Dialog(
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Theme.of(dialogContext).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24.r),
         ),
@@ -60,45 +29,24 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
         child: const LinkCollarDialog(),
       ),
     );
-
-    if (!mounted) return;
-
-    if (result != null) {
-      final selectedPet = result['pet'] as PetModel;
-      final newCollarId = result['collarId'];
-
-      setState(() {
-        _connectedCollars.add({
-          "id": newCollarId,
-          "petId": selectedPet.id,
-          "petName": selectedPet.name,
-          "petImage": selectedPet.imageUrl ?? "",
-          "lastSync": DateTime.now().toIso8601String(),
-        });
-      });
-
-      // Show the collar on the home dashboard at once.
-      context.read<PetsCubit>().linkCollar(selectedPet.id, newCollarId);
-
-      _saveCollarsToLocal();
-    }
-  }
-
-  void _removeCollar(int index) {
-    final collar = _connectedCollars[index];
-
-    if (collar['petId'] != null) {
-      context.read<PetsCubit>().unlinkCollar(collar['petId'].toString());
-    }
-
-    setState(() {
-      _connectedCollars.removeAt(index);
-    });
-    _saveCollarsToLocal();
   }
 
   @override
   Widget build(BuildContext context) {
+    final links = context.watch<CollarLinksCubit>().state.links;
+    final pets = context.watch<PetsCubit>().state.pets;
+
+    // A link whose pet is gone (deleted) is not shown.
+    final entries = <(CollarLink, PetModel)>[];
+    for (final link in links) {
+      for (final pet in pets) {
+        if (pet.id == link.petId) {
+          entries.add((link, pet));
+          break;
+        }
+      }
+    }
+
     return RafiqScaffold(
       padding: EdgeInsets.zero,
       hasMainBottomNav: true,
@@ -106,15 +54,13 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
         children: [
           MainHeader(
             title: context.l10n.smartCollar,
-            subtitle: context.l10n.connectedCollarsCount(
-              _connectedCollars.length,
-            ),
+            subtitle: context.l10n.connectedCollarsCount(entries.length),
             icon: 'assets/icons/add.svg',
-            onIconTap: _showLinkDialog,
+            onIconTap: () => _showLinkDialog(context),
           ),
 
           Expanded(
-            child: _connectedCollars.isEmpty
+            child: entries.isEmpty
                 ? Center(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -137,20 +83,25 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
                   )
                 : ListView.builder(
                     padding: EdgeInsets.only(top: 8.h, bottom: 16.h),
-                    itemCount: _connectedCollars.length,
+                    itemCount: entries.length,
                     itemBuilder: (context, index) {
+                      final (link, pet) = entries[index];
                       return SmartCollarCard(
-                        collarData: _connectedCollars[index],
+                        link: link,
+                        pet: pet,
                         onUnlink: () {
-                          showDialog(
+                          showDialog<void>(
                             context: context,
-                            builder: (context) => CustomInfoDialog(
-                              title: context.l10n.unlinkCollarConfirmTitle,
-                              description: context.l10n.unlinkCollarConfirmDesc,
-                              confirmBtnText: context.l10n.unlinkBtn,
+                            builder: (dialogContext) => CustomInfoDialog(
+                              title: dialogContext.l10n.unlinkCollarConfirmTitle,
+                              description:
+                                  dialogContext.l10n.unlinkCollarConfirmDesc,
+                              confirmBtnText: dialogContext.l10n.unlinkBtn,
                               onConfirm: () {
-                                Navigator.pop(context);
-                                _removeCollar(index);
+                                Navigator.pop(dialogContext);
+                                context.read<CollarLinksCubit>().unlink(
+                                  link.petId,
+                                );
                               },
                             ),
                           );
@@ -159,9 +110,8 @@ class _SmartCollarScreenState extends State<SmartCollarScreen> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => CollarDetailScreen(
-                                collarData: _connectedCollars[index],
-                              ),
+                              builder: (context) =>
+                                  CollarDetailScreen(collar: link, pet: pet),
                             ),
                           );
                         },

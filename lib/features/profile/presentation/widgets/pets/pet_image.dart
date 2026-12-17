@@ -1,8 +1,8 @@
-import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rafiq/features/pets/presentation/widgets/pet_photo.dart';
 
+/// The round pet picture. It is [PetPhoto] in a circle.
 class PetImage extends StatelessWidget {
   final String? imageUrl;
   final double? size;
@@ -12,50 +12,7 @@ class PetImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double finalSize = size ?? 55.r;
-    final String safeUrl = imageUrl?.trim() ?? '';
-
-    Widget buildImage() {
-      if (safeUrl.isEmpty) {
-        return Image.asset(
-          'assets/images/pet_placeholder.png',
-          fit: BoxFit.cover,
-        );
-      }
-
-      if (safeUrl.startsWith('http') || safeUrl.startsWith('https')) {
-        return CachedNetworkImage(
-          imageUrl: safeUrl,
-          cacheKey: safeUrl.contains('?') ? safeUrl.split('?').first : safeUrl,
-          fit: BoxFit.cover,
-          placeholder: (context, url) => Container(color: Colors.grey[200]),
-          errorWidget: (context, url, error) => Image.asset(
-            'assets/images/pet_placeholder.png',
-            fit: BoxFit.cover,
-          ),
-        );
-      }
-
-      if (safeUrl.startsWith('assets')) {
-        return Image.asset(safeUrl, fit: BoxFit.cover);
-      }
-
-      final file = File(safeUrl);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.cover,
-          errorBuilder: (_, _, _) => Image.asset(
-            'assets/images/pet_placeholder.png',
-            fit: BoxFit.cover,
-          ),
-        );
-      }
-
-      return Image.asset(
-        'assets/images/pet_placeholder.png',
-        fit: BoxFit.cover,
-      );
-    }
+    final pixels = (finalSize * MediaQuery.devicePixelRatioOf(context)).round();
 
     return Container(
       width: finalSize,
@@ -64,7 +21,9 @@ class PetImage extends StatelessWidget {
         shape: BoxShape.circle,
         color: Colors.grey[200],
       ),
-      child: ClipOval(child: buildImage()),
+      child: ClipOval(
+        child: PetPhoto(imageUrl: imageUrl, cacheWidth: pixels),
+      ),
     );
   }
 }

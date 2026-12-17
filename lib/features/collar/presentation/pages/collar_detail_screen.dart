@@ -5,17 +5,24 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
+import 'package:rafiq/features/collar/domain/entities/collar_link.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_section.dart';
 import 'package:rafiq/features/collar/presentation/widgets/collar_detail_header.dart';
+import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/heart_rate_detailed_card.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/location_detailed_card.dart';
 import 'package:rafiq/features/home/presentation/widgets/dashboard/detailed_statistics/temperature_detailed_card.dart';
 
 class CollarDetailScreen extends StatefulWidget {
-  final Map<String, dynamic> collarData;
+  final CollarLink collar;
+  final PetEntity pet;
 
-  const CollarDetailScreen({super.key, required this.collarData});
+  const CollarDetailScreen({
+    super.key,
+    required this.collar,
+    required this.pet,
+  });
 
   @override
   State<CollarDetailScreen> createState() => _CollarDetailScreenState();
@@ -28,7 +35,7 @@ class _CollarDetailScreenState extends State<CollarDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _cubit.start(int.tryParse(widget.collarData['petId'].toString()) ?? 0);
+    _cubit.start(int.tryParse(widget.collar.petId) ?? 0);
   }
 
   @override
@@ -44,15 +51,17 @@ class _CollarDetailScreenState extends State<CollarDetailScreen> {
       body: BlocBuilder<CollarMonitorCubit, CollarMonitorState>(
         bloc: _cubit,
         builder: (context, state) {
-          // Show the time of the newest reading as the sync time.
           final reading = state.reading;
-          final headerData = Map<String, dynamic>.from(widget.collarData);
-          if (reading != null) headerData['lastSync'] = reading.timestamp;
 
           return Column(
             children: [
               CollarDetailHeader(
-                collarData: headerData,
+                collar: widget.collar,
+                pet: widget.pet,
+                // The time of the newest reading is the sync time.
+                lastSync: reading == null
+                    ? null
+                    : DateTime.tryParse(reading.timestamp),
                 onBackTap: () => Navigator.pop(context),
               ),
               Expanded(
@@ -100,10 +109,11 @@ class _CollarDetailScreenState extends State<CollarDetailScreen> {
 
     return Column(
       children: [
-        HeartRateDetailedCard(heartRate: reading?.heartRateBpm.round() ?? 0),
-        TemperatureDetailedCard(
-          temperature: reading?.temperatureCelsius ?? 0.0,
+        HeartRateDetailedCard(
+          heartRate: reading?.validHeartRate?.round(),
+          history: state.heartRateHistory,
         ),
+        TemperatureDetailedCard(temperature: reading?.validTemperature),
         LocationDetailedCard(
           latitude: reading?.latitude ?? 0.0,
           longitude: reading?.longitude ?? 0.0,

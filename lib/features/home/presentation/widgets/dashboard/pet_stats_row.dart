@@ -16,11 +16,14 @@ class PetStatsRow extends StatelessWidget {
     // Local copy so Dart can promote it to non-null.
     final reading = this.reading;
 
-    final String heartRate = reading != null
-        ? reading.heartRateBpm.toString()
+    // "--" until the collar sends a real value.
+    final heartRateValue = reading?.validHeartRate;
+    final temperatureValue = reading?.validTemperature;
+    final String heartRate = heartRateValue != null
+        ? heartRateValue.round().toString()
         : "--";
-    final String temp = reading != null
-        ? reading.temperatureCelsius.toStringAsFixed(1)
+    final String temp = temperatureValue != null
+        ? "${temperatureValue.toStringAsFixed(1)}°"
         : "--";
 
     return CustomContainer(
@@ -34,7 +37,7 @@ class PetStatsRow extends StatelessWidget {
               context: context,
               title: AppLocalizations.of(context)!.temperature,
               iconPath: "assets/icons/temp.svg",
-              value: "$temp°",
+              value: temp,
             ),
             // Divider
             VerticalDivider(

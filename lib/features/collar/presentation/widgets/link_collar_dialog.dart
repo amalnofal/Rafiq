@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:provider/provider.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart'; 
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,11 +21,14 @@ class _LinkCollarDialogState extends State<LinkCollarDialog> {
 
   String? _selectedPetId;
 
-  final String _validCollarId = "RC-100";
+  // Demo check: the API has no pairing endpoint, so linking is local only
+  // and only this serial number is accepted.
+  static const _demoCollarId = 'RC-100';
+
   String? _errorMessage;
 
   void _onLinkTapped() {
-    if (_idController.text.trim() != _validCollarId) {
+    if (_idController.text.trim() != _demoCollarId) {
       setState(() => _errorMessage = context.l10n.invalidCollarIdError);
       return;
     }
@@ -37,7 +40,11 @@ class _LinkCollarDialogState extends State<LinkCollarDialog> {
     final petsList = context.read<PetsCubit>().state.pets;
     final selectedPet = petsList.firstWhere((pet) => pet.id == _selectedPetId);
 
-    Navigator.pop(context, {'collarId': _validCollarId, 'pet': selectedPet});
+    context.read<CollarLinksCubit>().link(
+      petId: selectedPet.id,
+      collarId: _demoCollarId,
+    );
+    Navigator.pop(context);
   }
 
   @override

@@ -7,16 +7,19 @@ import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/stat_card.dart';
 
 class TemperatureDetailedCard extends StatelessWidget {
-  final double temperature;
+  /// Null while the collar has sent no temperature.
+  final double? temperature;
   const TemperatureDetailedCard({super.key, required this.temperature});
 
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    // حالة وهمية لتحديد النص (طبيعي ولا مرتفع)
-    String statusText = temperature > 39.0
-        ? context.l10n.high
-        : (temperature < 37.5 ? context.l10n.low : context.l10n.normal);
+    final value = temperature;
+    final String statusText = value == null
+        ? context.l10n.noDataLabel
+        : (value > 39.0
+              ? context.l10n.high
+              : (value < 37.5 ? context.l10n.low : context.l10n.normal));
 
     return CustomContainer(
       margin: EdgeInsets.all(AppDimensions.paddingS),
@@ -25,7 +28,7 @@ class TemperatureDetailedCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // درجة الحرارة والأيقونة
+              // Value and icon
               Row(
                 children: [
                   CircleIconButton(
@@ -50,7 +53,9 @@ class TemperatureDetailedCard extends StatelessWidget {
                       Row(
                         children: [
                           Text(
-                            "${temperature.toStringAsFixed(1)}°",
+                            value == null
+                                ? "--"
+                                : "${value.toStringAsFixed(1)}°",
                             style: Theme.of(
                               context,
                             ).textTheme.bodyLarge!.copyWith(fontSize: 20.sp),
@@ -67,21 +72,21 @@ class TemperatureDetailedCard extends StatelessWidget {
                 ],
               ),
 
-              // الحالة
+              // Status
               StatCard(title: statusText),
             ],
           ),
 
           SizedBox(height: 12.h),
 
-          // 2. شريط الحرارة
+          // 2. Temperature bar
           _buildTemperatureBar(context),
         ],
       ),
     );
   }
 
-  // دالة صغيرة لبناء شريط الألوان
+  // Builds the color bar
   Widget _buildTemperatureBar(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final textDirection = Directionality.of(context);
@@ -89,13 +94,12 @@ class TemperatureDetailedCard extends StatelessWidget {
     const double minTemp = 36.0;
     const double maxTemp = 41.0;
 
-    // التأكد إذا كان في قراءة حقيقية ولا لسه (0.0)
-    bool hasReading = temperature > 0.0;
+    final value = temperature;
+    final bool hasReading = value != null;
     double percent = 0.0;
 
-    if (hasReading) {
-      percent = (temperature - minTemp) / (maxTemp - minTemp);
-      percent = percent.clamp(0.0, 1.0);
+    if (value != null) {
+      percent = ((value - minTemp) / (maxTemp - minTemp)).clamp(0.0, 1.0);
     }
 
     return Column(
@@ -105,13 +109,13 @@ class TemperatureDetailedCard extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               double maxWidth = constraints.maxWidth;
-              // حساب مكان المؤشر (بنطرح عرض المؤشر عشان ميطلعش بره الشاشة)
+              // Needle position (minus its width so it stays inside)
               double indicatorPosition = percent * (maxWidth - 4.w);
 
               return Stack(
                 alignment: Alignment.center,
                 children: [
-                  // 1. شريط الألوان
+                  // 1. Color bar
                   Container(
                     height: 8.h,
                     width: double.infinity,
@@ -123,16 +127,16 @@ class TemperatureDetailedCard extends StatelessWidget {
                               begin: AlignmentDirectional.centerStart,
                               end: AlignmentDirectional.centerEnd,
                               colors: [
-                                Color(0xFF51A2FF), // أزرق
-                                Color(0xFF05DF72), // أخضر
-                                Color(0xFFFF6467), // أحمر
+                                Color(0xFF51A2FF), // blue
+                                Color(0xFF05DF72), // green
+                                Color(0xFFFF6467), // red
                               ],
                             )
                           : null,
                     ),
                   ),
 
-                  // 2. إبرة المؤشر (تظهر فقط لو في قراءة)
+                  // 2. Needle (only with a reading)
                   if (hasReading)
                     Positioned.directional(
                       textDirection: textDirection,
@@ -160,22 +164,22 @@ class TemperatureDetailedCard extends StatelessWidget {
         ),
         SizedBox(height: 6.h),
 
-        // 3. مسطرة التدرج (Ticks & Scale)
+        // 3. Scale (ticks)
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          // List.generate بتعملنا 6 أرقام (من 36 لـ 41) بينهم مسافات متساوية
+          // 6 numbers (36 to 41) with equal gaps
           children: List.generate(6, (index) {
             int val = 36 + index;
             return Column(
               children: [
-                // علامة المسطرة (الشرطة الصغيرة)
+                // Tick mark
                 Container(
                   width: 1.5.w,
                   height: 4.h,
                   color: Theme.of(context).colorScheme.onTertiary,
                 ),
                 SizedBox(height: 2.h),
-                // الرقم
+                // Number
                 Text("$val°", style: Theme.of(context).textTheme.labelSmall),
               ],
             );

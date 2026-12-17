@@ -18,6 +18,9 @@ class CollarMonitorCubit extends Cubit<CollarMonitorState> {
 
   static const _pollInterval = Duration(seconds: 3);
 
+  /// How many heart-rate values the bars show.
+  static const historySize = 9;
+
   final CollarRepository _repository;
 
   Timer? _timer;
@@ -77,10 +80,16 @@ class CollarMonitorCubit extends Cubit<CollarMonitorState> {
         after: state.reading?.timestamp,
       );
       if (session != _session) return;
+
+      // A null answer (204) or the same time again is not a new reading.
+      final isNew = reading != null && reading.timestamp != state.reading?.timestamp;
       emit(
         state.copyWith(
           reading: reading,
           isLoading: false,
+          heartRateHistory: isNew
+              ? _withNewest(state.heartRateHistory, reading.heartRateBpm ?? 0)
+              : null,
           clearReadingError: true,
         ),
       );
@@ -90,6 +99,13 @@ class CollarMonitorCubit extends Cubit<CollarMonitorState> {
     } finally {
       if (session == _session) _fetching = false;
     }
+  }
+
+  List<double> _withNewest(List<double> history, double value) {
+    final all = [...history, value];
+    return all.length > historySize
+        ? all.sublist(all.length - historySize)
+        : all;
   }
 
   Future<void> loadDiagnosis() async {

@@ -51,11 +51,12 @@ import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
+import 'package:rafiq/features/collar/data/datasources/collar_links_local_data_source.dart';
 import 'package:rafiq/features/collar/data/datasources/collar_remote_data_source.dart';
 import 'package:rafiq/features/collar/data/repositories/collar_repository_impl.dart';
 import 'package:rafiq/features/collar/domain/repositories/collar_repository.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
-import 'package:rafiq/features/pets/data/datasources/pet_collar_links_local_data_source.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
 import 'package:rafiq/features/clinics/data/datasources/appointment_local_data_source.dart';
@@ -129,7 +130,8 @@ Future<void> setupServiceLocator({
   getIt.registerLazySingleton(() => ProfileImagesCubit(getIt(), getIt()));
 
   getIt.registerLazySingleton(() => PetRemoteDataSource(getIt<Dio>()));
-  getIt.registerLazySingleton(() => PetCollarLinksLocalDataSource());
+  getIt.registerLazySingleton(() => CollarLinksLocalDataSource());
+  getIt.registerLazySingleton(() => CollarLinksCubit(getIt()));
   getIt.registerLazySingleton<PetRepository>(
     () => PetRepositoryImpl(getIt()),
   );
@@ -265,5 +267,6 @@ Future<void> _clearLocalSession() async {
   getIt<AppointmentsCubit>().clear();
   getIt<CartCubit>().clear();
   getIt<CommunityCubit>().clear();
+  getIt<CollarLinksCubit>().clear();
   await getIt<ConversationsCubit>().clear();
 }

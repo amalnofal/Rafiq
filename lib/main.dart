@@ -24,6 +24,7 @@ import 'package:rafiq/features/auth/presentation/widgets/session_expired_dialog.
 import 'package:rafiq/features/chat/presentation/cubit/conversations_cubit.dart';
 import 'package:rafiq/features/chat/presentation/screens/conversations_screen.dart';
 import 'package:rafiq/features/clinics/presentation/pages/clinics_screen.dart';
+import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart';
 import 'package:rafiq/features/collar/presentation/pages/smart_collar_screen.dart';
 import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/pages/community_screen.dart';
@@ -96,6 +97,7 @@ void main() async {
         BlocProvider.value(value: getIt<ProfileCubit>()),
         BlocProvider.value(value: getIt<ProfileImagesCubit>()),
         BlocProvider.value(value: getIt<PetActionsCubit>()),
+        BlocProvider.value(value: getIt<CollarLinksCubit>()),
         BlocProvider.value(value: getIt<PetsCubit>()),
         BlocProvider.value(value: getIt<ClinicActionsCubit>()),
         BlocProvider.value(value: getIt<MyClinicsCubit>()),

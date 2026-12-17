@@ -1,9 +1,8 @@
-import 'dart:io';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/features/pets/data/models/pet_model.dart';
+import 'package:rafiq/features/pets/presentation/widgets/pet_photo.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
 
@@ -19,22 +18,6 @@ class PetCarouselCard extends StatelessWidget {
   final int currentIndex;
   final int totalPets;
 
-  ImageProvider _getPetImage(String? path) {
-    if (path == null || path.isEmpty) {
-      return const AssetImage("assets/images/pet_placeholder.png");
-    }
-    if (path.startsWith('http') || path.startsWith('https')) {
-      return CachedNetworkImageProvider(
-        path,
-        cacheKey: path.contains('?') ? path.split('?').first : path,
-      );
-    }
-    if (path.startsWith('assets')) {
-      return AssetImage(path);
-    }
-    return FileImage(File(path));
-  }
-
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -49,19 +32,15 @@ class PetCarouselCard extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image(
-              image: _getPetImage(pet.imageUrl),
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Image.asset(
-                  "assets/images/pet_placeholder.png",
-                  fit: BoxFit.cover,
-                );
-              },
+            child: PetPhoto(
+              imageUrl: pet.imageUrl,
+              cacheWidth: (MediaQuery.sizeOf(context).width *
+                      MediaQuery.devicePixelRatioOf(context))
+                  .round(),
             ),
           ),
 
-          // عداد الحيوانات
+          // Pet counter
           if (totalPets > 1)
             Positioned(
               top: AppDimensions.paddingM,
