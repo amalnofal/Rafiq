@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -17,7 +18,6 @@ import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/profile/presentation/cubit/public_profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/all_posts_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/profile_header_card.dart';
@@ -225,7 +225,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               } else {
                                 showSnackBar(
                                   context,
-                                  imageUploadErrorMessage(context, errorKey),
+                                  errorMessage(context, errorKey),
                                   isError: true,
                                 );
                               }

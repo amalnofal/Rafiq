@@ -1,11 +1,11 @@
 import 'dart:io';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_input.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
-import 'package:rafiq/features/clinics/presentation/cubit/clinic_error_key.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 part 'clinic_actions_state.dart';
@@ -41,7 +41,7 @@ class ClinicActionsCubit extends Cubit<ClinicActionsState> {
       }
     } catch (e) {
       _setBusy(false);
-      return clinicErrorKey(e);
+      return errorKeyOf(e);
     }
     await _profileCubit.refresh();
     _setBusy(false);
@@ -56,7 +56,7 @@ class ClinicActionsCubit extends Cubit<ClinicActionsState> {
       await _repository.deleteClinic(clinicId);
     } catch (e) {
       _setBusy(false);
-      return clinicErrorKey(e);
+      return errorKeyOf(e);
     }
     final photos = {...state.localPhotos}..remove(clinicId);
     emit(ClinicActionsState(localPhotos: photos));
@@ -73,7 +73,7 @@ class ClinicActionsCubit extends Cubit<ClinicActionsState> {
       await _repository.uploadClinicPhoto(clinicId, photo);
     } catch (e) {
       _setPhoto(clinicId, null);
-      return clinicErrorKey(e);
+      return errorKeyOf(e);
     }
     await _profileCubit.refresh();
     return null;

@@ -4,7 +4,6 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/settings/domain/repositories/privacy_repository.dart';
 import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/widgets/setting_choice_tile.dart';
@@ -60,10 +59,9 @@ class AccountSection extends StatelessWidget {
                       MaterialPageRoute(
                         // Created per visit, so it reloads and resets each time.
                         builder: (_) => BlocProvider(
-                          create: (_) => PrivacySettingsCubit(
-                            repository: getIt<PrivacyRepository>(),
-                            settingsCubit: settingsCubit,
-                            userId: userId,
+                          create: (_) => getIt<PrivacySettingsCubit>(
+                            param1: settingsCubit,
+                            param2: userId,
                           )..load(),
                           child: const PrivacySecurity(),
                         ),

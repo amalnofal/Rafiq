@@ -45,6 +45,7 @@ import 'package:rafiq/features/settings/domain/repositories/privacy_repository.d
 import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/delete_account_cubit.dart';
+import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/features/pets/data/datasources/pet_remote_data_source.dart';
 import 'package:rafiq/features/pets/data/repositories/pet_repository_impl.dart';
@@ -222,6 +223,13 @@ Future<void> setupServiceLocator({
   );
   getIt.registerFactory(
     () => AccountInfoCubit(repository: getIt(), profileCubit: getIt()),
+  );
+  getIt.registerFactoryParam<PrivacySettingsCubit, SettingsCubit, String>(
+    (settingsCubit, userId) => PrivacySettingsCubit(
+      repository: getIt(),
+      settingsCubit: settingsCubit,
+      userId: userId,
+    ),
   );
   getIt.registerFactory(() => ChangePasswordCubit(getIt()));
   getIt.registerFactory(() => UserSearchCubit(getIt()));

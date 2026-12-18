@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -20,7 +21,6 @@ import 'package:rafiq/features/community/presentation/widgets/post_user_header.d
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PostItem extends StatefulWidget {
   final UserEntity author;
@@ -101,7 +101,7 @@ class _PostItemState extends State<PostItem> {
                 } else {
                   showSnackBar(
                     context,
-                    imageUploadErrorMessage(context, errorKey),
+                    errorMessage(context, errorKey),
                     isError: true,
                   );
                 }

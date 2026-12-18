@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -9,7 +10,6 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/store/domain/entities/order_entity.dart';
 import 'package:rafiq/features/store/presentation/cubit/orders_cubit.dart';
 import 'package:rafiq/features/store/presentation/widgets/order_card.dart';
@@ -69,7 +69,7 @@ class _OrdersViewState extends State<_OrdersView> {
     } else {
       showSnackBar(
         context,
-        imageUploadErrorMessage(context, errorKey),
+        errorMessage(context, errorKey),
         isError: true,
       );
     }

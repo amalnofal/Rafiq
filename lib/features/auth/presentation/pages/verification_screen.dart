@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -133,19 +134,11 @@ class VerificationScreenState extends State<VerificationScreen> {
             isError: false,
           );
         } else if (state is ForgetPasswordFailure) {
-          final lang = AppLocalizations.of(context)!;
-          
-          // Pick one message based on the error type.
-          String errorMessage;
-          if (state.errMessage == 'invalidCode') {
-            errorMessage = lang.invalidCode;
-          } else if (state.errMessage == 'connectionError') {
-            errorMessage = lang.connectionError;
-          } else {
-            errorMessage = lang.unexpectedError;
-          }
-
-          showSnackBar(context, errorMessage, isError: true);
+          showSnackBar(
+            context,
+            errorMessage(context, state.errMessage),
+            isError: true,
+          );
         }
       },
       builder: (context, state) {

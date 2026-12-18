@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/domain/repositories/appointment_repository.dart';
 import 'package:rafiq/features/clinics/domain/usecases/check_appointment_conflict.dart';
-import 'package:rafiq/features/clinics/presentation/cubit/clinic_error_key.dart';
 
 part 'appointments_state.dart';
 
@@ -37,7 +37,7 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
       emit(
         AppointmentsState(
           appointments: state.appointments,
-          errorKey: state.appointments.isEmpty ? clinicErrorKey(e) : null,
+          errorKey: state.appointments.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }
@@ -54,7 +54,7 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     try {
       await _repository.delete(id);
     } catch (e) {
-      return clinicErrorKey(e);
+      return errorKeyOf(e);
     }
     emit(
       AppointmentsState(
@@ -104,7 +104,7 @@ class AppointmentsCubit extends Cubit<AppointmentsState> {
     try {
       await action();
     } catch (e) {
-      return clinicErrorKey(e);
+      return errorKeyOf(e);
     }
     await load();
     return null;

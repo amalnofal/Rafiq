@@ -75,7 +75,10 @@ class ChatRealtimeDataSource {
     _hub = null;
     try {
       await hub?.stop();
-    } catch (_) {}
+    } catch (e) {
+      // Already closed or never connected: nothing to clean up.
+      log('SignalR stop failed: $e', name: 'ChatRealtime');
+    }
   }
 
   /// Throws if the connection is not open.

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/domain/repositories/clinic_repository.dart';
-import 'package:rafiq/features/clinics/presentation/cubit/clinic_error_key.dart';
 
 part 'clinics_state.dart';
 
@@ -31,7 +31,7 @@ class ClinicsCubit extends Cubit<ClinicsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.clinics.isEmpty ? clinicErrorKey(e) : null,
+          errorKey: state.clinics.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }

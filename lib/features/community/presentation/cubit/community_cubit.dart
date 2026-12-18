@@ -1,11 +1,11 @@
 import 'dart:io';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/domain/repositories/post_repository.dart';
-import 'package:rafiq/features/community/presentation/cubit/community_error_key.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 
 part 'community_state.dart';
@@ -67,7 +67,7 @@ class CommunityCubit extends Cubit<CommunityState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.posts.isEmpty ? communityErrorKey(e) : null,
+          errorKey: state.posts.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }
@@ -185,7 +185,7 @@ class CommunityCubit extends Cubit<CommunityState> {
       _applyUpdate(updated.copyWith(categories: categories));
       return null;
     } catch (e) {
-      return communityErrorKey(e);
+      return errorKeyOf(e);
     } finally {
       emit(state.copyWith(isBusy: false));
     }
@@ -203,7 +203,7 @@ class CommunityCubit extends Cubit<CommunityState> {
       _profile.removePost(post.id);
       return null;
     } catch (e) {
-      return communityErrorKey(e);
+      return errorKeyOf(e);
     } finally {
       emit(state.copyWith(isBusy: false));
     }

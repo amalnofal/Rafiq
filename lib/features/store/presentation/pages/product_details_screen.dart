@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/di/service_locator.dart';
@@ -11,7 +12,6 @@ import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/features/store/presentation/cubit/product_details_cubit.dart';
-import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/features/store/presentation/widgets/quantity_counter.dart';
 
 /// Opens with [productId]. Pass [product] when you already have it, so it
@@ -144,7 +144,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                           } else {
                             showSnackBar(
                               context,
-                              cartErrorMessage(context, errorKey),
+                              errorMessage(context, errorKey),
                               isError: true,
                             );
                           }

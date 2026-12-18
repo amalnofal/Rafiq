@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/store/domain/entities/cart_entity.dart';
 import 'package:rafiq/features/store/domain/repositories/cart_repository.dart';
-import 'package:rafiq/features/store/presentation/cubit/store_error_key.dart';
 
 part 'cart_state.dart';
 
@@ -26,7 +26,7 @@ class CartCubit extends Cubit<CartState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.cart == null ? storeErrorKey(e) : null,
+          errorKey: state.cart == null ? errorKeyOf(e) : null,
         ),
       );
     }
@@ -86,7 +86,7 @@ class CartCubit extends Cubit<CartState> {
     } catch (e) {
       emit(state.copyWith(isBusy: false));
       // The server answers 400 when the stock is not enough.
-      return e is BadRequestFailure ? 'quantityNotAvailable' : storeErrorKey(e);
+      return e is BadRequestFailure ? 'quantityNotAvailable' : errorKeyOf(e);
     }
   }
 

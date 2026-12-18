@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,7 +12,6 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class ClinicRatingCard extends StatelessWidget {
   final ClinicEntity clinic;
@@ -165,7 +165,7 @@ class ClinicRatingCard extends StatelessWidget {
                             if (errorKey != null && context.mounted) {
                               showSnackBar(
                                 context,
-                                imageUploadErrorMessage(context, errorKey),
+                                errorMessage(context, errorKey),
                                 isError: true,
                               );
                             }

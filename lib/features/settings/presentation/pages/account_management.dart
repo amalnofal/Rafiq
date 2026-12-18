@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/di/service_locator.dart';
@@ -8,7 +9,6 @@ import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_info_cubit.dart';
-import 'package:rafiq/features/settings/presentation/error_message.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/danger_zone.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/personal_info.dart';
 import 'package:rafiq/features/settings/presentation/sections/acc_manage_sections/save_button.dart';
@@ -63,7 +63,7 @@ class _AccountManagementViewState extends State<_AccountManagementView> {
       // The network layer already shows a message for connection errors.
       showSnackBar(
         context,
-        settingsErrorMessage(context, state.saveErrorKey),
+        errorMessage(context, state.saveErrorKey),
         isError: true,
       );
     }

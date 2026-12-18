@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -12,7 +13,6 @@ import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/add_clinic_screen.dart';
 import 'package:rafiq/features/profile/presentation/widgets/clinics/vet_clinic_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/empty_state_card.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ClinicsSection extends StatefulWidget {
@@ -44,7 +44,7 @@ class _ClinicsSectionState extends State<ClinicsSection> {
       context,
       errorKey == null
           ? AppLocalizations.of(context)!.deleteClinicSuccess
-          : imageUploadErrorMessage(context, errorKey),
+          : errorMessage(context, errorKey),
       isError: errorKey != null,
     );
   }

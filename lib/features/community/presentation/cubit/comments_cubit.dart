@@ -1,9 +1,10 @@
+import 'dart:developer';
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/community/domain/repositories/comment_repository.dart';
 import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
-import 'package:rafiq/features/community/presentation/cubit/community_error_key.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 
 part 'comments_state.dart';
@@ -51,7 +52,7 @@ class CommentsCubit extends Cubit<CommentsState> {
           comments: cached,
           isLoading: false,
           hasMore: false,
-          errorKey: cached.isEmpty ? communityErrorKey(e) : null,
+          errorKey: cached.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }
@@ -107,7 +108,7 @@ class CommentsCubit extends Cubit<CommentsState> {
           comments: state.comments.where((c) => c.id != temp.id).toList(),
         ),
       );
-      return communityErrorKey(e);
+      return errorKeyOf(e);
     }
   }
 
@@ -117,7 +118,7 @@ class CommentsCubit extends Cubit<CommentsState> {
       _replace(comment.id, comment.copyWith(content: text, isEdited: true));
       return null;
     } catch (e) {
-      return communityErrorKey(e);
+      return errorKeyOf(e);
     }
   }
 
@@ -132,7 +133,7 @@ class CommentsCubit extends Cubit<CommentsState> {
       _community.adjustCommentCount(postId, -1);
       return null;
     } catch (e) {
-      return communityErrorKey(e);
+      return errorKeyOf(e);
     }
   }
 
@@ -155,6 +156,9 @@ class CommentsCubit extends Cubit<CommentsState> {
           hasMore: fetched.length >= _pageSize,
         ),
       );
-    } catch (_) {}
+    } catch (e) {
+      // Not shown to the user: the list on screen is still fine.
+      log('[CommentsCubit]: refreshing the comments failed: $e');
+    }
   }
 }

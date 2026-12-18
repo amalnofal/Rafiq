@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'package:dio/dio.dart';
 import 'package:rafiq/core/network/dio_client.dart';
 import 'package:rafiq/core/storage/token_storage.dart';
@@ -63,6 +64,9 @@ class AuthRepositoryImpl implements AuthRepository {
     if (refresh == null || refresh.isEmpty) return;
     try {
       await _remote.revokeToken(refresh).timeout(const Duration(seconds: 5));
-    } catch (_) {} // best effort
+    } catch (e) {
+      // Logout goes on even if the server call fails (for example offline).
+      log('[AuthRepository]: revoking the token failed: $e');
+    }
   }
 }

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_card.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 /// The AI part of the collar screens: the diagnosis, or why there is none yet.
 class AiDiagnosisSection extends StatelessWidget {
@@ -32,7 +32,7 @@ class AiDiagnosisSection extends StatelessWidget {
       return Padding(
         padding: EdgeInsets.all(20.r),
         child: Text(
-          imageUploadErrorMessage(context, errorKey),
+          errorMessage(context, errorKey),
           style: const TextStyle(color: Colors.red),
           textAlign: TextAlign.center,
         ),

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -11,7 +12,6 @@ import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/features/chat/presentation/widgets/chat_bubble.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import '../cubit/chat_messages_cubit.dart';
 import '../widgets/chat_shimmer_loading.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
@@ -64,7 +64,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
     if (errorKey != null && mounted) {
       showSnackBar(
         context,
-        imageUploadErrorMessage(context, errorKey),
+        errorMessage(context, errorKey),
         isError: true,
       );
     }

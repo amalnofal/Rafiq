@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/domain/entities/product_input.dart';
 import 'package:rafiq/features/store/domain/repositories/product_repository.dart';
-import 'package:rafiq/features/store/presentation/cubit/store_error_key.dart';
 
 part 'products_state.dart';
 
@@ -67,7 +67,7 @@ class ProductsCubit extends Cubit<ProductsState> {
       }
     } catch (e) {
       emit(state.copyWith(isBusy: false));
-      return storeErrorKey(e);
+      return errorKeyOf(e);
     }
     emit(state.copyWith(isBusy: false));
     await _loadFirstPage(state.query);
@@ -82,7 +82,7 @@ class ProductsCubit extends Cubit<ProductsState> {
       await _repository.deleteProduct(productId);
     } catch (e) {
       emit(state.copyWith(isBusy: false));
-      return storeErrorKey(e);
+      return errorKeyOf(e);
     }
     emit(
       state.copyWith(
@@ -123,7 +123,7 @@ class ProductsCubit extends Cubit<ProductsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.products.isEmpty ? storeErrorKey(e) : null,
+          errorKey: state.products.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }

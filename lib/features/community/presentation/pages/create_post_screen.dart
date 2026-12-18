@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +17,6 @@ import 'package:rafiq/features/community/presentation/widgets/post_tips_card.dar
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class CreatePostScreen extends StatefulWidget {
@@ -87,7 +87,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
       } else {
         showSnackBar(
           context,
-          imageUploadErrorMessage(context, errorKey),
+          errorMessage(context, errorKey),
           isError: true,
         );
       }

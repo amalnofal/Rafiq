@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -11,7 +12,6 @@ import 'package:rafiq/features/auth/presentation/widgets/password_field.dart';
 import 'package:rafiq/core/widgets/password_rules.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_action_state.dart';
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
-import 'package:rafiq/features/settings/presentation/error_message.dart';
 
 class ChangePasswordSheet extends StatefulWidget {
   const ChangePasswordSheet({super.key});
@@ -54,7 +54,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
       if (state.errorKey == 'connectionError') return;
       showSnackBar(
         context,
-        settingsErrorMessage(context, state.errorKey),
+        errorMessage(context, state.errorKey),
         isError: true,
       );
     }

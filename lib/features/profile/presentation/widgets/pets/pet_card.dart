@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -13,7 +14,6 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.d
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_profile_cubit.dart';
 
@@ -119,7 +119,7 @@ class PetCard extends StatelessWidget {
                                 } else {
                                   showSnackBar(
                                     context,
-                                    imageUploadErrorMessage(context, errorKey),
+                                    errorMessage(context, errorKey),
                                     isError: true,
                                   );
                                 }

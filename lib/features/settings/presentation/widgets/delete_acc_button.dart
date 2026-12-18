@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -9,7 +10,6 @@ import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/settings/presentation/widgets/confirm_delete_dialog.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_action_state.dart';
 import 'package:rafiq/features/settings/presentation/cubit/delete_account_cubit.dart';
-import 'package:rafiq/features/settings/presentation/error_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class DeleteAccButton extends StatelessWidget {
@@ -45,7 +45,7 @@ class DeleteAccButton extends StatelessWidget {
         if (errorKey != 'connectionError') {
           showSnackBar(
             context,
-            settingsErrorMessage(context, errorKey),
+            errorMessage(context, errorKey),
             isError: true,
           );
         }

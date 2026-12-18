@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -97,14 +98,11 @@ class _ForgetPassState extends State<ForgetPass> {
             if (mounted) _checkCooldown();
           });
         } else if (state is ForgetPasswordFailure) {
-          if (state.errMessage == "userNotFound" ||
-              state.errMessage == "connectionError") {
-            final lang = AppLocalizations.of(context)!;
-            String message = state.errMessage == "userNotFound"
-                ? lang.userNotFound
-                : lang.connectionError;
-            showSnackBar(context, message, isError: true);
-          }
+          showSnackBar(
+            context,
+            errorMessage(context, state.errMessage),
+            isError: true,
+          );
         }
       },
       child: BlocBuilder<ForgetPasswordCubit, ForgetPasswordState>(

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -86,14 +87,10 @@ class _InterestsScreenState extends State<InterestsScreen> {
             (route) => false,
           );
         } else if (state is RegisterFailure) {
-          final l10n = AppLocalizations.of(context)!;
-          // A server message (bad request) is shown as it is.
-          final message = switch (state.errorMessage) {
-            'connectionError' => l10n.connectionError,
-            'unexpectedError' => l10n.unexpectedError,
-            'registrationFailed' => l10n.registrationFailed,
-            final other => other,
-          };
+          // An unknown key is the server text of a bad request: show it.
+          final message =
+              knownErrorMessage(context, state.errorMessage) ??
+              state.errorMessage;
           showSnackBar(context, message, isError: true);
         }
       },

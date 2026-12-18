@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/store/domain/entities/order_entity.dart';
 import 'package:rafiq/features/store/domain/repositories/order_repository.dart';
-import 'package:rafiq/features/store/presentation/cubit/store_error_key.dart';
 
 part 'orders_state.dart';
 
@@ -43,7 +43,7 @@ class OrdersCubit extends Cubit<OrdersState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.orders.isEmpty ? storeErrorKey(e) : null,
+          errorKey: state.orders.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }
@@ -81,7 +81,7 @@ class OrdersCubit extends Cubit<OrdersState> {
       await call();
     } catch (e) {
       emit(state.copyWith(isBusy: false));
-      return storeErrorKey(e);
+      return errorKeyOf(e);
     }
     emit(
       state.copyWith(

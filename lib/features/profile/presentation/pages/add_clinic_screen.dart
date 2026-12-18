@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -12,7 +13,6 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/clinics/clinic_schedule_section.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class AddClinicScreen extends StatefulWidget {
@@ -268,7 +268,7 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
       setState(() => _isLoading = false);
       showSnackBar(
         context,
-        imageUploadErrorMessage(context, errorKey),
+        errorMessage(context, errorKey),
         isError: true,
       );
     }

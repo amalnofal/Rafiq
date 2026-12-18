@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
@@ -8,7 +9,6 @@ import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/widgets/email_field.dart';
 import 'package:rafiq/features/auth/presentation/widgets/next_button.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class Step2Contact extends StatefulWidget {
@@ -53,7 +53,7 @@ class _Step2ContactState extends State<Step2Contact> {
         } else if (state is EmailCheckFailure) {
           showSnackBar(
             context,
-            imageUploadErrorMessage(context, state.errorKey),
+            errorMessage(context, state.errorKey),
             isError: true,
           );
         }

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,7 +16,6 @@ import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_it
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/empty_comments_view.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   const CommentsBottomSheet({super.key});
@@ -44,7 +44,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
   void _showError(String errorKey) {
     showSnackBar(
       context,
-      imageUploadErrorMessage(context, errorKey),
+      errorMessage(context, errorKey),
       isError: true,
     );
   }

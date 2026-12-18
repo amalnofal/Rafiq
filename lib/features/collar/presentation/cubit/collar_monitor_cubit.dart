@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -6,7 +7,6 @@ import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/collar/domain/entities/ai_diagnosis.dart';
 import 'package:rafiq/features/collar/domain/entities/collar_reading.dart';
 import 'package:rafiq/features/collar/domain/repositories/collar_repository.dart';
-import 'package:rafiq/features/collar/presentation/cubit/collar_error_key.dart';
 
 part 'collar_monitor_state.dart';
 
@@ -95,7 +95,7 @@ class CollarMonitorCubit extends Cubit<CollarMonitorState> {
       );
     } catch (e) {
       if (session != _session) return;
-      emit(state.copyWith(isLoading: false, readingErrorKey: collarErrorKey(e)));
+      emit(state.copyWith(isLoading: false, readingErrorKey: errorKeyOf(e)));
     } finally {
       if (session == _session) _fetching = false;
     }
@@ -139,7 +139,7 @@ class CollarMonitorCubit extends Cubit<CollarMonitorState> {
       emit(state.copyWith(isAiLoading: false, aiCollecting: true));
     } catch (e) {
       if (session != _session) return;
-      emit(state.copyWith(isAiLoading: false, aiErrorKey: collarErrorKey(e)));
+      emit(state.copyWith(isAiLoading: false, aiErrorKey: errorKeyOf(e)));
     }
   }
 

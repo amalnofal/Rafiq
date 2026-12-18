@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -47,7 +48,7 @@ class PetActionsCubit extends Cubit<PetActionsState> {
       }
     } catch (e) {
       emit(const PetActionsState());
-      return PetSaveResult(saved: false, errorKey: _errorKey(e));
+      return PetSaveResult(saved: false, errorKey: errorKeyOf(e));
     }
 
     // The pet is saved from here on, so a photo failure is only a warning.
@@ -71,7 +72,7 @@ class PetActionsCubit extends Cubit<PetActionsState> {
     try {
       await _repository.uploadPhoto(petId, photo);
     } catch (e) {
-      return e is BadRequestFailure ? 'imageUpdateFailed' : _errorKey(e);
+      return e is BadRequestFailure ? 'imageUpdateFailed' : errorKeyOf(e);
     }
     await _profileCubit.refresh();
     return null;
@@ -85,19 +86,13 @@ class PetActionsCubit extends Cubit<PetActionsState> {
       await _repository.deletePet(petId);
     } catch (e) {
       emit(const PetActionsState());
-      return _errorKey(e);
+      return errorKeyOf(e);
     }
     await _profileCubit.refresh();
     emit(const PetActionsState());
     return null;
   }
 
-  String _errorKey(Object e) => switch (e) {
-    NetworkFailure() => 'connectionError',
-    UnauthorizedFailure() => 'sessionExpired',
-    ServerFailure() => 'serverError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

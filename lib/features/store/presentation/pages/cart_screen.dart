@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,7 +11,6 @@ import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/store/domain/entities/cart_entity.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
-import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/features/store/presentation/pages/delivery_info_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/cart_item_card.dart';
 
@@ -69,7 +69,7 @@ class _CartScreenState extends State<CartScreen> {
   // Shows the success text (when given) or the error message.
   void _showResult(String? errorKey, String? successText) {
     if (errorKey != null) {
-      showSnackBar(context, cartErrorMessage(context, errorKey), isError: true);
+      showSnackBar(context, errorMessage(context, errorKey), isError: true);
     } else if (successText != null) {
       showSnackBar(context, successText);
     }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -12,7 +13,6 @@ import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/core/widgets/image_upload_card.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/domain/entities/product_input.dart';
 import 'package:rafiq/features/store/presentation/cubit/products_cubit.dart';
@@ -86,7 +86,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
     } else {
       showSnackBar(
         context,
-        imageUploadErrorMessage(context, errorKey),
+        errorMessage(context, errorKey),
         isError: true,
       );
     }

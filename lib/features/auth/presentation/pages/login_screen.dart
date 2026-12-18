@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -67,25 +68,9 @@ class _LoginScreenState extends State<LoginScreen> {
             );
           }
         } else if (state is LoginFailure) {
-          String getLocalizedMessage(String key) {
-            final lang = AppLocalizations.of(context)!;
-            switch (key) {
-              case 'wrongCredentials':
-                return lang.wrongCredentials;
-              case 'userNotFound':
-                return lang.userNotFound;
-              case 'connectionError':
-                return lang.connectionError;
-              case 'unexpectedError':
-                return lang.unexpectedError;
-              default:
-                return key;
-            }
-          }
-
           showSnackBar(
             context,
-            getLocalizedMessage(state.errMessage),
+            errorMessage(context, state.errMessage),
             isError: true,
           );
         }

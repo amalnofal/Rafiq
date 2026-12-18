@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
-import 'package:rafiq/features/store/presentation/widgets/cart_error_message.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
@@ -204,7 +204,7 @@ class _DeliveryInfoScreenState extends State<DeliveryInfoScreen> {
                             } else {
                               showSnackBar(
                                 context,
-                                cartErrorMessage(context, errorKey),
+                                errorMessage(context, errorKey),
                                 isError: true,
                               );
                             }

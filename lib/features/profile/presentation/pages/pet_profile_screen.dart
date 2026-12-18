@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -20,7 +21,6 @@ import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.d
 import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class PetProfileScreen extends StatefulWidget {
   final PetEntity pet;
@@ -169,7 +169,7 @@ class _PetProfileScreenState extends State<PetProfileScreen> {
                                                           );
                                                           showSnackBar(
                                                             context,
-                                                            imageUploadErrorMessage(
+                                                            errorMessage(
                                                               context,
                                                               errorKey,
                                                             ),

@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/auth/domain/repositories/auth_repository.dart';
@@ -17,17 +18,16 @@ class LoginCubit extends Cubit<LoginState> {
       await _authRepository.login(email: email, password: password);
       emit(LoginSuccess());
     } on Failure catch (f) {
-      emit(LoginFailure(errMessage: _errorKey(f)));
+      emit(LoginFailure(errMessage: _loginErrorKey(f)));
     } catch (e) {
       log("Login failed: $e");
       emit(LoginFailure(errMessage: "unexpectedError"));
     }
   }
 
-  String _errorKey(Failure f) => switch (f) {
+  String _loginErrorKey(Failure f) => switch (f) {
     BadRequestFailure() || UnauthorizedFailure() => 'wrongCredentials',
     NotFoundFailure() => 'userNotFound',
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
+    _ => errorKeyOf(f),
   };
 }

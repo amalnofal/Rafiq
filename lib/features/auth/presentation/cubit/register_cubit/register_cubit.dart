@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/auth/domain/entities/register_params.dart';
@@ -35,20 +36,15 @@ class RegisterCubit extends Cubit<RegisterState> {
             : EmailAvailable(),
       );
     } on Failure catch (f) {
-      emit(EmailCheckFailure(errorKey: _emailKey(f)));
+      emit(EmailCheckFailure(errorKey: errorKeyOf(f)));
     } catch (_) {
       emit(const EmailCheckFailure(errorKey: 'unexpectedError'));
     }
   }
 
+  // A bad request carries the server text, which is shown as it is.
   String _registerKey(Failure f) => switch (f) {
-    NetworkFailure() => 'connectionError',
     BadRequestFailure(:final message) => message ?? 'registrationFailed',
-    _ => 'unexpectedError',
-  };
-
-  String _emailKey(Failure f) => switch (f) {
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
+    _ => errorKeyOf(f),
   };
 }

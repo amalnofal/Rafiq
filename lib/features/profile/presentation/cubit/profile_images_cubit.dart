@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -54,11 +55,8 @@ class ProfileImagesCubit extends Cubit<ProfileImagesState> {
   void clear() => emit(const ProfileImagesState());
 
   String _errorKey(Object e) => switch (e) {
-    NetworkFailure() => 'connectionError',
     BadRequestFailure() => 'imageUpdateFailed',
-    UnauthorizedFailure() => 'sessionExpired',
-    ServerFailure() => 'serverError',
-    _ => 'unexpectedError',
+    _ => errorKeyOf(e),
   };
 
   // Ignore emits after the cubit is closed.

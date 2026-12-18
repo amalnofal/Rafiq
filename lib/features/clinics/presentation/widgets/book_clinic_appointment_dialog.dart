@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/available_slots_cubit.dart';
 import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -100,7 +100,7 @@ class _BookClinicAppointmentDialogState
     if (errorKey != null) {
       showSnackBar(
         context,
-        imageUploadErrorMessage(context, errorKey),
+        errorMessage(context, errorKey),
         isError: true,
       );
       return;

@@ -1,6 +1,6 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_profile.dart';
 import 'package:rafiq/features/pets/domain/repositories/pet_repository.dart';
 
@@ -32,18 +32,12 @@ class PetProfileCubit extends Cubit<PetProfileState> {
         PetProfileState(
           petId: petId,
           profile: hasContent ? state.profile : null,
-          errorKey: hasContent ? null : _errorKey(e),
+          errorKey: hasContent ? null : errorKeyOf(e),
         ),
       );
     }
   }
 
-  String _errorKey(Object e) => switch (e) {
-    NetworkFailure() => 'connectionError',
-    UnauthorizedFailure() => 'sessionExpired',
-    ServerFailure() => 'serverError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

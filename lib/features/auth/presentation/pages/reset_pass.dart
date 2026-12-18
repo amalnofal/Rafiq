@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -65,15 +66,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             (route) => false,
           );
         } else if (state is ForgetPasswordFailure) {
-          String getLocalizedMessage(String key) {
-            final lang = AppLocalizations.of(context)!;
-            if (key == 'connectionError') return lang.connectionError;
-            return lang.unexpectedError;
-          }
-
           showSnackBar(
             context,
-            getLocalizedMessage(state.errMessage),
+            errorMessage(context, state.errMessage),
             isError: true,
           );
         }

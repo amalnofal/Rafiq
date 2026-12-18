@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +19,6 @@ import 'package:rafiq/l10n/app_localizations.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_input.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pet_actions_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 class AddPetScreen extends StatefulWidget {
   final PetModel? petToEdit;
@@ -314,7 +314,7 @@ class _AddPetScreenState extends State<AddPetScreen> {
       if (errorKey != null) {
         showSnackBar(
           context,
-          imageUploadErrorMessage(context, errorKey),
+          errorMessage(context, errorKey),
           isError: true,
         );
       } else {

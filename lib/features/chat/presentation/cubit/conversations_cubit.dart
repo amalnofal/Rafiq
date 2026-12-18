@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/chat/domain/entities/conversation_entity.dart';
 import 'package:rafiq/features/chat/domain/entities/message_entity.dart';
 import 'package:rafiq/features/chat/domain/repositories/chat_repository.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_error_key.dart';
 
 part 'conversations_state.dart';
 
@@ -66,7 +66,7 @@ class ConversationsCubit extends Cubit<ConversationsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.conversations.isEmpty ? chatErrorKey(e) : null,
+          errorKey: state.conversations.isEmpty ? errorKeyOf(e) : null,
         ),
       );
     }

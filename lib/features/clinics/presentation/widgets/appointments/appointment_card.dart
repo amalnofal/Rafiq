@@ -1,29 +1,23 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/features/clinics/presentation/cubit/my_clinics_cubit.dart';
 import 'package:rafiq/core/helper/dialog_helper.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
-import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
+import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/action_buttons.dart';
-import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_clinic_apppointment_dialog.dart';
-import 'package:rafiq/features/clinics/presentation/widgets/appointments/add_pet_appointment_dialog.dart';
+import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_info_box.dart';
+import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_party_card.dart';
+import 'package:rafiq/features/clinics/presentation/widgets/appointments/appointment_ui.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/date_time_card.dart';
+import 'package:rafiq/features/clinics/presentation/widgets/appointments/edit_appointment.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/private_appointment_header.dart';
-import 'package:rafiq/features/clinics/presentation/widgets/book_clinic_appointment_dialog.dart';
+import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
+import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
-import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
-import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
-import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_header.dart';
-import 'package:rafiq/features/clinics/presentation/cubit/appointments_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
-import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentEntity appointment;
@@ -71,75 +65,11 @@ class _AppointmentCardState extends State<AppointmentCard> {
     if (!mounted) return;
 
     if (errorKey != null) {
-      setState(() => _errorMessage = imageUploadErrorMessage(context, errorKey));
+      setState(() => _errorMessage = errorMessage(context, errorKey));
     }
   }
 
-  void _onEdit() {
-    final bool isDoctor =
-        context.read<ProfileCubit>().user?.role == UserType.vet;
-
-    final bool hasPet =
-        widget.appointment.petName.isNotEmpty &&
-        widget.appointment.petName.trim() != '-';
-
-    final bool isDoctorClinicBlock = isDoctor && !hasPet;
-
-    if (isDoctorClinicBlock) {
-      showDialog(
-        context: context,
-        builder: (context) =>
-            AddClinicApppointmentDialog(appointment: widget.appointment),
-      );
-    } else if (widget.appointment.isPrivate) {
-      showDialog(
-        context: context,
-        builder: (context) =>
-            AddPetAppointmentDialog(appointment: widget.appointment),
-      );
-    } else {
-      final myClinics = context.read<MyClinicsCubit>().state.clinics;
-
-      ClinicEntity targetClinic;
-
-      try {
-        targetClinic = myClinics.firstWhere(
-          (c) => c.id == widget.appointment.clinicId,
-        );
-      } catch (_) {
-        targetClinic = ClinicEntity(
-          id: widget.appointment.clinicId ?? 0,
-          name:
-              widget.appointment.clinicName ?? context.l10n.clinicNameFallback,
-          address: widget.appointment.clinicAddress ?? "",
-          openingTime: "00:00",
-          closingTime: "00:00",
-          workingDays: {
-            'Saturday': false,
-            'Sunday': false,
-            'Monday': false,
-            'Tuesday': false,
-            'Wednesday': false,
-            'Thursday': false,
-            'Friday': false,
-          },
-          specialization: "",
-          phone: "",
-          doctorName: "",
-          doctorSpecialization: "",
-          doctorSubSpecialization: "",
-        );
-      }
-
-      showDialog(
-        context: context,
-        builder: (context) => BookClinicAppointmentDialog(
-          clinic: targetClinic,
-          appointment: widget.appointment,
-        ),
-      );
-    }
-  }
+  void _onEdit() => showEditAppointment(context, widget.appointment);
 
   @override
   Widget build(BuildContext context) {
@@ -158,23 +88,13 @@ class _AppointmentCardState extends State<AppointmentCard> {
     // Act as a doctor (accept/reject) only if you are a doctor and the pet is not yours
     final bool actingAsDoctor = isDoctor && !isMyPet;
 
-    final bool hasPet =
-        widget.appointment.petName.isNotEmpty &&
-        widget.appointment.petName.trim() != '-';
-
-    final bool isDoctorClinicBlock = isDoctor && !hasPet;
+    final bool isDoctorClinicBlock = isDoctor && !widget.appointment.hasPet;
 
     final bool isVisuallyPrivate =
         widget.appointment.isPrivate || isDoctorClinicBlock;
 
     final AppointmentStatus status = widget.appointment.status;
     final bool isPending = status.isPending;
-
-    DateTime? dob;
-    if (widget.appointment.dateOfBirth != null &&
-        widget.appointment.dateOfBirth!.isNotEmpty) {
-      dob = DateTime.tryParse(widget.appointment.dateOfBirth!);
-    }
 
     return CustomContainer(
       child: Column(
@@ -184,8 +104,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
           isVisuallyPrivate
               ? PrivateAppointmentHeader(
                   status: status,
-                  statusText: _getStatusText(context, widget.appointment),
-                  statusColor: _getStatusColor(status),
+                  statusText: widget.appointment.statusText(context),
+                  statusColor: widget.appointment.statusColor,
                   onEdit: _onEdit,
                   onDelete: _onDelete,
                 )
@@ -197,11 +117,9 @@ class _AppointmentCardState extends State<AppointmentCard> {
                       widget.appointment.clinicAddress ??
                       context.l10n.addressNotAvailable,
                   status: status,
-                  statusText: _getStatusText(context, widget.appointment),
-                  statusColor: _getStatusColor(status),
-                  statusBgColor: _getStatusColor(
-                    status,
-                  ).withValues(alpha: 0.09),
+                  statusText: widget.appointment.statusText(context),
+                  statusColor: widget.appointment.statusColor,
+                  statusBgColor: widget.appointment.statusColor.withValues(alpha: 0.09),
                   onEdit: null,
                   onDelete: null,
                 ),
@@ -212,126 +130,12 @@ class _AppointmentCardState extends State<AppointmentCard> {
             color: isDarkMode ? Colors.grey[800] : Colors.grey[200],
           ),
 
-          // The changing content (clinic card or pet card)
-          if (isDoctorClinicBlock)
-            Card(
-              child: Padding(
-                padding: EdgeInsets.all(12.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      widget.appointment.clinicName ??
-                          context.l10n.clinicNameFallback,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(height: 8.h),
-                    IconTextRow(
-                      iconPath: "assets/icons/location.svg",
-                      text:
-                          widget.appointment.clinicAddress ??
-                          context.l10n.addressNotAvailable,
-                    ),
-                  ],
-                ),
-              ),
-            )
-          else
-            Card(
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16.r),
-                side: BorderSide(
-                  color: isDarkMode ? Colors.grey[800]! : Colors.grey[200]!,
-                ),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(AppDimensions.paddingM),
-                child: Column(
-                  children: [
-                    // 1. Pet data (top part)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        PetImage(
-                          imageUrl: widget.appointment.petImage ?? '',
-                          size: 48.r,
-                        ),
-                        SizedBox(width: 12.w),
-                        Expanded(
-                          child: PetInfoCard(
-                            customName: widget.appointment.petName,
-                            customGender: widget.appointment.gender,
-                            customTypeName: widget.appointment.petType,
-                            customBreed: widget.appointment.breed,
-                            customDob: dob,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    if (actingAsDoctor && !isVisuallyPrivate) ...[
-                      SizedBox(height: 12.h),
-
-                      // 2. Owner data
-                      Card(
-                        color: Theme.of(context).cardColor,
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 12.w,
-                            vertical: 8.h,
-                          ),
-                          child: Row(
-                            children: [
-                              CircleAvatar(
-                                radius: 18.r,
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.primary.withValues(alpha: 0.1),
-                                child: SvgPicture.asset(
-                                  "assets/icons/user_icon.svg",
-                                  colorFilter: ColorFilter.mode(
-                                    Theme.of(context).colorScheme.onSecondary,
-                                    BlendMode.srcIn,
-                                  ),
-                                ),
-                              ),
-
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      widget.appointment.ownerName ??
-                                          context.l10n.ownerNameNotAvailable,
-                                      style: theme.textTheme.bodyMedium
-                                          ?.copyWith(
-                                            fontWeight: FontWeight.w500,
-                                          ),
-                                    ),
-                                    SizedBox(height: 2.h),
-                                    Text(
-                                      widget.appointment.phoneNumber ??
-                                          context.l10n.phoneNumberNotAvailable,
-                                      style: theme.textTheme.labelMedium,
-
-                                      textDirection: TextDirection.ltr,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
+          // Clinic (doctor's own block) or pet, with the owner for a doctor
+          AppointmentPartyCard(
+            appointment: widget.appointment,
+            isClinicBlock: isDoctorClinicBlock,
+            showOwner: actingAsDoctor && !isVisuallyPrivate,
+          ),
 
           SizedBox(height: 12.h),
 
@@ -340,26 +144,24 @@ class _AppointmentCardState extends State<AppointmentCard> {
           SizedBox(height: 6.h),
 
           // Visit reason and notes
-          _buildInfoBox(
+          AppointmentInfoBox(
             label: context.l10n.visitReasonLabel,
             value: widget.appointment.visitReason,
-            bgColor: isDarkMode
+            backgroundColor: isDarkMode
                 ? const Color(0xFF2B7FFF).withValues(alpha: 0.1)
                 : const Color(0XFFEFF6FF),
             labelColor: const Color(0xFF3B82F6),
-            theme: theme,
           ),
 
           if (widget.appointment.notes != null &&
               widget.appointment.notes!.isNotEmpty)
-            _buildInfoBox(
+            AppointmentInfoBox(
               label: context.l10n.additionalNotesLabel,
               value: widget.appointment.notes!,
-              bgColor: isDarkMode
+              backgroundColor: isDarkMode
                   ? const Color(0x1AF0B100)
                   : const Color(0xFFFEFCE8),
               labelColor: const Color(0xFFB45309),
-              theme: theme,
             ),
 
           if (_errorMessage != null)
@@ -368,7 +170,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
               child: Text(
                 _errorMessage!,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: Colors.red,
+                  color: theme.colorScheme.error,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -419,70 +221,5 @@ class _AppointmentCardState extends State<AppointmentCard> {
         ],
       ),
     );
-  }
-
-  Widget _buildInfoBox({
-    required String label,
-    required String value,
-    required Color bgColor,
-    required Color labelColor,
-    required ThemeData theme,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(12.w),
-      margin: EdgeInsets.symmetric(vertical: 6.h),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: labelColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(height: 4.h),
-          Text(
-            value,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Color _getStatusColor(AppointmentStatus status) {
-    switch (status) {
-      case AppointmentStatus.completed:
-        return const Color(0xFF34C759);
-      case AppointmentStatus.pending:
-        return const Color(0xFFE87E41);
-      case AppointmentStatus.confirmed:
-        return const Color(0xFF155DFC);
-      case AppointmentStatus.cancelled:
-      case AppointmentStatus.unknown:
-        return Colors.grey[600]!;
-    }
-  }
-
-  String _getStatusText(BuildContext context, AppointmentEntity appointment) {
-    switch (appointment.status) {
-      case AppointmentStatus.completed:
-        return context.l10n.completed;
-      case AppointmentStatus.pending:
-        return context.l10n.pending;
-      case AppointmentStatus.confirmed:
-        return context.l10n.confirmed;
-      case AppointmentStatus.cancelled:
-      case AppointmentStatus.unknown:
-        return appointment.statusLabel;
-    }
   }
 }

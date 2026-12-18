@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/helper/error_message.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
@@ -6,7 +7,6 @@ import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/widgets/error_state_view.dart';
 import 'package:rafiq/core/widgets/rafiq_scaffold.dart';
 import 'package:rafiq/features/settings/presentation/cubit/privacy_settings_cubit.dart';
-import 'package:rafiq/features/settings/presentation/error_message.dart';
 import 'package:rafiq/features/settings/presentation/sections/security_sections/password_section.dart';
 import 'package:rafiq/features/settings/presentation/sections/security_sections/privacy_section.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
@@ -26,7 +26,7 @@ class PrivacySecurity extends StatelessWidget {
             curr is PrivacySettingsLoaded && curr.saveErrorKey != null,
         listener: (context, state) {
           final key = (state as PrivacySettingsLoaded).saveErrorKey;
-          showSnackBar(context, settingsErrorMessage(context, key), isError: true);
+          showSnackBar(context, errorMessage(context, key), isError: true);
         },
         builder: (context, state) => switch (state) {
           PrivacySettingsLoading() => const Center(

@@ -1,8 +1,8 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/domain/repositories/product_repository.dart';
-import 'package:rafiq/features/store/presentation/cubit/store_error_key.dart';
 
 part 'product_details_state.dart';
 
@@ -28,7 +28,7 @@ class ProductDetailsCubit extends Cubit<ProductDetailsState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.product == null ? storeErrorKey(e) : null,
+          errorKey: state.product == null ? errorKeyOf(e) : null,
         ),
       );
     }

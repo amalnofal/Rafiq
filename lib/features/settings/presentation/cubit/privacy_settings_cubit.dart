@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/settings/domain/entities/privacy_settings.dart';
@@ -26,7 +27,7 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
     try {
       emit(PrivacySettingsLoaded(await _repository.getSettings()));
     } on Failure catch (f) {
-      emit(PrivacySettingsError(_errorKey(f)));
+      emit(PrivacySettingsError(errorKeyOf(f)));
     } catch (_) {
       emit(const PrivacySettingsError('unexpectedError'));
     }
@@ -53,7 +54,7 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
         settings: updated,
       );
     } on Failure catch (f) {
-      emit(PrivacySettingsLoaded(current.settings, saveErrorKey: _errorKey(f)));
+      emit(PrivacySettingsLoaded(current.settings, saveErrorKey: errorKeyOf(f)));
     } catch (_) {
       emit(
         PrivacySettingsLoaded(
@@ -64,10 +65,6 @@ class PrivacySettingsCubit extends Cubit<PrivacySettingsState> {
     }
   }
 
-  String _errorKey(Failure f) => switch (f) {
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

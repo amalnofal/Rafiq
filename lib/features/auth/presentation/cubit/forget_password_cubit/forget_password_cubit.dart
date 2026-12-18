@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/auth/domain/repositories/auth_repository.dart';
 
@@ -58,14 +59,12 @@ class ForgetPasswordCubit extends Cubit<ForgetPasswordState> {
 
   String _sendCodeKey(Failure f) => switch (f) {
     BadRequestFailure() || NotFoundFailure() => 'userNotFound',
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
+    _ => errorKeyOf(f),
   };
 
   String _codeKey(Failure f) => switch (f) {
     BadRequestFailure() || UnauthorizedFailure() => 'invalidCode',
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
+    _ => errorKeyOf(f),
   };
 
   // Ignore emits after the cubit is closed (screen left while a request runs).

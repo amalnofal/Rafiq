@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
@@ -31,8 +32,8 @@ class ProfileCubit extends Cubit<ProfileState> {
       emit(ProfileLoaded(await _repository.fetchMyProfile()));
       return null;
     } on Failure catch (f) {
-      if (state is! ProfileLoaded) emit(ProfileError(_errorKey(f)));
-      return _errorKey(f);
+      if (state is! ProfileLoaded) emit(ProfileError(errorKeyOf(f)));
+      return errorKeyOf(f);
     } catch (_) {
       if (state is! ProfileLoaded) emit(const ProfileError('unexpectedError'));
       return 'unexpectedError';
@@ -101,10 +102,6 @@ class ProfileCubit extends Cubit<ProfileState> {
     emit(ProfileLoaded(current.copyWith(posts: next)));
   }
 
-  String _errorKey(Failure f) => switch (f) {
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

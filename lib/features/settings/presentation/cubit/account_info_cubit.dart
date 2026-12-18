@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:rafiq/core/error/error_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/error/failure.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
@@ -27,7 +28,7 @@ class AccountInfoCubit extends Cubit<AccountInfoState> {
       await _syncProfile(info);
       emit(AccountInfoLoaded(info));
     } on Failure catch (f) {
-      emit(AccountInfoError(_errorKey(f)));
+      emit(AccountInfoError(errorKeyOf(f)));
     } catch (_) {
       emit(const AccountInfoError('unexpectedError'));
     }
@@ -59,7 +60,7 @@ class AccountInfoCubit extends Cubit<AccountInfoState> {
       await _syncProfile(saved);
       emit(AccountInfoLoaded(saved, saved: true));
     } on Failure catch (f) {
-      emit(AccountInfoLoaded(old, saveErrorKey: _errorKey(f)));
+      emit(AccountInfoLoaded(old, saveErrorKey: errorKeyOf(f)));
     } catch (_) {
       emit(AccountInfoLoaded(old, saveErrorKey: 'unexpectedError'));
     }
@@ -93,10 +94,6 @@ class AccountInfoCubit extends Cubit<AccountInfoState> {
     phone: info.phone,
   );
 
-  String _errorKey(Failure f) => switch (f) {
-    NetworkFailure() => 'connectionError',
-    _ => 'unexpectedError',
-  };
 
   // Ignore emits after the cubit is closed.
   @override

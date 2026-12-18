@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:rafiq/core/helper/error_message.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,7 +20,6 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_rating_card.d
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_reviews_list.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 
 /// Needs a [ClinicDetailsCubit] above it (create one per push).
 class ClinicProfileScreen extends StatelessWidget {
@@ -147,7 +147,7 @@ class ClinicProfileScreen extends StatelessWidget {
                                             context,
                                             errorKey == null
                                                 ? context.l10n.imageUpdated
-                                                : imageUploadErrorMessage(
+                                                : errorMessage(
                                                     context,
                                                     errorKey,
                                                   ),

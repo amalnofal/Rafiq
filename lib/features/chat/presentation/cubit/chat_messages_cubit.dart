@@ -1,10 +1,11 @@
+import 'dart:developer';
 import 'dart:async';
+import 'package:rafiq/core/error/error_key.dart';
 
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/chat/domain/entities/message_entity.dart';
 import 'package:rafiq/features/chat/domain/repositories/chat_repository.dart';
-import 'package:rafiq/features/chat/presentation/cubit/chat_error_key.dart';
 
 part 'chat_messages_state.dart';
 
@@ -68,7 +69,7 @@ class ChatMessagesCubit extends Cubit<ChatMessagesState> {
       emit(
         state.copyWith(
           isLoading: false,
-          errorKey: state.messages.isEmpty ? chatErrorKey(e) : null,
+          errorKey: state.messages.isEmpty ? errorKeyOf(e) : null,
         ),
       );
       return;
@@ -81,7 +82,10 @@ class ChatMessagesCubit extends Cubit<ChatMessagesState> {
           isOtherUserOnline: await _repository.isUserOnline(otherUserId),
         ),
       );
-    } catch (_) {}
+    } catch (e) {
+      // The status stays "offline"; the chat itself works without it.
+      log('[ChatMessagesCubit]: reading the online status failed: $e');
+    }
   }
 
   /// Shows the message at once, then sends it. Returns null on success, or
@@ -105,7 +109,7 @@ class ChatMessagesCubit extends Cubit<ChatMessagesState> {
           messages: state.messages.where((m) => m != message).toList(),
         ),
       );
-      return chatErrorKey(e);
+      return errorKeyOf(e);
     }
   }
 
