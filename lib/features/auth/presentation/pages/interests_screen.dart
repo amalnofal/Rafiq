@@ -6,17 +6,36 @@ import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/custom_snackbar.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/loading_overlay.dart';
-import 'package:rafiq/features/auth/presentation/controller/register_controller.dart';
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
+import 'package:rafiq/features/auth/presentation/cubit/register_form_cubit/register_form_cubit.dart';
+import 'package:rafiq/features/auth/presentation/forms/register_form_fields.dart';
 
 import 'package:rafiq/features/auth/presentation/widgets/auth_header.dart';
 import 'package:rafiq/features/auth/presentation/widgets/interest_card.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class InterestsScreen extends StatefulWidget {
-  final RegisterController controller;
+  final RegisterFormFields fields;
 
-  const InterestsScreen({super.key, required this.controller});
+  const InterestsScreen({super.key, required this.fields});
+
+  /// Opens the screen with the register cubits of the current route.
+  static Route<void> route(
+    BuildContext context,
+    RegisterFormCubit form,
+    RegisterFormFields fields,
+  ) {
+    final register = context.read<RegisterCubit>();
+    return MaterialPageRoute(
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: register),
+          BlocProvider.value(value: form),
+        ],
+        child: InterestsScreen(fields: fields),
+      ),
+    );
+  }
 
   @override
   State<InterestsScreen> createState() => _InterestsScreenState();
@@ -45,7 +64,10 @@ class _InterestsScreenState extends State<InterestsScreen> {
       return;
     }
     context.read<RegisterCubit>().submitRegister(
-      widget.controller.toParams(_selectedInterests),
+      widget.fields.toParams(
+        context.read<RegisterFormCubit>().state,
+        _selectedInterests,
+      ),
     );
   }
 
@@ -64,24 +86,15 @@ class _InterestsScreenState extends State<InterestsScreen> {
             (route) => false,
           );
         } else if (state is RegisterFailure) {
-          String displayMessage;
-
-          if (state.errorMessage == "connectionError") {
-            displayMessage = AppLocalizations.of(context)!.connectionError;
-          } else if (state.errorMessage == "unexpectedError") {
-            displayMessage = AppLocalizations.of(context)!.unexpectedError;
-          } else if (state.errorMessage == "registrationFailed") {
-            displayMessage = AppLocalizations.of(context)!.registrationFailed;
-          } else {
-            displayMessage = state.errorMessage;
-          }
-
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(displayMessage),
-              backgroundColor: Colors.red,
-            ),
-          );
+          final l10n = AppLocalizations.of(context)!;
+          // A server message (bad request) is shown as it is.
+          final message = switch (state.errorMessage) {
+            'connectionError' => l10n.connectionError,
+            'unexpectedError' => l10n.unexpectedError,
+            'registrationFailed' => l10n.registrationFailed,
+            final other => other,
+          };
+          showSnackBar(context, message, isError: true);
         }
       },
       builder: (context, state) {
@@ -164,7 +177,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                             child: Text(
                               AppLocalizations.of(context)!.selectInterestError,
                               style: TextStyle(
-                                color: Colors.red,
+                                color: Theme.of(context).colorScheme.error,
                                 fontSize: 12.sp,
                               ),
                             ),

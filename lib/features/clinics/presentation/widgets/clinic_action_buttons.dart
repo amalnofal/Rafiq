@@ -30,7 +30,7 @@ class ClinicActionButtons extends StatelessWidget {
     if (await canLaunchUrl(callUri)) {
       await launchUrl(callUri);
     } else {
-      debugPrint("لا يمكن الاتصال بالرقم: $phoneNumber");
+      debugPrint("Cannot call the number: $phoneNumber");
     }
   }
 

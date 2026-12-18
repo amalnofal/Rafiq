@@ -2,11 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
+import 'package:rafiq/features/auth/domain/entities/account_type.dart';
 import 'package:rafiq/features/auth/presentation/widgets/next_button.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class Step5AccountType extends StatefulWidget {
-  final Function(String) onTypeSelected;
+  final ValueChanged<AccountType> onTypeSelected;
 
   const Step5AccountType({super.key, required this.onTypeSelected});
 
@@ -15,18 +16,19 @@ class Step5AccountType extends StatefulWidget {
 }
 
 class _Step5AccountTypeState extends State<Step5AccountType> {
-  String _selectedType = "";
+  AccountType? _selectedType;
 
   bool _showError = false;
 
   void _onNextPressed() {
-    if (_selectedType.isEmpty) {
+    final type = _selectedType;
+    if (type == null) {
       setState(() {
         _showError = true;
       });
       return;
     }
-    widget.onTypeSelected(_selectedType);
+    widget.onTypeSelected(type);
   }
 
   @override
@@ -53,7 +55,7 @@ class _Step5AccountTypeState extends State<Step5AccountType> {
             title: AppLocalizations.of(context)!.petOwnerTitle,
             subtitle: AppLocalizations.of(context)!.petOwnerSubtitle,
             svgPath: "assets/icons/pet_owner.svg",
-            value: "PetOwner",
+            value: AccountType.petOwner,
           ),
 
           SizedBox(height: 16.h),
@@ -63,7 +65,7 @@ class _Step5AccountTypeState extends State<Step5AccountType> {
             title: AppLocalizations.of(context)!.vetTitle,
             subtitle: AppLocalizations.of(context)!.vetSubtitle,
             svgPath: "assets/icons/vet.svg",
-            value: "Doctor",
+            value: AccountType.doctor,
           ),
 
           NextButton(onNext: _onNextPressed),
@@ -76,18 +78,16 @@ class _Step5AccountTypeState extends State<Step5AccountType> {
     required String title,
     required String subtitle,
     required String svgPath,
-    required String value,
+    required AccountType value,
   }) {
-    bool isSelected = _selectedType == value;
+    final scheme = Theme.of(context).colorScheme;
+    final isSelected = _selectedType == value;
 
-    Color borderColor;
-    if (isSelected) {
-      borderColor = Theme.of(context).colorScheme.primary;
-    } else if (_showError) {
-      borderColor = Colors.red;
-    } else {
-      borderColor = Theme.of(context).colorScheme.outline;
-    }
+    final borderColor = isSelected
+        ? scheme.primary
+        : _showError
+        ? scheme.error
+        : scheme.outline;
 
     return InkWell(
       onTap: () {
@@ -103,9 +103,7 @@ class _Step5AccountTypeState extends State<Step5AccountType> {
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.secondary,
           border: Border.all(
-            color: isSelected
-                ? borderColor
-                : Theme.of(context).colorScheme.outline,
+            color: borderColor,
             width: 1.5.w,
           ),
           borderRadius: BorderRadius.circular(16.r),

@@ -28,15 +28,12 @@ class Step3PersonalInfo extends StatefulWidget {
 class _Step3PersonalInfoState extends State<Step3PersonalInfo> {
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
 
-  int? _selectedGender;
   bool _showGenderError = false;
   DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
-
-    _selectedGender = widget.selectedGender;
 
     if (widget.dobController.text.isNotEmpty) {
       try {
@@ -51,7 +48,7 @@ class _Step3PersonalInfoState extends State<Step3PersonalInfo> {
 
   void _validateAndProceed() {
     setState(() {
-      _showGenderError = _selectedGender == null;
+      _showGenderError = widget.selectedGender == null;
     });
 
     bool isDateValid = _formKey.currentState!.validate();
@@ -79,18 +76,15 @@ class _Step3PersonalInfoState extends State<Step3PersonalInfo> {
             SizedBox(height: 8.h),
 
             CustomGenderSelector(
-              selectedGender: _selectedGender,
+              selectedGender: widget.selectedGender,
               maleLabel: AppLocalizations.of(context)!.male,
               femaleLabel: AppLocalizations.of(context)!.female,
               errorText: _showGenderError
                   ? AppLocalizations.of(context)!.genderRequiredError
                   : null,
               onGenderChanged: (value) {
-                setState(() {
-                  _selectedGender = value; // 0 or 1
-                  _showGenderError = false;
-                });
-                widget.onGenderChanged(value);
+                setState(() => _showGenderError = false);
+                widget.onGenderChanged(value); // 0 or 1
               },
             ),
 

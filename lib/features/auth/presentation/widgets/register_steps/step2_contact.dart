@@ -8,6 +8,7 @@ import 'package:rafiq/core/widgets/loading_overlay.dart';
 import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
 import 'package:rafiq/features/auth/presentation/widgets/email_field.dart';
 import 'package:rafiq/features/auth/presentation/widgets/next_button.dart';
+import 'package:rafiq/features/profile/presentation/widgets/image_upload_message.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class Step2Contact extends StatefulWidget {
@@ -49,22 +50,10 @@ class _Step2ContactState extends State<Step2Contact> {
             AppLocalizations.of(context)!.emailAlreadyExists,
             isError: true,
           );
-        } else if (state is RegisterFailure) {
-          String getLocalizedMessage(String key) {
-            final lang = AppLocalizations.of(context)!;
-            switch (key) {
-              case 'connectionError':
-                return lang.connectionError;
-              case 'unexpectedError':
-                return lang.unexpectedError;
-              default:
-                return key;
-            }
-          }
-
+        } else if (state is EmailCheckFailure) {
           showSnackBar(
             context,
-            getLocalizedMessage(state.errorMessage),
+            imageUploadErrorMessage(context, state.errorKey),
             isError: true,
           );
         }

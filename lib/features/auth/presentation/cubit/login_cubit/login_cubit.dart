@@ -19,7 +19,7 @@ class LoginCubit extends Cubit<LoginState> {
     } on Failure catch (f) {
       emit(LoginFailure(errMessage: _errorKey(f)));
     } catch (e) {
-      log("❌ General Error: $e");
+      log("Login failed: $e");
       emit(LoginFailure(errMessage: "unexpectedError"));
     }
   }

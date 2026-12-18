@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/settings/presentation/widgets/setting_choice_tile.dart';
-import 'package:rafiq/features/settings/presentation/Widgets/setting_switch_tile.dart';
+import 'package:rafiq/features/settings/presentation/widgets/setting_switch_tile.dart';
 import 'package:rafiq/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:rafiq/features/settings/presentation/pages/change_language.dart';
 import 'package:rafiq/l10n/app_localizations.dart';

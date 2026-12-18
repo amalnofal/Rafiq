@@ -43,3 +43,12 @@ class EmailTaken extends RegisterState {
   @override
   List<Object> get props => [message];
 }
+
+// The email check could not run (no connection, server error).
+class EmailCheckFailure extends RegisterState {
+  final String errorKey;
+  const EmailCheckFailure({required this.errorKey});
+
+  @override
+  List<Object> get props => [errorKey];
+}

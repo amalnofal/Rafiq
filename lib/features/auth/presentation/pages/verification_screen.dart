@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -113,8 +112,6 @@ class VerificationScreenState extends State<VerificationScreen> {
 
     return BlocConsumer<ForgetPasswordCubit, ForgetPasswordState>(
       listener: (context, state) {
-        log("STATE: $state");
-
         if (state is VerifyOtpSuccess) {
           final cubit = context.read<ForgetPasswordCubit>();
           Navigator.pushReplacement(
@@ -171,7 +168,6 @@ class VerificationScreenState extends State<VerificationScreen> {
                       focusedPinTheme: focusedPinTheme,
                       autofocus: true,
                       onCompleted: (pin) {
-                        log("Completed: $pin");
                         // Only ask the cubit to verify; the listener does the navigation.
                         context.read<ForgetPasswordCubit>().verifyOtp(
                           email: widget.email,

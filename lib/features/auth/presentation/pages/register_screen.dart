@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/features/auth/presentation/controller/register_controller.dart';
-import 'package:rafiq/features/auth/presentation/cubit/register_cubit/register_cubit.dart';
+import 'package:rafiq/features/auth/domain/entities/account_type.dart';
+import 'package:rafiq/features/auth/presentation/cubit/register_form_cubit/register_form_cubit.dart';
+import 'package:rafiq/features/auth/presentation/forms/register_form_fields.dart';
 import 'package:rafiq/features/auth/presentation/pages/interests_screen.dart';
 import 'package:rafiq/features/auth/presentation/pages/vet_verification.dart';
 import 'package:rafiq/features/auth/presentation/widgets/auth_header.dart';
@@ -21,98 +22,107 @@ class RegisterScreen extends StatefulWidget {
 }
 
 class _RegisterScreenState extends State<RegisterScreen> {
-  final RegisterController _controller = RegisterController();
+  static const int _lastPage = 4;
+
+  final RegisterFormFields _fields = RegisterFormFields();
+  final PageController _pageController = PageController();
+  late final RegisterFormCubit _form = RegisterFormCubit();
 
   @override
   void dispose() {
-    _controller.dispose();
+    _pageController.dispose();
+    _fields.dispose();
+    _form.close();
     super.dispose();
+  }
+
+  void _nextPage() {
+    if (_form.state.currentPage < _lastPage) {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  void _back() {
+    if (_form.state.currentPage == 0) {
+      Navigator.pop(context);
+      return;
+    }
+    _pageController.previousPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
+  }
+
+  void _onTypeSelected(AccountType type) {
+    _form.setAccountType(type);
+    Navigator.push(
+      context,
+      type == AccountType.petOwner
+          ? InterestsScreen.route(context, _form, _fields)
+          : VetVerification.route(context, _form, _fields),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: ListenableBuilder(
-        listenable: _controller,
-        builder: (context, child) {
-          return Column(
-            children: [
-              AuthHeader(
-                title: AppLocalizations.of(context)!.create_new_account,
-                subtitle: AppLocalizations.of(context)!.joinRafiq,
-                onBackTap: () => _controller.prevPage(context),
-                bottomWidget: _controller.currentPage == 4
-                    ? const SizedBox()
-                    : RegisterStepIndicator(
-                        currentStep: _controller.currentPage,
-                        totalSteps: 5,
-                      ),
-              ),
-              Expanded(
-                child: PageView(
-                  controller: _controller.pageController,
-                  physics: const NeverScrollableScrollPhysics(),
-                  onPageChanged: _controller.updatePage,
-                  children: [
-                    Step1Name(
-                      fNameController: _controller.firstNameController,
-                      lNameController: _controller.lastNameController,
-                      onNext: _controller.nextPage,
-                    ),
+    final l10n = AppLocalizations.of(context)!;
 
-                    Step2Contact(
-                      emailController: _controller.emailController,
-                      phoneController: _controller.phoneController,
-                      onNext: _controller.nextPage,
-                    ),
-
-                    Step3PersonalInfo(
-                      dobController: _controller.dobController,
-                      onGenderChanged: (val) => _controller.setGender(val),
-                      onNext: _controller.nextPage,
-                      selectedGender: _controller.gender,
-                    ),
-
-                    Step4Password(
-                      passController: _controller.passController,
-                      confirmController: _controller.confirmPassController,
-                      onNext: _controller.nextPage,
-                    ),
-
-                    Step5AccountType(
-                      onTypeSelected: (val) {
-                        _controller.setAccountType(val);
-                        final currentCubit = context.read<RegisterCubit>();
-
-                        if (val == "PetOwner") {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => BlocProvider.value(
-                                value: currentCubit,
-                                child: InterestsScreen(controller: _controller),
-                              ),
-                            ),
-                          );
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => BlocProvider.value(
-                                value: currentCubit,
-                                child: VetVerification(controller: _controller),
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                    ),
-                  ],
+    return BlocProvider.value(
+      value: _form,
+      child: Scaffold(
+        body: BlocBuilder<RegisterFormCubit, RegisterFormState>(
+          builder: (context, form) {
+            return Column(
+              children: [
+                AuthHeader(
+                  title: l10n.create_new_account,
+                  subtitle: l10n.joinRafiq,
+                  onBackTap: _back,
+                  bottomWidget: form.currentPage == _lastPage
+                      ? const SizedBox()
+                      : RegisterStepIndicator(
+                          currentStep: form.currentPage,
+                          totalSteps: _lastPage + 1,
+                        ),
                 ),
-              ),
-            ],
-          );
-        },
+                Expanded(
+                  child: PageView(
+                    controller: _pageController,
+                    physics: const NeverScrollableScrollPhysics(),
+                    onPageChanged: _form.setPage,
+                    children: [
+                      Step1Name(
+                        fNameController: _fields.firstName,
+                        lNameController: _fields.lastName,
+                        onNext: _nextPage,
+                      ),
+                      Step2Contact(
+                        emailController: _fields.email,
+                        phoneController: _fields.phone,
+                        onNext: _nextPage,
+                      ),
+                      Step3PersonalInfo(
+                        dobController: _fields.dateOfBirth,
+                        onGenderChanged: _form.setGender,
+                        onNext: _nextPage,
+                        selectedGender: form.gender,
+                      ),
+                      Step4Password(
+                        passController: _fields.password,
+                        confirmController: _fields.confirmPassword,
+                        onNext: _nextPage,
+                      ),
+                      Step5AccountType(onTypeSelected: _onTypeSelected),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

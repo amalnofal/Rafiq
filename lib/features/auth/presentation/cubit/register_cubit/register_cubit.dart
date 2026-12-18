@@ -35,9 +35,9 @@ class RegisterCubit extends Cubit<RegisterState> {
             : EmailAvailable(),
       );
     } on Failure catch (f) {
-      emit(RegisterFailure(errorMessage: _emailKey(f)));
+      emit(EmailCheckFailure(errorKey: _emailKey(f)));
     } catch (_) {
-      emit(const RegisterFailure(errorMessage: 'unexpectedError'));
+      emit(const EmailCheckFailure(errorKey: 'unexpectedError'));
     }
   }
 
