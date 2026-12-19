@@ -40,6 +40,7 @@ class ClinicCard extends StatelessWidget {
                         width: double.infinity,
                         fit: BoxFit.cover,
                         radius: 0,
+                        showErrorIcon: false,
                       )
                     : Container(color: const Color(0xffDEDFE1)),
               ),

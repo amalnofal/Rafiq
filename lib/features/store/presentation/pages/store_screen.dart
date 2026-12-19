@@ -41,25 +41,31 @@ class _StoreView extends StatefulWidget {
 }
 
 class _StoreViewState extends State<_StoreView> {
-  final ScrollController _scrollController = ScrollController();
   Timer? _debounce;
 
+  /// The tab's primary controller (given by `MainLayout`, so a tap on the
+  /// active tab can scroll it to the top).
+  ScrollController? _scrollController;
+
   @override
-  void initState() {
-    super.initState();
-    _scrollController.addListener(_onScroll);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = PrimaryScrollController.of(context);
+    if (controller == _scrollController) return;
+    _scrollController?.removeListener(_onScroll);
+    _scrollController = controller..addListener(_onScroll);
   }
 
   @override
   void dispose() {
     _debounce?.cancel();
-    _scrollController.dispose();
+    _scrollController?.removeListener(_onScroll);
     super.dispose();
   }
 
   void _onScroll() {
-    if (_scrollController.position.pixels >=
-        _scrollController.position.maxScrollExtent - 50) {
+    final position = _scrollController!.position;
+    if (position.pixels >= position.maxScrollExtent - 50) {
       context.read<ProductsCubit>().loadMore();
     }
   }
@@ -172,7 +178,6 @@ class _StoreViewState extends State<_StoreView> {
                           : _ProductGrid(
                               state: state,
                               isAdmin: isAdmin,
-                              controller: _scrollController,
                               onEdit: _openProductDialog,
                               onDelete: _onDeleteProduct,
                             ),
@@ -217,14 +222,12 @@ class _ProductGrid extends StatelessWidget {
   const _ProductGrid({
     required this.state,
     required this.isAdmin,
-    required this.controller,
     required this.onEdit,
     required this.onDelete,
   });
 
   final ProductsState state;
   final bool isAdmin;
-  final ScrollController controller;
   final void Function(ProductEntity product) onEdit;
   final void Function(ProductEntity product) onDelete;
 
@@ -232,7 +235,6 @@ class _ProductGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final products = state.products;
     return GridView.builder(
-      controller: controller,
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(16.w),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

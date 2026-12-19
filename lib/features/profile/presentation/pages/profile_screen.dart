@@ -199,6 +199,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               radius: 0,
                               fit: BoxFit.cover,
                               showLoader: false,
+                              showErrorIcon: false,
                             )
                           : null,
                     ),

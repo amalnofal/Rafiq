@@ -100,6 +100,7 @@ class ClinicProfileScreen extends StatelessWidget {
                                                 radius: 0,
                                                 fit: BoxFit.cover,
                                                 showLoader: false,
+                                                showErrorIcon: false,
                                               )
                                             : null,
                                       ),

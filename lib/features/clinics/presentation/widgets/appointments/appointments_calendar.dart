@@ -32,33 +32,37 @@ class AppointmentsCalendar extends StatelessWidget {
     return CustomContainer(
       margin: EdgeInsets.all(AppDimensions.padding),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      child: TableCalendar(
-        availableGestures: AvailableGestures.horizontalSwipe,
-        firstDay: DateTime.utc(2020, 1, 1),
-        lastDay: DateTime.utc(2030, 12, 31),
-        focusedDay: focusedDay,
-        selectedDayPredicate: (day) => isSameDay(selectedDay, day),
-        onDaySelected: onDaySelected,
-        eventLoader: (day) {
-          final key = appointmentDayKey(day);
-          final hasActive = appointments.any(
-            (app) => app.date.startsWith(key) && !app.status.isFinished,
-          );
-          return hasActive ? ['event'] : [];
-        },
-        headerStyle: HeaderStyle(
-          formatButtonVisible: false,
-          titleCentered: true,
-          titleTextStyle: theme.textTheme.bodyLarge!.copyWith(
-            fontWeight: FontWeight.w500,
+      // TableCalendar needs a Material ancestor for its ink effects.
+      child: Material(
+        type: MaterialType.transparency,
+        child: TableCalendar(
+          availableGestures: AvailableGestures.horizontalSwipe,
+          firstDay: DateTime.utc(2020, 1, 1),
+          lastDay: DateTime.utc(2030, 12, 31),
+          focusedDay: focusedDay,
+          selectedDayPredicate: (day) => isSameDay(selectedDay, day),
+          onDaySelected: onDaySelected,
+          eventLoader: (day) {
+            final key = appointmentDayKey(day);
+            final hasActive = appointments.any(
+              (app) => app.date.startsWith(key) && !app.status.isFinished,
+            );
+            return hasActive ? ['event'] : [];
+          },
+          headerStyle: HeaderStyle(
+            formatButtonVisible: false,
+            titleCentered: true,
+            titleTextStyle: theme.textTheme.bodyLarge!.copyWith(
+              fontWeight: FontWeight.w500,
+            ),
+            leftChevronIcon: _chevron(context, Icons.chevron_left),
+            rightChevronIcon: _chevron(context, Icons.chevron_right),
           ),
-          leftChevronIcon: _chevron(context, Icons.chevron_left),
-          rightChevronIcon: _chevron(context, Icons.chevron_right),
-        ),
-        calendarStyle: _style(theme),
-        calendarBuilders: CalendarBuilders(
-          markerBuilder: (context, day, events) =>
-              _marker(context, day, events),
+          calendarStyle: _style(theme),
+          calendarBuilders: CalendarBuilders(
+            markerBuilder: (context, day, events) =>
+                _marker(context, day, events),
+          ),
         ),
       ),
     );

@@ -15,6 +15,9 @@ class SmartImageDisplay extends StatelessWidget {
   final double iconSize;
   final bool showLoader;
 
+  /// When false, a failed image is a plain grey box (no broken-image icon).
+  final bool showErrorIcon;
+
   const SmartImageDisplay({
     super.key,
     required this.path,
@@ -26,6 +29,7 @@ class SmartImageDisplay extends StatelessWidget {
     this.assetBgColor,
     this.iconSize = 48,
     this.showLoader = true,
+    this.showErrorIcon = true,
   });
 
   bool get _isNetwork =>
@@ -70,13 +74,15 @@ class SmartImageDisplay extends StatelessWidget {
     return Image.file(file, fit: fit, errorBuilder: (_, _, _) => _buildError());
   }
 
-  // Error state: a grey box with a broken-image icon.
+  // Error state: a grey box, with a broken-image icon unless turned off.
   Widget _buildError() {
     return Container(
       color: Colors.grey.shade200,
       width: width ?? double.infinity,
       height: height ?? double.infinity,
-      child: Column(
+      child: !showErrorIcon
+          ? null
+          : Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(

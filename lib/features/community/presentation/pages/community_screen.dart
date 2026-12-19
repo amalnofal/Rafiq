@@ -23,20 +23,38 @@ class CommunityScreen extends StatefulWidget {
 }
 
 class _CommunityScreenState extends State<CommunityScreen> {
-  final ScrollController _scrollController = ScrollController();
+  /// The tab's primary controller (given by `MainLayout`, so a tap on the
+  /// active tab can scroll it to the top).
+  ScrollController? _scrollController;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CommunityCubit>().load();
     });
+  }
 
-    _scrollController.addListener(() {
-      if (_scrollController.position.pixels >=
-          _scrollController.position.maxScrollExtent - 200) {
-        context.read<CommunityCubit>().loadMore();
-      }
-    });
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final controller = PrimaryScrollController.of(context);
+    if (controller == _scrollController) return;
+    _scrollController?.removeListener(_onScroll);
+    _scrollController = controller..addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController?.removeListener(_onScroll);
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final position = _scrollController!.position;
+    if (position.pixels >= position.maxScrollExtent - 200) {
+      context.read<CommunityCubit>().loadMore();
+    }
   }
 
   @override
@@ -59,7 +77,6 @@ class _CommunityScreenState extends State<CommunityScreen> {
               await context.read<CommunityCubit>().load();
             },
             child: ListView(
-              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.only(
                 top: headerHeight - overlap,
