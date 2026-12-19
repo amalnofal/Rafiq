@@ -230,7 +230,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                                   width: 40.w,
                                   height: 4.h,
                                   decoration: BoxDecoration(
-                                    color: Colors.grey[300],
+                                    color: AppColors.kNeutral300,
                                     borderRadius: BorderRadius.circular(10.r),
                                   ),
                                 ),

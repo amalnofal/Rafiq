@@ -122,7 +122,7 @@ class TemperatureDetailedCard extends StatelessWidget {
                     width: double.infinity,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4.r),
-                      color: hasReading ? null : Colors.grey.shade300,
+                      color: hasReading ? null : AppColors.kNeutral300,
                       gradient: hasReading
                           ? const LinearGradient(
                               begin: AlignmentDirectional.centerStart,

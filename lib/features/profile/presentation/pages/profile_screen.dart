@@ -23,6 +23,7 @@ import 'package:rafiq/features/profile/presentation/pages/all_posts_screen.dart'
 import 'package:rafiq/features/profile/presentation/widgets/profile_header_card.dart';
 import 'package:rafiq/features/profile/presentation/widgets/profile_posts_section.dart';
 import 'package:rafiq/features/profile/presentation/widgets/user_specific_section.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ProfileScreen extends StatefulWidget {
   final UserModel user;
@@ -191,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Container(
                       height: 150.h,
                       width: double.infinity,
-                      color: Colors.grey[200],
+                      color: AppColors.kNeutral200,
                       child: (coverPath != null && coverPath.isNotEmpty)
                           ? SmartImageDisplay(
                               path: coverPath,

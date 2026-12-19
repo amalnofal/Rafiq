@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CommentStatusBanner extends StatelessWidget {
   final String text;
@@ -22,7 +23,7 @@ class CommentStatusBanner extends StatelessWidget {
           const Spacer(),
           GestureDetector(
             onTap: onCancel,
-            child: Icon(Icons.close, size: 16.sp, color: Colors.grey),
+            child: Icon(Icons.close, size: 16.sp, color: AppColors.kNeutral500),
           ),
         ],
       ),

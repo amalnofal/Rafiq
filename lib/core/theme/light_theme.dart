@@ -5,7 +5,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/constants/text_styles.dart';
 
 class LightTheme {
-  static ThemeData getTheme(BuildContext context) {
+  static ThemeData getTheme() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
@@ -115,23 +115,6 @@ class LightTheme {
         ),
       ),
 
-      // OutlinedButtonTheme
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.kBrandPrimary,
-          side: BorderSide(color: AppColors.kBrandPrimary, width: 1.5.w),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingXL,
-            vertical: AppDimensions.paddingM,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          ),
-          textStyle: AppTextStyles.button(color: AppColors.kBrandPrimary),
-          minimumSize: Size.fromHeight(AppDimensions.buttonHeight),
-        ),
-      ),
-
       // TextButtonTheme
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -158,7 +141,7 @@ class LightTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          borderSide: BorderSide(color: Color(0xFFD4CDB8), width: 1.5.w),
+          borderSide: BorderSide(color: AppColors.kAccentBeige, width: 1.5.w),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
@@ -181,21 +164,6 @@ class LightTheme {
         floatingLabelStyle: AppTextStyles.bodyLarge(
           color: AppColors.kContentSecondary,
         ),
-      ),
-
-      // BottomNavigationBarTheme
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: AppColors.kSurfaceCard,
-        selectedItemColor: AppColors.kBrandPrimary,
-        unselectedItemColor: AppColors.kContentAccentGreen,
-        selectedLabelStyle: AppTextStyles.labelSmall(
-          color: AppColors.kBrandPrimary,
-        ),
-        unselectedLabelStyle: AppTextStyles.labelSmall(
-          color: AppColors.kContentAccentGreen,
-        ),
-        type: BottomNavigationBarType.fixed,
-        elevation: AppDimensions.elevationL,
       ),
 
       // FloatingActionButtonTheme
@@ -272,28 +240,6 @@ class LightTheme {
           ),
         ),
       ),
-
-      // TabBarTheme
-      tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.kBrandPrimary,
-        unselectedLabelColor: AppColors.kContentAccentGreen,
-        labelStyle: AppTextStyles.bodyMedium(color: AppColors.kBrandPrimary),
-        unselectedLabelStyle: AppTextStyles.bodyMedium(
-          color: AppColors.kContentAccentGreen,
-        ),
-        indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(color: AppColors.kBrandPrimary, width: 3.w),
-        ),
-      ),
     );
   }
-
-  // static String _getFontFamily(BuildContext context) {
-  //   try {
-  //     final locale = Localizations.localeOf(context);
-  //     return AppTextStyles.fontFor(locale);
-  //   } catch (e) {
-  //     return AppTextStyles.arabicFont; // Default to Arabic
-  //   }
-  // }
 }

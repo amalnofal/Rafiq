@@ -10,6 +10,7 @@ import 'package:rafiq/features/community/presentation/cubit/user_search_cubit.da
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CommunitySearchScreen extends StatelessWidget {
   const CommunitySearchScreen({super.key});
@@ -142,7 +143,7 @@ class _CommunitySearchViewState extends State<_CommunitySearchView> {
                 color: theme.colorScheme.primary.withValues(alpha: 0.2),
               ),
             ),
-            child: NetworkAvatar(radius: 24, backgroundColor: Colors.grey[100], url: user.photoUrl),
+            child: NetworkAvatar(radius: 24, backgroundColor: AppColors.kNeutral100, url: user.photoUrl),
           ),
           title: Text(
             user.fullName,

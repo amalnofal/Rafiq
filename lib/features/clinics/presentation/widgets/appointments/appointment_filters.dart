@@ -4,6 +4,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/core/constants/status_palette.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// The index of a filter chip: 0 all, 1 pending, 2 confirmed, 3 completed.
 bool appointmentMatchesFilter(AppointmentEntity app, int filterIndex) =>
@@ -42,7 +43,7 @@ class AppointmentFilters extends StatelessWidget {
       _Filter(
         title: '${l10n.allAppointments} (${dayAppointments.length})',
         background: theme.cardColor,
-        text: isDark ? Colors.grey[400]! : Colors.grey[600]!,
+        text: isDark ? AppColors.kNeutral400 : AppColors.kNeutral600,
       ),
       _Filter(
         title:

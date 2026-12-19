@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ClinicAppointmentHeader extends StatelessWidget {
   final String clinicName;
@@ -102,7 +103,7 @@ class ClinicAppointmentHeader extends StatelessWidget {
               },
               child: Icon(
                 Icons.more_vert,
-                color: Colors.grey.shade600,
+                color: AppColors.kNeutral600,
                 size: 22.r,
               ),
             ),

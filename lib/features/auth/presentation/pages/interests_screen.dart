@@ -14,6 +14,7 @@ import 'package:rafiq/features/auth/presentation/forms/register_form_fields.dart
 import 'package:rafiq/features/auth/presentation/widgets/auth_header.dart';
 import 'package:rafiq/features/auth/presentation/widgets/interest_card.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class InterestsScreen extends StatefulWidget {
   final RegisterFormFields fields;
@@ -125,7 +126,7 @@ class _InterestsScreenState extends State<InterestsScreen> {
                           TextSpan(
                             text: AppLocalizations.of(context)!.selectMultiple,
                             style: Theme.of(context).textTheme.labelSmall
-                                ?.copyWith(color: Colors.grey),
+                                ?.copyWith(color: AppColors.kNeutral500),
                           ),
                         ],
                       ),

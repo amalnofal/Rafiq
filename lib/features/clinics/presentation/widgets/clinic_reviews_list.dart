@@ -132,7 +132,7 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                                       colorFilter: ColorFilter.mode(
                                         starIndex < review.rating.round()
                                             ? AppColors.kStatusWarning
-                                            : Colors.grey[300]!,
+                                            : AppColors.kNeutral300,
                                         BlendMode.srcIn,
                                       ),
                                     );

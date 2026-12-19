@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 // Keeps the last 15 video controllers so a video does not reload each time.
 class VideoCacheManager {
@@ -146,11 +147,11 @@ class _PostVideoPlayerState extends State<PostVideoPlayer> {
     if (_hasError) {
       // Same look as a failed image, so both errors feel the same.
       return Container(
-        color: Colors.grey.shade200,
+        color: AppColors.kNeutral200,
         child: Center(
           child: Icon(
             Icons.videocam_off_outlined,
-            color: Colors.grey.shade400,
+            color: AppColors.kNeutral400,
             size: widget.isPreview ? 30.sp : 48.sp,
           ),
         ),

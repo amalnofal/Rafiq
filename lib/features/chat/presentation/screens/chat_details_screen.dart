@@ -15,6 +15,7 @@ import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import '../cubit/chat_messages_cubit.dart';
 import '../widgets/chat_shimmer_loading.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
   final String otherUserId;
@@ -170,7 +171,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 ),
                 child: NetworkAvatar(
                   radius: 25,
-                  backgroundColor: Colors.grey[100],
+                  backgroundColor: AppColors.kNeutral100,
                   url: widget.otherUserPhotoUrl,
                 ),
               ),

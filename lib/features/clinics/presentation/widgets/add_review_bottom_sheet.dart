@@ -93,7 +93,7 @@ class _AddReviewBottomSheetState extends State<AddReviewBottomSheet> {
                           colorFilter: ColorFilter.mode(
                             index < _rating
                                 ? AppColors.kStatusWarning
-                                : Colors.grey[400]!,
+                                : AppColors.kNeutral400,
                             BlendMode.srcIn,
                           ),
                         ),

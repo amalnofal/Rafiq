@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// Full-area message for a failed load, with a retry button.
 /// Use [NoInternetWidget] directly for a connection problem, or
@@ -39,7 +40,7 @@ class NoInternetWidget extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(24.w),
               decoration: BoxDecoration(
-                color: Colors.grey[50],
+                color: AppColors.kNeutral50,
                 shape: BoxShape.circle,
               ),
               child: Icon(

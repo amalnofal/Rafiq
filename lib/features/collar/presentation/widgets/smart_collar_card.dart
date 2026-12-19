@@ -152,7 +152,7 @@ class SmartCollarCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.grey.withValues(alpha: 0.2),
+                            color: AppColors.kNeutral500.withValues(alpha: 0.2),
                             width: 1.w,
                           ),
                         ),

@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// A round photo that never throws when the image fails to load
 /// (for example a 403 from the image server). It falls back to
@@ -27,7 +28,7 @@ class NetworkAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? Colors.grey[200];
+    final bg = backgroundColor ?? AppColors.kNeutral200;
     final file = localFile;
     if (file != null) {
       return CircleAvatar(

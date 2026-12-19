@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/helper/validation_helper.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class EmailField extends StatelessWidget {
   final TextEditingController controller;
@@ -39,10 +40,10 @@ class EmailField extends StatelessWidget {
 
       readOnly: readOnly,
 
-      fillColor: readOnly ? Colors.grey.shade200 : null,
+      fillColor: readOnly ? AppColors.kNeutral200 : null,
 
       suffixIcon: readOnly
-          ? const Icon(Icons.lock_outline, color: Colors.grey, size: 20)
+          ? const Icon(Icons.lock_outline, color: AppColors.kNeutral500, size: 20)
           : null,
 
       validator: (val) => ValidationHelper.validateEmail(val, context),

@@ -88,7 +88,7 @@ class ImageUploadCard extends StatelessWidget {
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 placeholder: (context, url) =>
-                                    Container(color: Colors.grey[100]),
+                                    Container(color: AppColors.kNeutral100),
                                 errorWidget: (context, url, error) =>
                                     const Icon(Icons.error),
                               ),

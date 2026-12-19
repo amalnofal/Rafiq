@@ -20,6 +20,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_rating_card.d
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_reviews_list.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// Needs a [ClinicDetailsCubit] above it (create one per push).
 class ClinicProfileScreen extends StatelessWidget {
@@ -90,7 +91,7 @@ class ClinicProfileScreen extends StatelessWidget {
                                       Container(
                                         height: 150.h,
                                         width: double.infinity,
-                                        color: Colors.grey[200],
+                                        color: AppColors.kNeutral200,
                                         child:
                                             (coverPath != null &&
                                                 coverPath.isNotEmpty)

@@ -7,6 +7,7 @@ import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class UserGreeting extends StatelessWidget {
   const UserGreeting({super.key});
@@ -42,7 +43,7 @@ class UserGreeting extends StatelessWidget {
                 ),
                 child: NetworkAvatar(
                   radius: 22,
-                  backgroundColor: Colors.grey[100],
+                  backgroundColor: AppColors.kNeutral100,
                   localFile: localImage,
                   url: user?.photoUrl,
                 ),

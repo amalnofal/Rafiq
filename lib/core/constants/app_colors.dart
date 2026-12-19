@@ -39,6 +39,17 @@ class AppColors {
   /// Grey box shown while an image has no picture (#DEDFE1).
   static const Color kPlaceholderGrey = Color(0xFFDEDFE1);
 
+  // ---- Neutral greys (same values as the Material grey shades) ----
+  static const Color kNeutral50 = Color(0xFFFAFAFA);
+  static const Color kNeutral100 = Color(0xFFF5F5F5);
+  static const Color kNeutral200 = Color(0xFFEEEEEE);
+  static const Color kNeutral300 = Color(0xFFE0E0E0);
+  static const Color kNeutral400 = Color(0xFFBDBDBD);
+  static const Color kNeutral500 = Color(0xFF9E9E9E);
+  static const Color kNeutral600 = Color(0xFF757575);
+  static const Color kNeutral700 = Color(0xFF616161);
+  static const Color kNeutral800 = Color(0xFF424242);
+
   /// Inactive page-indicator dot (#E0E0E0).
   static const Color kIndicatorInactive = Color(0xFFE0E0E0);
 
@@ -52,8 +63,6 @@ class AppColors {
   /// Secondary / muted text (#6B7558).
   static const Color kContentSecondary = Color(0xFF6B7558);
 
-  /// Accent green text (#2D5F35).
-  static const Color kContentAccentGreen = Color(0xFF2D5F35);
 
   /// Bright green for gauges and highlights (#05DF72).
   static const Color kContentGreenDark = Color(0xFF05DF72);

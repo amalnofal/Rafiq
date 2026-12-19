@@ -7,6 +7,7 @@ import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/profile/presentation/widgets/icon_text_row.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_info_card.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// Who the appointment is about: the clinic of a doctor's own block, or the
 /// pet (and, for the doctor, its owner).
@@ -69,7 +70,7 @@ class AppointmentPartyCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16.r),
         side: BorderSide(
-          color: isDarkMode ? Colors.grey[800]! : Colors.grey[200]!,
+          color: isDarkMode ? AppColors.kNeutral800 : AppColors.kNeutral200,
         ),
       ),
       child: Padding(

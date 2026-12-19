@@ -12,6 +12,7 @@ import 'package:rafiq/features/auth/presentation/widgets/password_field.dart';
 import 'package:rafiq/core/widgets/password_rules.dart';
 import 'package:rafiq/features/settings/presentation/cubit/account_action_state.dart';
 import 'package:rafiq/features/settings/presentation/cubit/change_password_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ChangePasswordSheet extends StatefulWidget {
   const ChangePasswordSheet({super.key});
@@ -111,7 +112,7 @@ class _ChangePasswordSheetState extends State<ChangePasswordSheet> {
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(
                       Icons.close,
-                      color: Colors.grey,
+                      color: AppColors.kNeutral500,
                       size: AppDimensions.iconM,
                     ),
                   ),

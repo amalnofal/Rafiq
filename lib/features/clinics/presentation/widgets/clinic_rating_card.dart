@@ -78,7 +78,7 @@ class ClinicRatingCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10.r),
                                 child: LinearProgressIndicator(
                                   value: percent,
-                                  backgroundColor: Colors.grey[300],
+                                  backgroundColor: AppColors.kNeutral300,
                                   color: AppColors.kStatusWarning,
                                   minHeight: 8.h,
                                 ),
@@ -124,7 +124,7 @@ class ClinicRatingCard extends StatelessWidget {
                             colorFilter: ColorFilter.mode(
                               index < clinic.averageRating.round()
                                   ? AppColors.kStatusWarning
-                                  : Colors.grey[400]!,
+                                  : AppColors.kNeutral400,
                               BlendMode.srcIn,
                             ),
                           );

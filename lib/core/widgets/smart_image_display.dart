@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class SmartImageDisplay extends StatelessWidget {
   final String path;
@@ -77,7 +78,7 @@ class SmartImageDisplay extends StatelessWidget {
   // Error state: a grey box, with a broken-image icon unless turned off.
   Widget _buildError() {
     return Container(
-      color: Colors.grey.shade200,
+      color: AppColors.kNeutral200,
       width: width ?? double.infinity,
       height: height ?? double.infinity,
       child: !showErrorIcon
@@ -87,7 +88,7 @@ class SmartImageDisplay extends StatelessWidget {
         children: [
           Icon(
             Icons.image_not_supported_outlined,
-            color: Colors.grey.shade400,
+            color: AppColors.kNeutral400,
             size: iconSize.r,
           ),
         ],

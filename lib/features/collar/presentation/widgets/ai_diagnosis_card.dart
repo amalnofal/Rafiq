@@ -32,7 +32,7 @@ class _AiDiagnosisCardState extends State<AiDiagnosisCard> {
       case 'high':
         return AppColors.kDiagnosisCritical;
       default:
-        return Colors.grey;
+        return AppColors.kNeutral500;
     }
   }
 

@@ -50,7 +50,7 @@ class ConversationTile extends StatelessWidget {
                         width: 2.w,
                       ),
                     ),
-                    child: NetworkAvatar(radius: 25, backgroundColor: Colors.grey[100], url: photoUrl),
+                    child: NetworkAvatar(radius: 25, backgroundColor: AppColors.kNeutral100, url: photoUrl),
                   ),
                   if (isOnline)
                     Positioned(

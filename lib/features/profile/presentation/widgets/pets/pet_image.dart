@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/features/pets/presentation/widgets/pet_photo.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// The round pet picture. It is [PetPhoto] in a circle.
 class PetImage extends StatelessWidget {
@@ -19,7 +20,7 @@ class PetImage extends StatelessWidget {
       height: finalSize,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.grey[200],
+        color: AppColors.kNeutral200,
       ),
       child: ClipOval(
         child: PetPhoto(imageUrl: imageUrl, cacheWidth: pixels),

@@ -130,7 +130,7 @@ class ClinicProfileCard extends StatelessWidget {
                       ),
                       child: NetworkAvatar(
                         radius: 28,
-                        backgroundColor: Colors.grey[100],
+                        backgroundColor: AppColors.kNeutral100,
                         url: currentClinic.doctorProfilePhotoUrl,
                       ),
                     ),

@@ -5,6 +5,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CustomTextField extends StatefulWidget {
   final String? labelText;
@@ -210,7 +211,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
                         widget.prefixIcon!,
                         width: AppDimensions.iconM,
                         colorFilter: ColorFilter.mode(
-                          widget.readOnly ? Colors.grey : theme.hintColor,
+                          widget.readOnly ? AppColors.kNeutral500 : theme.hintColor,
                           BlendMode.srcIn,
                         ),
                       ),

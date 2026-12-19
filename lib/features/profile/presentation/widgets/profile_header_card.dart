@@ -69,7 +69,7 @@ class ProfileHeaderCard extends StatelessWidget {
                         ),
                         child: NetworkAvatar(
                           radius: 28,
-                          backgroundColor: Colors.grey[100],
+                          backgroundColor: AppColors.kNeutral100,
                           localFile: localImage,
                           url: currentUser.photoUrl,
                         ),

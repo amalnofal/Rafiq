@@ -129,7 +129,7 @@ class _AppointmentCardState extends State<AppointmentCard> {
           Divider(
             height: 32.h,
             thickness: 1,
-            color: isDarkMode ? Colors.grey[800] : Colors.grey[200],
+            color: isDarkMode ? AppColors.kNeutral800 : AppColors.kNeutral200,
           ),
 
           // Clinic (doctor's own block) or pet, with the owner for a doctor

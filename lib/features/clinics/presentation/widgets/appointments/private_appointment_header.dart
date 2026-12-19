@@ -5,6 +5,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/constants/status_palette.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PrivateAppointmentHeader extends StatelessWidget {
   final AppointmentStatus status;
@@ -69,7 +70,7 @@ class PrivateAppointmentHeader extends StatelessWidget {
                 onDelete: onDelete,
               );
             },
-            child: Icon(Icons.more_vert, color: Colors.grey.shade600),
+            child: Icon(Icons.more_vert, color: AppColors.kNeutral600),
           ),
       ],
     );

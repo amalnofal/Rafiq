@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CustomSearchBar extends StatelessWidget {
   final String? hintText;
@@ -65,7 +66,7 @@ class CustomSearchBar extends StatelessWidget {
 
           suffixIcon: hasText
               ? IconButton(
-                  icon: const Icon(Icons.close, color: Colors.grey),
+                  icon: const Icon(Icons.close, color: AppColors.kNeutral500),
                   onPressed: () {
                     controller?.clear();
                     if (onClear != null) onClear!();

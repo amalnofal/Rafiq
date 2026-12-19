@@ -4,13 +4,8 @@ import 'package:rafiq/core/constants/app_colors.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/constants/text_styles.dart';
 
-// ============================================================================
-// DARK THEME
-// ============================================================================
 class DarkTheme {
-  static ThemeData getTheme(BuildContext context) {
-    final Color inputBorderColorDark = AppColors.kDarkBorder;
-
+  static ThemeData getTheme() {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
@@ -44,7 +39,6 @@ class DarkTheme {
         outlineVariant: AppColors.kDarkDivider,
         shadow: AppColors.kShadowOverlay,
 
-        // onSurfaceVariant: AppColors.kDarkContentSecondary,
       ),
 
       // Scaffold background
@@ -115,10 +109,8 @@ class DarkTheme {
       cardTheme: CardThemeData(
         color: AppColors.kDarkSurfaceCard,
         elevation: 0,
-        // shadowColor: AppColors.kShadowOverlay,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radius),
-          // side: BorderSide(color: AppColors.kDarkBorder, width: 1),
         ),
         margin: EdgeInsets.zero,
       ),
@@ -150,23 +142,6 @@ class DarkTheme {
             ),
       ),
 
-      // Outlined Button Theme
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.kDarkBrandPrimary,
-          side: BorderSide(color: AppColors.kDarkBrandPrimary, width: 1.5.w),
-          padding: EdgeInsets.symmetric(
-            horizontal: AppDimensions.paddingXL,
-            vertical: AppDimensions.paddingM,
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          ),
-          textStyle: AppTextStyles.button(color: AppColors.kDarkBrandPrimary),
-          minimumSize: Size.fromHeight(AppDimensions.buttonHeight),
-        ),
-      ),
-
       // Text Button Theme
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
@@ -190,11 +165,11 @@ class DarkTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          borderSide: BorderSide(color: inputBorderColorDark),
+          borderSide: BorderSide(color: AppColors.kDarkBorder),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
-          borderSide: BorderSide(color: inputBorderColorDark),
+          borderSide: BorderSide(color: AppColors.kDarkBorder),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppDimensions.radiusM),
@@ -217,21 +192,6 @@ class DarkTheme {
         labelStyle: AppTextStyles.bodyMedium(
           color: AppColors.kDarkContentSecondary,
         ),
-      ),
-
-      // Bottom Navigation Bar Theme
-      bottomNavigationBarTheme: BottomNavigationBarThemeData(
-        backgroundColor: AppColors.kDarkSurfaceCard,
-        selectedItemColor: AppColors.kDarkBrandPrimary,
-        unselectedItemColor: AppColors.kDarkContentSecondary,
-        selectedLabelStyle: AppTextStyles.labelSmall(
-          color: AppColors.kDarkBrandPrimary,
-        ),
-        unselectedLabelStyle: AppTextStyles.labelSmall(
-          color: AppColors.kDarkContentSecondary,
-        ),
-        type: BottomNavigationBarType.fixed,
-        elevation: AppDimensions.elevationL,
       ),
 
       // Floating Action Button Theme
@@ -360,24 +320,6 @@ class DarkTheme {
         ),
       ),
 
-      // Tab Bar Theme
-      tabBarTheme: TabBarThemeData(
-        labelColor: AppColors.kDarkBrandPrimary,
-        unselectedLabelColor: AppColors.kDarkContentSecondary,
-        labelStyle: AppTextStyles.bodyMedium(
-          color: AppColors.kDarkBrandPrimary,
-        ),
-        unselectedLabelStyle: AppTextStyles.bodyMedium(
-          color: AppColors.kDarkContentSecondary,
-        ),
-        indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(
-            color: AppColors.kDarkBrandPrimary,
-            width: 3.w,
-          ),
-        ),
-      ),
-
       // Switch Theme
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -391,25 +333,6 @@ class DarkTheme {
             return AppColors.kDarkBrandPrimary;
           }
           return AppColors.kDarkSwitchBackground;
-        }),
-      ),
-
-      // Slider Theme
-      sliderTheme: SliderThemeData(
-        activeTrackColor: AppColors.kDarkBrandPrimary,
-        inactiveTrackColor: AppColors.kDarkContainer,
-        thumbColor: AppColors.kDarkBrandPrimary,
-        overlayColor: AppColors.kDarkBrandPrimary.withValues(alpha: 0.2),
-        valueIndicatorColor: AppColors.kDarkBrandPrimary,
-      ),
-
-      // Radio Theme
-      radioTheme: RadioThemeData(
-        fillColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.selected)) {
-            return AppColors.kDarkBrandPrimary;
-          }
-          return AppColors.kDarkContentSecondary;
         }),
       ),
 
