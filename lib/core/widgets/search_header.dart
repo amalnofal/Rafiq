@@ -53,7 +53,7 @@ class SearchHeader extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 4.h),
         child: Row(
           children: [
-            // 1. زرار الرجوع
+            // 1. Back button
             GestureDetector(
               onTap: () => Navigator.pop(context),
               child: Icon(
@@ -63,7 +63,7 @@ class SearchHeader extends StatelessWidget {
               ),
             ),
             SizedBox(width: 8.w),
-            // 2. شريط البحث
+            // 2. Search bar
             Expanded(
               child: CustomSearchBar(
                 hintText: context.l10n.search,

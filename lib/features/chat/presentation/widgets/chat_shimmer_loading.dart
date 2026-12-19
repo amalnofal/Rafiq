@@ -56,7 +56,7 @@ class ChatShimmerLoading extends StatelessWidget {
                         borderRadius: BorderRadius.circular(5.r),
                       ),
                     ),
-                    // سطر ثانٍ وهمي للرسائل الطويلة الطرف الآخر
+                    // A second fake line for long messages of the other user
                     if (!isMe) ...[
                       SizedBox(height: 8.h),
                       Container(

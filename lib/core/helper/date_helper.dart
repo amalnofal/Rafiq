@@ -88,26 +88,21 @@ class DateHelper {
 
   // Short relative time, Instagram style (e.g. 5m, 1h)
   static String timeAgoShort(DateTime date, BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
     final difference = DateTime.now().difference(date);
+    final l10n = context.l10n;
 
     if (difference.inSeconds < 60) {
-      int sec = difference.inSeconds < 1 ? 1 : difference.inSeconds;
-      return locale == 'ar' ? '$secث' : '${sec}s';
+      return l10n.timeShortSeconds(
+        difference.inSeconds < 1 ? 1 : difference.inSeconds,
+      );
     } else if (difference.inMinutes < 60) {
-      return locale == 'ar'
-          ? '${difference.inMinutes}د'
-          : '${difference.inMinutes}m';
+      return l10n.timeShortMinutes(difference.inMinutes);
     } else if (difference.inHours < 24) {
-      return locale == 'ar'
-          ? '${difference.inHours}س'
-          : '${difference.inHours}h';
+      return l10n.timeShortHours(difference.inHours);
     } else if (difference.inDays < 7) {
-      return locale == 'ar' ? '${difference.inDays}ي' : '${difference.inDays}d';
+      return l10n.timeShortDays(difference.inDays);
     } else {
-      return locale == 'ar'
-          ? '${difference.inDays ~/ 7}أ'
-          : '${difference.inDays ~/ 7}w';
+      return l10n.timeShortWeeks(difference.inDays ~/ 7);
     }
   }
 
@@ -117,7 +112,7 @@ class DateHelper {
 
   // Exact, localized age (days, months, years)
   static String calculateAge(DateTime birthDate, BuildContext context) {
-    final locale = Localizations.localeOf(context).languageCode;
+    final l10n = context.l10n;
     final now = DateTime.now();
 
     int years = now.year - birthDate.year;
@@ -130,27 +125,9 @@ class DateHelper {
       months += 12;
     }
 
-    if (locale == 'ar') {
-      if (years > 0) {
-        if (years == 1) return "سنة واحدة";
-        if (years == 2) return "سنتان";
-        if (years >= 3 && years <= 10) return "$years سنوات";
-        return "$years سنة";
-      } else {
-        if (months <= 0) return "أقل من شهر";
-        if (months == 1) return "شهر واحد";
-        if (months == 2) return "شهران";
-        if (months >= 3 && months <= 10) return "$months شهور";
-        return "$months شهراً";
-      }
-    } else {
-      if (years > 0) {
-        return years == 1 ? "1 year" : "$years years";
-      } else {
-        if (months <= 0) return "< 1 month";
-        return months == 1 ? "1 month" : "$months months";
-      }
-    }
+    if (years > 0) return l10n.ageYears(years);
+    if (months <= 0) return l10n.ageLessThanMonth;
+    return l10n.ageMonths(months);
   }
 
   // Clinic working days (e.g. Sunday to Thursday)

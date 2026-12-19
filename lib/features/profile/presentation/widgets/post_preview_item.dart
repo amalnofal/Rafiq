@@ -25,7 +25,7 @@ class PostPreviewItem extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             // ==========================================
-            // المحتوى: صورة أو فيديو
+            // Content: image or video
             // ==========================================
             if (hasImage) ...[
               post.media.first.isVideo
@@ -87,7 +87,7 @@ class PostPreviewItem extends StatelessWidget {
             ],
 
             // ==========================================
-            // التفاعلات
+            // Interactions
             // ==========================================
             Positioned(
               bottom: 8.h,
@@ -96,7 +96,7 @@ class PostPreviewItem extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // اللايكات
+                  // Likes
                   SvgPicture.asset(
                     post.isLiked
                         ? "assets/icons/like.svg"
@@ -121,7 +121,7 @@ class PostPreviewItem extends StatelessWidget {
                   ),
                   SizedBox(width: 16.w),
 
-                  // الكومنتات
+                  // Comments
                   SvgPicture.asset(
                     "assets/icons/comment.svg",
                     height: 14.h,

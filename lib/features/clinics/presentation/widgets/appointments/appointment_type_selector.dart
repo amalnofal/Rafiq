@@ -34,7 +34,7 @@ class AppointmentTypeSelector extends StatelessWidget {
               padding: EdgeInsets.all(24.w),
               child: Row(
                 children: [
-                  // 1. كارت العيادة
+                  // 1. Clinic card
                   Expanded(
                     child: _SelectionCard(
                       title: context.l10n.clinicLabel,
@@ -43,7 +43,7 @@ class AppointmentTypeSelector extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 16.w),
-                  // 2. كارت الحيوان
+                  // 2. Pet card
                   Expanded(
                     child: _SelectionCard(
                       title: context.l10n.petLabel,

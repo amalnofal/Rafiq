@@ -31,7 +31,7 @@ class ImageUploadCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool hasImage =
         imageFile != null || (imageUrl != null && imageUrl!.isNotEmpty);
-    // تحديد لون الحدود
+    // Pick the border color
     Color borderColor;
     if (showError) {
       borderColor = Colors.red;
@@ -44,13 +44,13 @@ class ImageUploadCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. العنوان (اختياري)
+        // 1. Title (optional)
         if (label != null) ...[
           Text(label!, style: Theme.of(context).textTheme.bodyMedium),
           SizedBox(height: 10.h),
         ],
 
-        // 2. منطقة الرفع
+        // 2. Upload area
         Stack(
           children: [
             InkWell(
@@ -110,7 +110,7 @@ class ImageUploadCard extends StatelessWidget {
               ),
             ),
 
-            // زر الحذف (يظهر فقط لو فيه صورة وفيه دالة حذف)
+            // Delete button (only with an image and a delete callback)
             if (hasImage && onRemove != null)
               PositionedDirectional(
                 top: 8.h,
@@ -130,7 +130,7 @@ class ImageUploadCard extends StatelessWidget {
           ],
         ),
 
-        // رسالة الخطأ
+        // Error message
         if (showError)
           Padding(
             padding: EdgeInsets.only(top: 6.h, right: 4.w),

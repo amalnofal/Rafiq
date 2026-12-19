@@ -66,7 +66,7 @@ class CustomTextField extends StatefulWidget {
     this.hintStyle,
     this.readOnly = false,
     this.enabled = true,
-    this.maxLines = 1, // الافتراضي سطر واحد
+    this.maxLines = 1, // one line by default
     this.minLines,
     this.textAlign,
     this.textCapitalization = TextCapitalization.none,
@@ -183,7 +183,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           hintStyle: widget.hintStyle ?? theme.inputDecorationTheme.hintStyle,
           errorText: widget.errorText,
 
-          // 🌟 تطبيق البوردر المخصص لو مبعوت، غير كده هياخد من الثيم عادي
+          // Use the custom border if given, otherwise the theme's
           enabledBorder: customBorder ?? inputTheme.enabledBorder,
           focusedBorder: customBorder ?? inputTheme.focusedBorder,
           disabledBorder: customBorder ?? inputTheme.disabledBorder,

@@ -97,7 +97,8 @@ final getIt = GetIt.instance;
 Future<void> setupServiceLocator({
   required void Function() onNetworkError,
 }) async {
-  // ---------- Services & providers ----------
+  // ---------- Data sources, repositories and app-wide Cubits ----------
+  // Lazy singletons live for the whole app. Factories are created per screen.
   getIt.registerLazySingleton(() => PostRemoteDataSource(getIt<Dio>()));
   getIt.registerLazySingleton(() => CommentRemoteDataSource(getIt<Dio>()));
   getIt.registerLazySingleton(() => CommunityLocalDataSource());
@@ -209,7 +210,7 @@ Future<void> setupServiceLocator({
     ),
   );
 
-  // ---------- Cubits ----------
+  // ---------- Auth, chat, settings and community Cubits ----------
   getIt.registerFactory(() => ForgetPasswordCubit(getIt()));
   getIt.registerFactory(() => LoginCubit(getIt()));
   getIt.registerFactory(() => RegisterCubit(getIt()));

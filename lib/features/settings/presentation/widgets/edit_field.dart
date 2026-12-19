@@ -54,14 +54,14 @@ class EditField extends StatelessWidget {
                     controller: controller,
 
                     fillColor: colorScheme.primaryContainer.withValues(
-                      alpha: 0.2, // غير نشط
+                      alpha: 0.2, // inactive
                     ),
 
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onTertiary.withValues(alpha: 0.6),
                     ),
 
-                    focusedFillColor: colorScheme.surface, // نشط
+                    focusedFillColor: colorScheme.surface, // active
 
                     focusedStyle: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurface,

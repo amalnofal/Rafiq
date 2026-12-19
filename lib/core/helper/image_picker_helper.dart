@@ -7,7 +7,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 class ImagePickerHelper {
   static final ImagePicker _picker = ImagePicker();
 
-  // دالة خاصة بالصور فقط
+  // Picks images only
   static Future<void> _pickImage(
     BuildContext context,
     ImageSource source,
@@ -26,7 +26,7 @@ class ImagePickerHelper {
     }
   }
 
-  // دالة اختيار الميديا (صور + فيديوهات) للبوستات
+  // Picks media (images and videos) for posts
   static Future<void> _pickMedia(
     BuildContext context,
     Function(File) onFilePicked,
@@ -44,21 +44,21 @@ class ImagePickerHelper {
   }
 
   // ==========================================
-  // دالة فحص حجم الملف
+  // Checks the file size
   // ==========================================
   static void _checkFileSizeAndReturn(
     BuildContext context,
     File file,
     Function(File) onFilePicked,
   ) {
-    // حساب الحجم بالميجابايت
+    // Size in MB
     final double fileSizeInMB = file.lengthSync() / (1024 * 1024);
 
     if (fileSizeInMB > 30) {
-      // لو أكبر من 30 ميجا، نرفض الملف ونطلع رسالة للمستخدم
+      // Over 30 MB: reject the file and tell the user
       showSnackBar(context, context.l10n.fileTooLarge, isError: true);
     } else {
-      // لو الحجم تمام، نكمل الإجراء ونرجعه للشاشة
+      // Size is fine: return the file
       onFilePicked(file);
     }
   }

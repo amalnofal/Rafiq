@@ -10,7 +10,7 @@ class AnimatedInputArea extends StatelessWidget {
   final TextDirection textDirection;
   final String hintText;
 
-  // خلينا دول اختياريين عشان تناسب كل الحالات
+  // Optional so it fits every case
   final FocusNode? focusNode;
   final int maxLines;
 
@@ -59,7 +59,7 @@ class AnimatedInputArea extends StatelessWidget {
           ),
           SizedBox(width: 12.w),
 
-          // زرار الإرسال الذكي
+          // Smart send button
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (context, value, child) {

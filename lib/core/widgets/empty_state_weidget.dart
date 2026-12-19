@@ -37,7 +37,7 @@ class EmptyStateWidget extends StatelessWidget {
                   ),
                 ],
               ),
-              // الايقونة داخل الدائرة
+              // Icon inside the circle
               child: Center(
                 child: SvgPicture.asset(
                   iconPath, 
@@ -52,7 +52,7 @@ class EmptyStateWidget extends StatelessWidget {
             ),
             SizedBox(height: 24.h),
 
-            // العنوان الأساسي
+            // Main title
             Text(
               title, 
               textAlign: TextAlign.center,
@@ -62,7 +62,7 @@ class EmptyStateWidget extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
 
-            // النص الفرعي
+            // Subtitle
             Text(
               context.l10n.checkBackLater, 
               textAlign: TextAlign.center,

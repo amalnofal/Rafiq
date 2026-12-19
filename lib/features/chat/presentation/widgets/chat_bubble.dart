@@ -1,6 +1,6 @@
 
 // ==========================================
-// 🚀 ويدجت فقاعة واتساب المطورة والموسعة بالـ ScreenUtil
+// Chat message bubble (sized with ScreenUtil)
 // ==========================================
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -66,7 +66,7 @@ class _ChatBubbleState extends State<ChatBubble> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // نص الرسالة
+              // Message text
               Text(
                 widget.message,
                 maxLines: _isExpanded ? null : _maxLines,
@@ -76,12 +76,12 @@ class _ChatBubbleState extends State<ChatBubble> {
                 textDirection: textDirection,
                 style: theme.textTheme.bodyMedium!.copyWith(
                   color: widget.isMe ? theme.colorScheme.onPrimary : null,
-                  fontSize: 14.sp, // 🚀 حجم خط فريش وواضح ومناسب لكل الأجهزة
-                  height: 1.3, // تباعد سطور مريح للقراءة
+                  fontSize: 14.sp, // Readable on every device
+                  height: 1.3, // Comfortable line height
                 ),
               ),
 
-              // زرار عرض المزيد لو النص تخطى 200 حرف
+              // "Read more" button for text over 200 characters
               if (widget.message.length > 200 && !_isExpanded) ...[
                 SizedBox(height: 4.h),
                 InkWell(
@@ -101,7 +101,7 @@ class _ChatBubbleState extends State<ChatBubble> {
 
               SizedBox(height: 4.h),
 
-              // وقت الرسالة
+              // Message time
               Align(
                 alignment: AlignmentDirectional.bottomEnd,
                 child: Text(

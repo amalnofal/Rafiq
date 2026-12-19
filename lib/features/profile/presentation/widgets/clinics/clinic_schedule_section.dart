@@ -76,7 +76,7 @@ class ClinicScheduleSection extends StatelessWidget {
 
         Row(
           children: [
-            // "من"
+            // "From"
             Text(
               context.l10n.fromTime,
               style: Theme.of(
@@ -107,7 +107,7 @@ class ClinicScheduleSection extends StatelessWidget {
 
             SizedBox(width: 16.w),
 
-            // "إلى"
+            // "To"
             Text(
               context.l10n.toTime,
               style: Theme.of(
@@ -140,7 +140,7 @@ class ClinicScheduleSection extends StatelessWidget {
 
         SizedBox(height: 12.h),
 
-        // Checkbox بتاع الـ 24 ساعة
+        // 24-hour checkbox
         Row(
           children: [
             SizedBox(
@@ -180,7 +180,7 @@ class ClinicScheduleSection extends StatelessWidget {
     );
   }
 
-  // 🚨 التعديل على شكل الحقل لما يكون مقفول
+  // Field look when it is disabled
   Widget _buildTimeBox(
     BuildContext context,
     String? time,

@@ -47,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           padding: EdgeInsets.symmetric(vertical: AppDimensions.paddingM),
           child: Column(
             children: [
-              // 1. زر تخطي (Skip)
+              // 1. Skip button
               Visibility(
                 visible: !isLastPage,
                 maintainSize: true,
@@ -69,7 +69,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // 2. محتوى الشاشات (الصور والنصوص)
+              // 2. Page content (images and texts)
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,
@@ -88,7 +88,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           width: double.infinity,
                         ),
 
-                        // العنوان
+                        // Title
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 24.w),
                           child: Text(
@@ -104,7 +104,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         SizedBox(height: 16.h),
 
-                        // الوصف
+                        // Description
                         Padding(
                           padding: EdgeInsets.symmetric(horizontal: 35.w),
                           child: Text(
@@ -120,7 +120,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
               ),
 
-              // 3. النقط (Indicators) والزرار
+              // 3. Indicators and button
               Padding(
                 padding: EdgeInsets.only(
                   top: 12.h,
@@ -143,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     SizedBox(height: 20.h),
 
-                    // زر التالي / ابدأ
+                    // Next / Start button
                     Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: AppDimensions.paddingS,

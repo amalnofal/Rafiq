@@ -35,7 +35,7 @@ class CommentModel extends CommentEntity {
           ? UserModel.fromJson(Map<String, dynamic>.from(map['user'] as Map))
           : UserModel(
               id: map['userID']?.toString() ?? map['userId']?.toString() ?? '',
-              firstName: map['userFullName'] ?? map['userName'] ?? 'مستخدم',
+              firstName: map['userFullName'] ?? map['userName'] ?? 'User',
               lastName: '',
               email: '',
               role: UserType.petOwner,

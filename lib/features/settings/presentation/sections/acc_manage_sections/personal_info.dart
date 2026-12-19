@@ -35,7 +35,7 @@ class PersonalInfo extends StatelessWidget {
             padding: EdgeInsets.all(16),
             child: Column(
               children: [
-                // 2. حقل الاسم الأول
+                // 2. First name field
                 Row(
                   children: [
                     Expanded(
@@ -60,7 +60,7 @@ class PersonalInfo extends StatelessWidget {
                 const Divider(),
                 SizedBox(height: 8.h),
 
-                // 4. حقل الإيميل
+                // 4. Email field
                 EditField(
                   // hint: AppLocalizations.of(context)!.email,
                   icon: "assets/icons/email.svg",
@@ -69,7 +69,7 @@ class PersonalInfo extends StatelessWidget {
                 const Divider(),
                 SizedBox(height: 8.h),
 
-                // 5. حقل رقم الهاتف
+                // 5. Phone number field
                 EditField(
                   // hint: AppLocalizations.of(context)!.phone_number,
                   icon: "assets/icons/phone.svg",

@@ -93,7 +93,7 @@ class MainHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 1. العنوان والأيقونات
+          // 1. Title and icons
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
@@ -121,7 +121,7 @@ class MainHeader extends StatelessWidget {
               ),
               const Spacer(),
 
-              // الأيقونة التانية
+              // Second icon
               if (secondIcon != null) ...[
                 GestureDetector(
                   onTap: onSecondIconTap ?? () {},
@@ -145,7 +145,7 @@ class MainHeader extends StatelessWidget {
                 SizedBox(width: 8.w),
               ],
 
-              // الأيقونة الأساسية
+              // Main icon
               GestureDetector(
                 onTap: onIconTap ?? () {},
                 child: Container(
@@ -168,7 +168,7 @@ class MainHeader extends StatelessWidget {
             ],
           ),
 
-          // 2. شريط البحث
+          // 2. Search bar
           if (searchHintText != null) ...[
             CustomSearchBar(
               hintText: searchHintText,

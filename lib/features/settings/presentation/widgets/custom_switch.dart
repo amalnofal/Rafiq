@@ -32,19 +32,19 @@ class _CustomSwitchState extends State<CustomSwitch> {
   Widget build(BuildContext context) {
     final bool displayValue = widget.value ?? _internalValue;
 
-    // ألوان حسب الثيم (كما هي في كودك)
+    // Colors by theme
     final theme = Theme.of(context);
     final Color backgroundColor = displayValue
         ? theme
               .colorScheme
-              .primary // الخلفيه ON
-        : theme.colorScheme.tertiary; // الخلفيه OFF
+              .primary // background when on
+        : theme.colorScheme.tertiary; // background when off
 
     final Color circleColor = displayValue
         ? theme
               .colorScheme
-              .onPrimary // الدايره ON
-        : theme.colorScheme.onPrimary; // الدايره OFF
+              .onPrimary // thumb when on
+        : theme.colorScheme.onPrimary; // thumb when off
 
     return GestureDetector(
       onTap: _toggleSwitch,
@@ -59,12 +59,12 @@ class _CustomSwitchState extends State<CustomSwitch> {
           borderRadius: BorderRadius.circular(24.r),
         ),
 
-        // 2. تغيير محاذاة الدايره بناءً على القيمة
+        // 2. Move the thumb by the value
         alignment: displayValue
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
 
-        // 3. الدائرة الداخلية
+        // 3. The thumb
         child: Container(
           width: 22.w,
           height: 22.h,

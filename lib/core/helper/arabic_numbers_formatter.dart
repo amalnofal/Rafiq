@@ -21,11 +21,11 @@ class ArabicToEnglishNumbersFormatter extends TextInputFormatter {
     final trimmedText = text.trim();
 
     if (trimmedText.isEmpty) return TextDirection.ltr;
-    // فحص لو أول حرف ينتمي للحروف العربية
+    // Is the first character an Arabic letter?
     final int firstCharCode = text.trim().codeUnitAt(0);
     if (firstCharCode >= 0x0600 && firstCharCode <= 0x06FF) {
-      return TextDirection.rtl; // لغة عربية -> من اليمين لليسار
+      return TextDirection.rtl; // Arabic: right to left
     }
-    return TextDirection.ltr; // لغة إنجليزية أو رموز -> من اليسار لليمين
+    return TextDirection.ltr; // English or symbols: left to right
   }
 }

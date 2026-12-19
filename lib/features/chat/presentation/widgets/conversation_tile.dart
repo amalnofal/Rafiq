@@ -69,7 +69,7 @@ class ConversationTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 12),
-            // تفاصيل الرسالة والاسم
+            // Message and name
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +88,7 @@ class ConversationTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
 
-                  // إظهار "يكتب الآن..." أو الرسالة الأخيرة
+                  // Show "typing..." or the last message
                   Text(
                     isTyping ? context.l10n.isTyping : lastMessage,
                     maxLines: 1,

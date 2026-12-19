@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
 
 class ValidationHelper {
-  // Regex للإيميل
+  // Email regex
   static final RegExp _emailRegex = RegExp(
     r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
   );
 
-  // Regex لرقم الهاتف (دولي أو محلي)
+  // Phone regex (international or local)
   static final RegExp _phoneRegex = RegExp(r'^\+?[0-9]{8,15}$');
 
-  // 1. حقل إجباري عام
+  // 1. Generic required field
   static String? validateRequired(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -18,7 +18,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 2. الاسم (إجباري + لا يقل عن 2 ولا يزيد عن 50)
+  // 2. Name (required, 2 to 50 characters)
   static String? validateName(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -32,7 +32,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 3. البريد الإلكتروني
+  // 3. Email
   static String? validateEmail(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -43,23 +43,23 @@ class ValidationHelper {
     return null;
   }
 
-  // 4. رقم الهاتف (اختياري/إجباري)
+  // 4. Phone number (optional or required)
   static String? validatePhone(
     String? val,
     BuildContext context, {
     bool isOptional = false,
   }) {
-    // لو اختياري وفاضي -> تمام
+    // Optional and empty: fine
     if (isOptional && (val == null || val.trim().isEmpty)) {
       return null;
     }
 
-    // لو إجباري وفاضي -> خطأ
+    // Required and empty: error
     if (!isOptional && (val == null || val.trim().isEmpty)) {
       return AppLocalizations.of(context)!.fieldRequired;
     }
 
-    // التحقق من الصيغة
+    // Check the format
     if (!_phoneRegex.hasMatch(val!.trim())) {
       return AppLocalizations.of(context)!.invalidPhoneNumber;
     }
@@ -67,27 +67,27 @@ class ValidationHelper {
     return null;
   }
 
-  // 5. كلمة المرور (تطبيق شروط الباك إند الصارمة)
+  // 5. Password (the backend's strict rules)
   static String? validateStrongPassword(String? val, BuildContext context) {
     if (val == null || val.isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
     }
-    // الطول (8 - 100)
+    // Length (8 to 100)
     if (val.length < 8) {
       return AppLocalizations.of(context)!.passwordRuleLength;
     }
     if (val.length > 100) {
       return AppLocalizations.of(context)!.passwordTooLong;
     }
-    // حرف كبير
+    // Uppercase letter
     if (!val.contains(RegExp(r'[A-Z]'))) {
       return AppLocalizations.of(context)!.passwordRuleUpperCase;
     }
-    // حرف صغير
+    // Lowercase letter
     if (!val.contains(RegExp(r'[a-z]'))) {
       return AppLocalizations.of(context)!.passwordRuleLowerCase;
     }
-    // رقم
+    // Digit
     if (!val.contains(RegExp(r'[0-9]'))) {
       return AppLocalizations.of(context)!.passwordRuleNumber;
     }
@@ -98,7 +98,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 6. تطابق كلمة المرور
+  // 6. Password match
   static String? validateMatch(
     String? val,
     String originalPass,
@@ -120,10 +120,10 @@ class ValidationHelper {
 
     final DateTime today = DateTime.now();
 
-    // حساب الفرق في السنين
+    // Difference in years
     int age = today.year - dateOfBirth.year;
 
-    // تدقيق الحساب: لو لسه مجاش عيد ميلاده في السنة دي، نقص سنة من العمر
+    // Birthday not reached yet this year: subtract one year
     if (today.month < dateOfBirth.month ||
         (today.month == dateOfBirth.month && today.day < dateOfBirth.day)) {
       age--;
@@ -136,7 +136,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 3. العنوان (لا يقل عن 4 حروف)
+  // 3. Address (at least 4 characters)
   static String? validateAddress(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -147,7 +147,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 4. ساعات العمل (لا تقل عن 3 حروف، مثلاً: 9-5)
+  // 4. Working hours (at least 3 characters, e.g. 9-5)
   static String? validateWorkingHours(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -158,7 +158,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 5. الوصف (لا يقل عن 10 حروف عشان يكون وصف حقيقي)
+  // 5. Description (at least 10 characters)
   static String? validateDescription(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return null;
@@ -171,7 +171,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 6. التخصص (لا يقل عن 3 حروف)
+  // 6. Specialty (at least 3 characters)
   static String? validateSpecialization(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;
@@ -182,7 +182,7 @@ class ValidationHelper {
     return null;
   }
 
-  // 7. نصوص قصيرة (مثل السلالة أو اللون - لا تقل عن 3 حروف)
+  // 7. Short texts (breed or color, at least 3 characters)
   static String? validatePetAttribute(String? val, BuildContext context) {
     if (val == null || val.trim().isEmpty) {
       return AppLocalizations.of(context)!.fieldRequired;

@@ -38,7 +38,7 @@ class CustomInfoDialog extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 1. الأيقونة
+            // 1. Icon
             CircleIconButton(
               'assets/icons/warning.svg',
               iconSize: 24.h,
@@ -48,7 +48,7 @@ class CustomInfoDialog extends StatelessWidget {
             ),
             SizedBox(height: AppDimensions.padding),
 
-            // 2. النصوص
+            // 2. Texts
             Text(title, style: Theme.of(context).textTheme.headlineMedium),
             SizedBox(height: AppDimensions.paddingS),
             Text(
@@ -58,13 +58,13 @@ class CustomInfoDialog extends StatelessWidget {
             ),
             SizedBox(height: AppDimensions.paddingL),
 
-            // 3. المحتوى الإضافي (زي الباسورد)
+            // 3. Extra content (for example a password field)
             if (content != null) ...[
               content!,
               SizedBox(height: AppDimensions.paddingL),
             ],
 
-            // 4. الأزرار
+            // 4. Buttons
             Row(
               children: [
                 Expanded(child: CancelButton()),

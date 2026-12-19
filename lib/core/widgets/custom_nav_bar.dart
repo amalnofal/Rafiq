@@ -69,7 +69,7 @@ class CustomNavBar extends StatelessWidget {
                   ),
                 ),
 
-                // === المنتصف (الطوق الذكي - Index 2) ===
+                // === Center (smart collar, index 2) ===
                 SizedBox(
                   width: 80.w,
                   child: Column(
@@ -120,7 +120,7 @@ class CustomNavBar extends StatelessWidget {
             ),
           ),
 
-          // الزر العائم
+          // Floating button
           Positioned(
             bottom: 40.h,
             child: GestureDetector(

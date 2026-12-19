@@ -128,7 +128,7 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
 
           SizedBox(height: 16.h),
 
-          // الكارت البيج أو الخريطة
+          // The beige card or the map
           Container(
             height: 150.h,
             width: double.infinity,
@@ -146,7 +146,7 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(16.r),
               child: isWaitingForGPS
-                  // 1. حالة الانتظار: الكارت البيج الأنيق
+                  // 1. Waiting state: the beige card
                   ? Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -168,7 +168,7 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
                         ),
                       ],
                     )
-                  // 2. حالة وجود الداتا: الخريطة
+                  // 2. Data available: the map
                   : FlutterMap(
                       options: MapOptions(
                         initialCenter: LatLng(

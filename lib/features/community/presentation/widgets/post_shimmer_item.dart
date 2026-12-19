@@ -21,7 +21,7 @@ class PostShimmerItem extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // الهيدر (صورة اليوزر واسمه)
+            // Header (user photo and name)
             Row(
               children: [
                 CircleAvatar(radius: 20.r, backgroundColor: Colors.white),
@@ -37,12 +37,12 @@ class PostShimmerItem extends StatelessWidget {
               ],
             ),
             SizedBox(height: 16.h),
-            // النص
+            // Text
             Container(width: double.infinity, height: 12.h, color: Colors.white),
             SizedBox(height: 6.h),
             Container(width: 200.w, height: 12.h, color: Colors.white),
             SizedBox(height: 16.h),
-            // صورة البوست
+            // Post image
             Container(width: double.infinity, height: 200.h, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12.r))),
           ],
         ),

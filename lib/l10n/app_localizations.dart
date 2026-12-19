@@ -2809,6 +2809,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your login session has expired. Please log in again to continue.'**
   String get sessionExpiredMessage;
+
+  /// No description provided for @ageYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String ageYears(int count);
+
+  /// No description provided for @ageMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String ageMonths(int count);
+
+  /// No description provided for @ageLessThanMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'< 1 month'**
+  String get ageLessThanMonth;
+
+  /// No description provided for @timeShortSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}s'**
+  String timeShortSeconds(int count);
+
+  /// No description provided for @timeShortMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m'**
+  String timeShortMinutes(int count);
+
+  /// No description provided for @timeShortHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String timeShortHours(int count);
+
+  /// No description provided for @timeShortDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String timeShortDays(int count);
+
+  /// No description provided for @timeShortWeeks.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}w'**
+  String timeShortWeeks(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

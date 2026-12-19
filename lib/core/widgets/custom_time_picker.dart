@@ -29,12 +29,12 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
   final double _itemExtent = 50.0;
   final double _pickerHeight = 175.0;
 
-  // الداتا بتاعة البكرات
+  // Wheel data
   final List<String> _hours = List.generate(
     12,
     (index) => (index + 1).toString().padLeft(2, '0'),
-  ); // 01 إلى 12
-  // الدقائق كل ربع ساعة
+  ); // 01 to 12
+  // Minutes every 15 minutes
   final List<String> _minutes = ['00', '15', '30', '45'];
   final List<String> _amPm = ['AM', 'PM'];
 
@@ -42,15 +42,15 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
   void initState() {
     super.initState();
 
-    // تحويل الوقت من 24 (TimeOfDay) إلى 12 (AM/PM) عشان نعرضه صح لليوزر
+    // Convert the 24-hour TimeOfDay to 12-hour (AM/PM) for display
     int currentHour24 = widget.initialTime.hour;
     int currentMinute = widget.initialTime.minute >= 30 ? 30 : 0;
     bool isPM = currentHour24 >= 12;
 
     int currentHour12 = currentHour24 % 12;
-    if (currentHour12 == 0) currentHour12 = 12; // الصفر في نظام 24 هو 12 AM
+    if (currentHour12 == 0) currentHour12 = 12; // hour 0 is 12 AM
 
-    // تحديد الـ index لكل بكرة
+    // Start index of each wheel
     _selectedHourIndex = currentHour12 - 1;
     _selectedMinuteIndex = currentMinute == 0 ? 0 : 1;
     _selectedAmPmIndex = isPM ? 1 : 0;
@@ -85,7 +85,7 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // العنوان
+            // Title
             Text(
               widget.title,
               style: Theme.of(
@@ -117,19 +117,19 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
                     ),
                   ),
 
-                  // 2. البكرات
+                  // 2. Wheels
                   SizedBox(
                     height: _pickerHeight,
                     child: Row(
                       children: [
-                        // بكرة الساعات
+                        // Hours wheel
                         _buildPicker(
                           controller: _hourController,
                           items: _hours,
                           onChanged: (idx) => _selectedHourIndex = idx,
                         ),
 
-                        // النقطتين :
+                        // Colon
                         Padding(
                           padding: EdgeInsets.only(bottom: 4.h),
                           child: Text(
@@ -142,14 +142,14 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
                           ),
                         ),
 
-                        // بكرة الدقائق
+                        // Minutes wheel
                         _buildPicker(
                           controller: _minuteController,
                           items: _minutes,
                           onChanged: (idx) => _selectedMinuteIndex = idx,
                         ),
 
-                        // بكرة AM/PM
+                        // AM/PM wheel
                         _buildPicker(
                           controller: _amPmController,
                           items: _amPm,
@@ -163,7 +163,7 @@ class _CustomTimePickerState extends State<CustomTimePicker> {
             ),
             SizedBox(height: 20.h),
 
-            // زراير الإلغاء والتأكيد
+            // Cancel and confirm buttons
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [

@@ -1500,5 +1500,63 @@
   "sessionExpiredTitle": "انتهت الجلسة",
   "@sessionExpiredTitle": {},
   "sessionExpiredMessage": "انتهت صلاحية تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى للمتابعة.",
-  "@sessionExpiredMessage": {}
+  "@sessionExpiredMessage": {},
+  "ageYears": "{count, plural, =1{سنة واحدة} =2{سنتان} few{{count} سنوات} other{{count} سنة}}",
+  "@ageYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageMonths": "{count, plural, =1{شهر واحد} =2{شهران} few{{count} شهور} other{{count} شهراً}}",
+  "@ageMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ageLessThanMonth": "أقل من شهر",
+  "@ageLessThanMonth": {},
+  "timeShortSeconds": "{count}ث",
+  "@timeShortSeconds": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeShortMinutes": "{count}د",
+  "@timeShortMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeShortHours": "{count}س",
+  "@timeShortHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeShortDays": "{count}ي",
+  "@timeShortDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeShortWeeks": "{count}أ",
+  "@timeShortWeeks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

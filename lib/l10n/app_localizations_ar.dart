@@ -1417,4 +1417,58 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sessionExpiredMessage => 'انتهت صلاحية تسجيل الدخول. يرجى تسجيل الدخول مرة أخرى للمتابعة.';
+
+  @override
+  String ageYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سنة',
+      few: '$count سنوات',
+      two: 'سنتان',
+      one: 'سنة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String ageMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهراً',
+      few: '$count شهور',
+      two: 'شهران',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get ageLessThanMonth => 'أقل من شهر';
+
+  @override
+  String timeShortSeconds(int count) {
+    return '$countث';
+  }
+
+  @override
+  String timeShortMinutes(int count) {
+    return '$countد';
+  }
+
+  @override
+  String timeShortHours(int count) {
+    return '$countس';
+  }
+
+  @override
+  String timeShortDays(int count) {
+    return '$countي';
+  }
+
+  @override
+  String timeShortWeeks(int count) {
+    return '$countأ';
+  }
 }

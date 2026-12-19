@@ -23,7 +23,7 @@ class MenuUtils {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.r)),
       color: Theme.of(context).cardColor,
       items: <PopupMenuEntry<dynamic>>[
-        // 1. خيار التعديل
+        // 1. Edit option
         PopupMenuItem<dynamic>(
           onTap: onEdit,
           height: 40.h,
@@ -42,10 +42,10 @@ class MenuUtils {
           ),
         ),
 
-        // 2. فاصل خطي
+        // 2. Divider
         const PopupMenuDivider(height: 1),
 
-        // 3. خيار الحذف
+        // 3. Delete option
         PopupMenuItem<dynamic>(
           onTap: onDelete,
           height: 40.h,

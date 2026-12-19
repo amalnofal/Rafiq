@@ -10,7 +10,7 @@ class SemiCircleGauge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // نسبة التقدم من 0 لـ 1
+    // Progress from 0 to 1
     final double progress = (score.clamp(0, 100)) / 100.0;
 
     final Color bgColor = Theme.of(
@@ -59,26 +59,26 @@ class _SemiCirclePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // إعدادات فرشاة الخلفية
+    // Background paint
     Paint bgPaint = Paint()
       ..color = bgColor
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10.w;
 
-    // إعدادات فرشاة التقدم (الملونة)
+    // Progress (colored) paint
     Paint progressPaint = Paint()
       ..color = color
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10.w;
 
-    // نقطة المركز (في النص من تحت)
+    // Center point (bottom middle)
     Offset center = Offset(size.width / 2, size.height);
-    // نصف القطر
+    // Radius
     double radius = size.width / 2;
 
-    // رسم الخلفية (من 180 درجة لحد 360 درجة)
+    // Draw the background (180 to 360 degrees)
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       pi,
@@ -87,7 +87,7 @@ class _SemiCirclePainter extends CustomPainter {
       bgPaint,
     );
 
-    // رسم التقدم
+    // Draw the progress
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       pi,

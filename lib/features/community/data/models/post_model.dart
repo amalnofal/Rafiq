@@ -51,7 +51,7 @@ class PostModel extends PostEntity {
           ? UserModel.fromJson(Map<String, dynamic>.from(map['user'] as Map))
           : UserModel(
               id: userId.isEmpty ? 'unknown' : userId,
-              firstName: map['userFullName'] ?? map['userName'] ?? 'مستخدم',
+              firstName: map['userFullName'] ?? map['userName'] ?? 'User',
               lastName: '',
               email: '',
               role: UserType.petOwner,

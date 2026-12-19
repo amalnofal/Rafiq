@@ -25,7 +25,7 @@ class _SegmentedCircularIndicatorState extends State<SegmentedCircularIndicator>
       duration: const Duration(milliseconds: 1000),
     );
 
-    // حركة ناعمة
+    // Smooth animation
     _animation = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeOutBack,

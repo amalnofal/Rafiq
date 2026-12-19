@@ -19,7 +19,7 @@ class BadgedIconButton extends StatelessWidget {
       children: [
         CircleIconButton(iconPath, onTap: () => onTap(context)),
 
-        // النقطة الحمراء
+        // The red dot
         if (badgeCount > 0)
           Positioned(
             top: 4,

@@ -35,7 +35,7 @@ class _ExpandableTextState extends State<ExpandableText> {
         tp.layout(maxWidth: constraints.maxWidth);
 
         if (!tp.didExceedMaxLines) {
-          // إزالة الـ SizedBox من هنا
+          // No SizedBox here
           return Text(
             widget.text,
             style: widget.style,
@@ -44,7 +44,7 @@ class _ExpandableTextState extends State<ExpandableText> {
           );
         }
 
-        // إزالة الـ SizedBox من هنا أيضاً
+        // No SizedBox here either
         return Column(
           crossAxisAlignment: isArabic
               ? CrossAxisAlignment.end
