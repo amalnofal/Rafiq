@@ -56,9 +56,12 @@ class RafiqApp extends StatelessWidget {
             ),
             builder: (context, child) {
               return MediaQuery(
-                data: MediaQuery.of(
-                  context,
-                ).copyWith(textScaler: const TextScaler.linear(1.0)),
+                // Follow the system font size, but keep it in a safe range.
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: MediaQuery.textScalerOf(
+                    context,
+                  ).clamp(minScaleFactor: 0.9, maxScaleFactor: 1.15),
+                ),
                 child: child!,
               );
             },

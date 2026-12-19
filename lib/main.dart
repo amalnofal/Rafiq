@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/app/app_providers.dart';
@@ -12,6 +13,8 @@ import 'package:timeago/timeago.dart' as timeago;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait only (phones and tablets).
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
   await CacheHelper.init();
   await setupServiceLocator(onNetworkError: showNetworkError);
