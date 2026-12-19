@@ -50,7 +50,7 @@ class AppointmentActionButtons extends StatelessWidget {
                   onTap: onSecondaryPressed,
                   borderRadius: BorderRadius.circular(12.r),
                   child: Container(
-                    height: 45.h,
+                    constraints: BoxConstraints(minHeight: 45.h),
                     decoration: BoxDecoration(
                       color: isDarkMode
                           ? AppColors.kDarkDangerTint

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ImageUploadCard extends StatelessWidget {
   final String? label;
@@ -34,7 +35,7 @@ class ImageUploadCard extends StatelessWidget {
     // Pick the border color
     Color borderColor;
     if (showError) {
-      borderColor = Colors.red;
+      borderColor = AppColors.kStatusError;
     } else if (imageFile != null) {
       borderColor = Theme.of(context).primaryColor;
     } else {
@@ -136,7 +137,7 @@ class ImageUploadCard extends StatelessWidget {
             padding: EdgeInsets.only(top: 6.h, right: 4.w),
             child: Text(
               AppLocalizations.of(context)!.fieldRequired,
-              style: TextStyle(color: Colors.red, fontSize: 12.sp),
+              style: TextStyle(color: AppColors.kStatusError, fontSize: 12.sp),
             ),
           ),
       ],

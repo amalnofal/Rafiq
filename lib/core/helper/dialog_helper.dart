@@ -4,6 +4,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/cancel_button.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CustomInfoDialog extends StatelessWidget {
   final String title;
@@ -20,7 +21,7 @@ class CustomInfoDialog extends StatelessWidget {
     required this.description,
     required this.confirmBtnText,
     required this.onConfirm,
-    this.mainColor = Colors.red,
+    this.mainColor = AppColors.kStatusError,
     this.icon = Icons.warning_amber_rounded,
     this.content,
   });

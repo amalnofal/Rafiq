@@ -189,7 +189,7 @@ class _AiDiagnosisCardState extends State<AiDiagnosisCard> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.h),
+            padding: EdgeInsets.symmetric(horizontal: 8.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

@@ -8,6 +8,7 @@ import 'package:rafiq/features/collar/presentation/cubit/collar_links_cubit.dart
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/pet_selector_widget.dart';
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class LinkCollarDialog extends StatefulWidget {
   const LinkCollarDialog({super.key});
@@ -118,7 +119,7 @@ class _LinkCollarDialogState extends State<LinkCollarDialog> {
                     padding: EdgeInsets.only(bottom: 12.h),
                     child: Text(
                       _errorMessage!,
-                      style: TextStyle(color: Colors.red, fontSize: 12.sp),
+                      style: TextStyle(color: AppColors.kStatusError, fontSize: 12.sp),
                     ),
                   ),
 

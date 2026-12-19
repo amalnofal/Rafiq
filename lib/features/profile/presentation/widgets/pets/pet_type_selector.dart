@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PetTypeSelector extends StatelessWidget {
   final int? selectedType;
@@ -77,7 +78,7 @@ class PetTypeSelector extends StatelessWidget {
             padding: EdgeInsets.only(top: 8.h, right: 8.w),
             child: Text(
               errorText!,
-              style: TextStyle(color: Colors.red, fontSize: 12.sp),
+              style: TextStyle(color: AppColors.kStatusError, fontSize: 12.sp),
             ),
           ),
       ],

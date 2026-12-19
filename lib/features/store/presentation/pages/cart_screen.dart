@@ -13,6 +13,7 @@ import 'package:rafiq/features/store/domain/entities/cart_entity.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/features/store/presentation/pages/delivery_info_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/cart_item_card.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CartScreen extends StatefulWidget {
   const CartScreen({super.key});
@@ -39,7 +40,7 @@ class _CartScreenState extends State<CartScreen> {
         title: context.l10n.emptyCart,
         description: context.l10n.confirmEmptyCartMessage,
         confirmBtnText: context.l10n.emptyCart,
-        mainColor: Colors.red,
+        mainColor: AppColors.kStatusError,
         onConfirm: () async {
           Navigator.pop(dialogContext);
           final errorKey = await cubit.clearAll();
@@ -92,7 +93,7 @@ class _CartScreenState extends State<CartScreen> {
                   child: Text(
                     context.l10n.emptyCart,
                     style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: Colors.red,
+                      color: AppColors.kStatusError,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

@@ -204,7 +204,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                         hasStock
                             ? Icons.check_circle_outline
                             : Icons.error_outline,
-                        color: hasStock ? AppColors.kContentSuccess : Colors.red,
+                        color: hasStock ? AppColors.kContentSuccess : AppColors.kStatusError,
                         size: 16.sp,
                       ),
                       SizedBox(width: 6.w),
@@ -219,7 +219,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: hasStock
                                 ? AppColors.kContentSuccess
-                                : Colors.red,
+                                : AppColors.kStatusError,
                             fontWeight: FontWeight.w500,
                           ),
                         ),

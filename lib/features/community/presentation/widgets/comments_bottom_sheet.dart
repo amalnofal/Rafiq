@@ -16,6 +16,7 @@ import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_it
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/empty_comments_view.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
   const CommentsBottomSheet({super.key});
@@ -127,7 +128,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 ),
                 title: Text(
                   context.l10n.deleteAction,
-                  style: const TextStyle(color: Colors.red),
+                  style: const TextStyle(color: AppColors.kStatusError),
                 ),
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -137,7 +138,7 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                       title: context.l10n.deleteCommentTitle,
                       description: context.l10n.deleteCommentMessage,
                       confirmBtnText: context.l10n.deleteAction,
-                      mainColor: Colors.red,
+                      mainColor: AppColors.kStatusError,
                       onConfirm: () {
                         Navigator.pop(dialogContext);
                         _deleteComment(comment);

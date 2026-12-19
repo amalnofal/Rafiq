@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/auth/presentation/cubit/session_cubit/session_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 void showSessionExpiredDialog(BuildContext context) {
   showDialog(
@@ -13,7 +14,7 @@ void showSessionExpiredDialog(BuildContext context) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Row(
           children: [
-            const Icon(Icons.error_outline, color: Colors.red),
+            const Icon(Icons.error_outline, color: AppColors.kStatusError),
             SizedBox(width: 8.w),
             Text(
               dialogContext.l10n.sessionExpiredTitle,

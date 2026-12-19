@@ -83,7 +83,7 @@ class PostUserHeader extends StatelessWidget {
             },
             child: Container(
               color: Colors.transparent,
-              padding: EdgeInsets.only(right: 8.w, left: 8.w, bottom: 8.w),
+              padding: EdgeInsets.only(right: 8.w, left: 8.w, bottom: 8.h),
               child: Icon(Icons.more_vert, size: 20.sp),
             ),
           ),

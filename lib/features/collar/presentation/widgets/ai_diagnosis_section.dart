@@ -6,6 +6,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/collar/presentation/widgets/ai_diagnosis_card.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// The AI part of the collar screens: the diagnosis, or why there is none yet.
 class AiDiagnosisSection extends StatelessWidget {
@@ -33,7 +34,7 @@ class AiDiagnosisSection extends StatelessWidget {
         padding: EdgeInsets.all(20.r),
         child: Text(
           errorMessage(context, errorKey),
-          style: const TextStyle(color: Colors.red),
+          style: const TextStyle(color: AppColors.kStatusError),
           textAlign: TextAlign.center,
         ),
       );

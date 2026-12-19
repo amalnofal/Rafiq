@@ -21,6 +21,7 @@ import 'package:rafiq/features/community/presentation/widgets/comment_item.dart'
 import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PostDetailsScreen extends StatefulWidget {
   final PostEntity post;
@@ -165,7 +166,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                 ),
                 title: Text(
                   AppLocalizations.of(bottomSheetContext)!.deleteAction,
-                  style: const TextStyle(color: Colors.red),
+                  style: const TextStyle(color: AppColors.kStatusError),
                 ),
                 onTap: () {
                   Navigator.pop(bottomSheetContext);
@@ -181,7 +182,7 @@ class _PostDetailsScreenState extends State<PostDetailsScreen> {
                       confirmBtnText: AppLocalizations.of(
                         dialogContext,
                       )!.deleteAction,
-                      mainColor: Colors.red,
+                      mainColor: AppColors.kStatusError,
                       onConfirm: () {
                         Navigator.pop(dialogContext);
                         _deleteComment(comment);

@@ -147,7 +147,7 @@ class SmartCollarCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(width: 8.h),
+                      SizedBox(width: 8.w),
                       Container(
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,

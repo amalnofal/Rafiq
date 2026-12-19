@@ -6,6 +6,7 @@ import 'package:rafiq/core/di/service_locator.dart';
 import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
 import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/widgets/comments_bottom_sheet.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PostInteractionBar extends StatelessWidget {
   final String postId;
@@ -38,7 +39,7 @@ class PostInteractionBar extends StatelessWidget {
                 height: 20.h,
                 colorFilter: ColorFilter.mode(
                   isLiked
-                      ? Colors.red
+                      ? AppColors.kStatusError
                       : Theme.of(context).colorScheme.onTertiary,
                   BlendMode.srcIn,
                 ),

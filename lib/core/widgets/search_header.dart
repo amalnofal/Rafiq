@@ -50,7 +50,7 @@ class SearchHeader extends StatelessWidget {
       ),
 
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 4.h),
+        padding: EdgeInsets.symmetric(horizontal: 4.w),
         child: Row(
           children: [
             // 1. Back button

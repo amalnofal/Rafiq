@@ -9,6 +9,7 @@ import 'package:rafiq/core/widgets/selection_chip.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/available_slots_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class AppointmentForm extends StatefulWidget {
   final GlobalKey<FormState> formKey;
@@ -259,7 +260,7 @@ class _AppointmentFormState extends State<AppointmentForm> {
                     context.l10n.noAvailableSlots,
                     style: Theme.of(
                       context,
-                    ).textTheme.labelMedium?.copyWith(color: Colors.red),
+                    ).textTheme.labelMedium?.copyWith(color: AppColors.kStatusError),
                   );
                 }
 

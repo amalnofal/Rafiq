@@ -24,7 +24,7 @@ class ClinicCard extends StatelessWidget {
       onTap: onTap,
       child: CustomContainer(
         padding: EdgeInsets.zero,
-        margin: EdgeInsets.symmetric(horizontal: 4.h, vertical: 8.h),
+        margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 8.h),
         child: Column(
           children: [
             ClipRRect(

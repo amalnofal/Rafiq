@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/post_category_ui.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class InterestCard extends StatelessWidget {
   const InterestCard({
@@ -22,7 +23,7 @@ class InterestCard extends StatelessWidget {
     final theme = Theme.of(context);
     final borderColor = isSelected
         ? theme.colorScheme.primary
-        : (showError ? Colors.red : theme.colorScheme.outline);
+        : (showError ? AppColors.kStatusError : theme.colorScheme.outline);
 
     return InkWell(
       onTap: onTap,

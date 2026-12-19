@@ -20,6 +20,7 @@ import 'package:rafiq/features/store/presentation/pages/orders_screen.dart';
 import 'package:rafiq/features/store/presentation/pages/product_details_screen.dart';
 import 'package:rafiq/features/store/presentation/widgets/add_product_dialog.dart';
 import 'package:rafiq/features/store/presentation/widgets/product_card_item.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class StoreScreen extends StatelessWidget {
   const StoreScreen({super.key});
@@ -96,7 +97,7 @@ class _StoreViewState extends State<_StoreView> {
         title: "${context.l10n.deleteAction} ${product.name}?",
         description: context.l10n.deleteDialogMessage,
         confirmBtnText: context.l10n.deleteAction,
-        mainColor: Colors.red,
+        mainColor: AppColors.kStatusError,
         onConfirm: () async {
           Navigator.pop(dialogContext);
           final errorKey = await cubit.delete(product.id);

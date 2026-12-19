@@ -123,8 +123,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Padding(
                 padding: EdgeInsets.only(
                   top: 12.h,
-                  right: 12.h,
-                  left: 12.h,
+                  right: 12.w,
+                  left: 12.w,
                   bottom: 28.h,
                 ),
                 child: Column(

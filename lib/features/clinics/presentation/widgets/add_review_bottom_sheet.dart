@@ -126,7 +126,7 @@ class _AddReviewBottomSheetState extends State<AddReviewBottomSheet> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(context.l10n.pleaseSelectRatingFirst),
-                            backgroundColor: Colors.red,
+                            backgroundColor: AppColors.kStatusError,
                           ),
                         );
                         return;

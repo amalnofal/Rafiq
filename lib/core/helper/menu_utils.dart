@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class MenuUtils {
   static void showContextMenu(
@@ -59,7 +60,7 @@ class MenuUtils {
                   actiontxt ?? AppLocalizations.of(context)!.deleteAction,
                   style: Theme.of(
                     context,
-                  ).textTheme.bodyMedium?.copyWith(color: Colors.red),
+                  ).textTheme.bodyMedium?.copyWith(color: AppColors.kStatusError),
                 ),
               ),
             ],

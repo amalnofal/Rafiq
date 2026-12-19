@@ -21,6 +21,7 @@ import 'package:rafiq/features/community/presentation/widgets/post_user_header.d
 import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PostItem extends StatefulWidget {
   final UserEntity author;
@@ -86,7 +87,7 @@ class _PostItemState extends State<PostItem> {
               title: context.l10n.deletePostTitle,
               description: context.l10n.deleteDialogMessage,
               confirmBtnText: context.l10n.deleteAction,
-              mainColor: Colors.red,
+              mainColor: AppColors.kStatusError,
               onConfirm: () async {
                 final successMsg = context.l10n.postDeletedSuccessfully;
 
@@ -166,26 +167,26 @@ class _PostItemState extends State<PostItem> {
               margin: EdgeInsets.only(bottom: 12.h),
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               decoration: BoxDecoration(
-                color: Colors.red.withValues(alpha: 0.1),
+                color: AppColors.kStatusError.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: Colors.red.withValues(alpha: 0.3)),
+                border: Border.all(color: AppColors.kStatusError.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.error_outline, color: Colors.red, size: 20.sp),
+                  Icon(Icons.error_outline, color: AppColors.kStatusError, size: 20.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
                       context.l10n.uploadPostFailed,
                       style: TextStyle(
-                        color: Colors.red,
+                        color: AppColors.kStatusError,
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.refresh, color: Colors.red, size: 24.sp),
+                    icon: Icon(Icons.refresh, color: AppColors.kStatusError, size: 24.sp),
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(),
                     tooltip: context.l10n.retryBtn,

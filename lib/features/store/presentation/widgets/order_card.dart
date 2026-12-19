@@ -218,7 +218,7 @@ class _OrderCardState extends State<OrderCard> {
                         : null,
                     borderRadius: BorderRadius.circular(12.r),
                     child: Container(
-                      height: 45.h,
+                      constraints: BoxConstraints(minHeight: 45.h),
                       decoration: BoxDecoration(
                         color: isDark
                             ? AppColors.kDarkDangerTint

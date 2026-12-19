@@ -4,6 +4,7 @@ import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/core/helper/post_category_ui.dart';
 import 'package:rafiq/core/widgets/selection_chip.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PostCategoriesSelector extends StatelessWidget {
   final List<int> selectedIds;
@@ -35,7 +36,7 @@ class PostCategoriesSelector extends StatelessWidget {
               children: const [
                 TextSpan(
                   text: " *",
-                  style: TextStyle(color: Colors.red),
+                  style: TextStyle(color: AppColors.kStatusError),
                 ),
               ],
             ),
