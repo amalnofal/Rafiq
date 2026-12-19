@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
+import 'package:rafiq/core/constants/status_palette.dart';
 
 /// The index of a filter chip: 0 all, 1 pending, 2 confirmed, 3 completed.
 bool appointmentMatchesFilter(AppointmentEntity app, int filterIndex) =>
@@ -46,26 +47,20 @@ class AppointmentFilters extends StatelessWidget {
       _Filter(
         title:
             '${l10n.pendingApproval} (${_count(AppointmentStatus.pending)})',
-        background: isDark
-            ? const Color(0xFFE87E41).withValues(alpha: 0.15)
-            : const Color(0xFFFFF3EB),
-        text: const Color(0xFFE87E41),
+        background: StatusPalette.pending.background(isDark),
+        text: StatusPalette.pending.color,
       ),
       _Filter(
         title:
             '${l10n.confirmedAppointments} (${_count(AppointmentStatus.confirmed)})',
-        background: isDark
-            ? const Color(0xFF155DFC).withValues(alpha: 0.15)
-            : const Color(0xFFE0EFFF),
-        text: const Color(0xFF155DFC),
+        background: StatusPalette.confirmed.background(isDark),
+        text: StatusPalette.confirmed.color,
       ),
       _Filter(
         title:
             '${l10n.completedAppointments} (${_count(AppointmentStatus.completed)})',
-        background: isDark
-            ? const Color(0xFF34C759).withValues(alpha: 0.15)
-            : const Color(0xFFE0FBE8),
-        text: const Color(0xFF34C759),
+        background: StatusPalette.completed.background(isDark),
+        text: StatusPalette.completed.color,
       ),
     ];
 

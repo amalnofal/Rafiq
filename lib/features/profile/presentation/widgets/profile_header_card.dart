@@ -15,6 +15,7 @@ import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dar
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ProfileHeaderCard extends StatelessWidget {
   final UserModel user;
@@ -151,8 +152,8 @@ class ProfileHeaderCard extends StatelessWidget {
                                   : Icons.female,
                               size: 20.sp,
                               color: currentUser.gender == 1
-                                  ? const Color(0xFF5A9BD5)
-                                  : const Color(0xFFE06B9A),
+                                  ? AppColors.kGenderMale
+                                  : AppColors.kGenderFemale,
                             ),
                           ),
                       ],

@@ -1,207 +1,188 @@
 import 'package:material_ui/material_ui.dart';
 
-// ============================================================================
-// APP COLORS - نظام ألوان وظيفي (Functional Naming System)
-// ============================================================================
-
+/// Every color constant of the app (functional names).
+///
+/// Widgets should read colors from `Theme.of(context)` first. Use these
+/// constants only for colors that the theme has no slot for (status colors,
+/// tints, charts). Appointment and order status colors live in
+/// `status_palette.dart`.
 class AppColors {
-  // ============================================================================
-  // 1. BRAND & PRIMARY COLORS - ألوان العلامة التجارية الأساسية
-  // تستخدم للأزرار، الأيقونات التفاعلية، والعناصر التي تمثل الهوية.
-  // ============================================================================
+  // ---------------------------------------------------------------------------
+  // Brand
+  // ---------------------------------------------------------------------------
 
-  /// Brand Primary - اللون الزيتوني الأساسي (#6B7E3F) - (346 استخدام)
+  /// Olive brand color (#6B7E3F).
   static const Color kBrandPrimary = Color(0xFF6B7E3F);
 
-  /// Brand Primary Dark - مشتق غامق للـ Primary (للتظليل/الضغط) (#556331)
+  /// Darker brand color for pressed states (#556331).
   static const Color kPrimaryDark = Color(0xFF556331);
 
-  /// Brand Primary Light - زيتوني فاتح (#8B9D5F) - (8 استخدامات)
+  /// Lighter brand color (#8B9D5F).
   static const Color kPrimaryLight = Color(0xFF8B9D5F);
 
-  /// Brand Primary Lighter - زيتوني أفتح جداً (#A5B87F) - (1 استخدام)
-  static const Color kPrimaryLighter = Color(0xFFA5B87F);
+  // ---------------------------------------------------------------------------
+  // Light mode: surfaces
+  // ---------------------------------------------------------------------------
 
-  // ============================================================================
-  // 2. SURFACE & BACKGROUND COLORS (LIGHT MODE) - ألوان الخلفيات والسطح
-  // ============================================================================
-
-  /// Surface Background - خلفية الشاشات الرئيسية (بيج فاتح #FAFAF7) - (43 استخدام)
+  /// Screen background (#FAFAF7).
   static const Color kSurfaceBackground = Color(0xFFFAFAF7);
 
-  /// Surface Card - خلفية البطاقات (أبيض نقي #FFFFFF) - (299 استخدام)
+  /// Card background (white).
   static const Color kSurfaceCard = Color(0xFFFFFFFF);
 
-  /// Surface Alternate - خلفية مكونات بديلة / رمادي خفيف (#F5F3ED) - (158 استخدام)
+  /// Alternate surface / light grey-beige (#F5F3ED).
   static const Color kSurfaceAlt = Color(0xFFF5F3ED);
 
-  /// Surface Card Light Gray - رمادي فاتح جداً لخلفيات الحقول (#F9FAFB) - (15 استخدام)
-  static const Color kSurfaceLightGray = Color(0xFFF9FAFB);
+  /// Neutral light grey for buttons (#F3F4F6).
+  static const Color kSurfaceMuted = Color(0xFFF3F4F6);
 
-  // ============================================================================
-  // 3. CONTENT & TEXT COLORS (LIGHT MODE) - ألوان النصوص والمحتوى
-  // ============================================================================
+  /// Grey box shown while an image has no picture (#DEDFE1).
+  static const Color kPlaceholderGrey = Color(0xFFDEDFE1);
 
-  /// Content Primary - النص الأساسي (زيتوني داكن جداً #2D3319) - (194 استخدام)
+  /// Inactive page-indicator dot (#E0E0E0).
+  static const Color kIndicatorInactive = Color(0xFFE0E0E0);
+
+  // ---------------------------------------------------------------------------
+  // Light mode: content
+  // ---------------------------------------------------------------------------
+
+  /// Main text (#2D3319).
   static const Color kContentPrimary = Color(0xFF2D3319);
 
-  /// Content Secondary/Muted - النص الثانوي/الخافت (زيتوني خفيف #6B7558) - (501 استخدام - الأكثر استخداماً!)
+  /// Secondary / muted text (#6B7558).
   static const Color kContentSecondary = Color(0xFF6B7558);
 
-  /// Content Accent Green - نص أخضر مميز (#2D5F35) - (36 استخدام)
+  /// Accent green text (#2D5F35).
   static const Color kContentAccentGreen = Color(0xFF2D5F35);
 
+  /// Bright green for gauges and highlights (#05DF72).
   static const Color kContentGreenDark = Color(0xFF05DF72);
 
+  /// Success text/icon (#00A63E).
   static const Color kContentSuccess = Color(0xFF00A63E);
 
+  /// Danger text/icon, also the "cancelled" color (#E7000B).
   static const Color kContentWarning = Color(0xFFE7000B);
 
-  /// Content Inverse - نص أبيض يستخدم فوق الخلفيات الداكنة (#FFFFFF)
+  /// Text on dark backgrounds (white).
   static const Color kContentInverse = Color(0xFFFFFFFF);
 
-  /// Content Gray - لون رمادي للنصوص غير النشطة/الملاحظات (#99A1AF) - (16 استخدام)
-  static const Color kContentGray = Color(0xFF99A1AF);
-
-  // ============================================================================
-  // 4. STATUS COLORS - ألوان الحالات والرسائل التفاعلية
-  // ============================================================================
+  // ---------------------------------------------------------------------------
+  // Status and tints (shared by light and dark mode)
+  // ---------------------------------------------------------------------------
 
   static const Color kStatusSuccess = Color(0xFFDCFCE7);
-
   static const Color kStatusSuccessDark = Color(0xFF153D25);
 
-  /// Status Warning - لون التحذير الأساسي (#FDC700) - (16 استخدام)
+  /// Online / healthy green (#00C950).
+  static const Color kSuccess = Color(0xFF00C950);
+
+  /// Light tint behind a success item (#F0FDF4).
+  static const Color kSuccessTint = Color(0xFFF0FDF4);
+
+  /// Stars and ratings (#FDC700).
   static const Color kStatusWarning = Color(0xFFFDC700);
 
-  /// Status Error - لون الخطأ الأساسي (#FB2C36) - (57 استخدام)
+  /// Error color (#FB2C36), also used as `ColorScheme.error`.
   static const Color kStatusError = Color(0xFFFB2C36);
 
-  /// Status Error Background - خلفية رسائل الخطأ (وردي فاتح #FFE2E2) - (20 استخدام)
+  /// Light error background (#FFE2E2).
   static const Color kStatusErrorBackground = Color(0xFFFFE2E2);
 
-  /// Status Info - لون المعلومات/الإشعارات (أزرق #1E40AF) - (22 استخدام)
-  static const Color kStatusInfo = Color(0xFF1E40AF);
+  /// Light tint behind a danger action, light mode (#FEF2F2).
+  static const Color kDangerTint = Color(0xFFFEF2F2);
 
-  /// Status Info Background - خلفية معلومات (أزرق فاتح #DBEAFE) - (15 استخدام)
+  /// Tint behind a danger action, dark mode (#3F1D1D).
+  static const Color kDarkDangerTint = Color(0xFF3F1D1D);
+
+  /// AI diagnosis levels: warning and critical.
+  static const Color kDiagnosisWarning = Color(0xFFF5A623);
+  static const Color kDiagnosisCritical = Color(0xFFD0021B);
+
+  /// Notification badge / alert dot (#E63946).
+  static const Color kBadge = Color(0xFFE63946);
+
+  /// Info blue: icons and links (#155DFC).
+  static const Color kInfo = Color(0xFF155DFC);
+
+  /// Info blue used with alpha as a dark-mode background (#2B7FFF).
+  static const Color kInfoBase = Color(0xFF2B7FFF);
+
+  /// Info blue for icons in dark mode (#51A2FF).
+  static const Color kInfoLight = Color(0xFF51A2FF);
+
+  /// Label color inside an info box (#3B82F6).
+  static const Color kInfoLabel = Color(0xFF3B82F6);
+
+  /// Info box background, light mode (#EFF6FF).
+  static const Color kInfoTint = Color(0xFFEFF6FF);
+
+  /// Light blue circle behind an info icon (#DBEAFE).
   static const Color kStatusInfoBackground = Color(0xFFDBEAFE);
 
-  // ============================================================================
-  // 5. UI & SUPPORT COLORS - الحدود، الفواصل، والظلال
-  // ============================================================================
+  /// Notes box: label, light background, dark background.
+  static const Color kNoteLabel = Color(0xFFB45309);
+  static const Color kNoteTint = Color(0xFFFEFCE8);
+  static const Color kDarkNoteTint = Color(0x1AF0B100);
 
-  /// Border Default - لون الحدود الفاصلة بين العناصر (#E5E7EB) - (2 استخدام)
-  static const Color kBorderDefault = Color(0xFFE5E7EB);
+  /// Product stock badge backgrounds.
+  static const Color kStockInTint = Color(0xFFE8F5E9);
+  static const Color kStockOutTint = Color(0xFFFFEBEE);
 
-  /// Divider Default - لون الخطوط الفاصلة - (12 استخدام)
+  /// Pet gender icons.
+  static const Color kGenderMale = Color(0xFF5A9BD5);
+  static const Color kGenderFemale = Color(0xFFE06B9A);
+
+  /// Temperature card: accent, tint and the hot end of the gauge.
+  static const Color kTemperature = Color(0xFFFF6900);
+  static const Color kTemperatureTint = Color(0xFFFFF7ED);
+  static const Color kGaugeHot = Color(0xFFFF6467);
+
+  /// Map card background (light / dark).
+  static const Color kMapBackground = Color(0xFFFDFBF7);
+  static const Color kDarkMapBackground = Color(0xFF2A2A2A);
+
+  // ---------------------------------------------------------------------------
+  // Borders and shadows
+  // ---------------------------------------------------------------------------
+
   static const Color kDividerDefault = Color(0x266B7E3F);
 
-  /// Accent Beige (Toggle/Input Background) - بيج مائل للرمادي (#D4CDB8) - (5 استخدامات)
+  /// Accent beige for toggles and input backgrounds (#D4CDB8).
   static const Color kAccentBeige = Color(0xFFD4CDB8);
 
-  /// Shadow Overlay - ظل خفيف (أسود بشفافية 10%) - (282 استخدام)
+  /// Shadow color (black, about 74% alpha).
   static const Color kShadowOverlay = Color(0xBD000000);
 
-  // ============================================================================
-  // 6. DARK MODE COLORS - الألوان المخصصة للوضع الداكن (محدّثة)
-  // ============================================================================
+  // ---------------------------------------------------------------------------
+  // Dark mode
+  // ---------------------------------------------------------------------------
 
-  /// Dark Brand Primary - اللون الزيتوني الغامق الجديد للوضع الداكن (#5A6C35)
   static const Color kDarkBrandPrimary = Color(0xFF5A6C35);
-
-  /// Dark Brand Primary Darker - أغمق درجة للضغط (#4A5C2D)
   static const Color kDarkBrandPrimaryDarker = Color(0xFF4A5C2D);
-
-  /// Dark Brand Primary Lighter - درجة أفتح من الزيتوني الداكن (#6B7E3F)
   static const Color kDarkBrandPrimaryLighter = Color(0xFF6B7E3F);
 
-  /// Dark Surface Background - خلفية الشاشة الداكنة (#0A0A0A)
+  /// Screen background.
   static const Color kDarkSurfaceBackground = Color(0xFF121212);
 
-  /// Dark Surface Card - خلفية الحاويات الداكنة (#1A1A1A)
+  /// Container background (#1A1A1A).
   static const Color kDarkContainer = Color(0xFF1A1A1A);
 
-  /// Dark Container - خلفية البطاقات الداخلية (#262626)
+  /// Card background (#202020).
   static const Color kDarkSurfaceCard = Color(0xFF202020);
 
-  static const Color kDarkInfoCard = Color(0x3300C950);
-
-  /// Dark Secondary Background - خلفية ثانوية (#2D2D2D)
-  static const Color kDarkSecondaryBackground = Color(0xFF2D2D2D);
-
-  /// Dark Muted Background - خلفية خافتة (#1E1E1E)
+  /// Muted background, also used for inputs (#1E1E1E).
   static const Color kDarkMutedBackground = Color(0xFF1E1E1E);
 
-  /// Dark Content Primary - النص الأساسي في الوضع الداكن (#F5F5F5)
-  static const Color kDarkContentPrimary = Color(0xFFF5F5F5);
+  /// Track of a circular indicator (#262626).
+  static const Color kDarkTrack = Color(0xFF262626);
 
-  /// Dark Content Secondary - النص الثانوي في الوضع الداكن (#9CA3AF)
+  static const Color kDarkContentPrimary = Color(0xFFF5F5F5);
   static const Color kDarkContentSecondary = Color(0xFF9CA3AF);
 
-  /// Dark Border - حدود في الوضع الداكن (أبيض بشفافية 10%)
+  /// White at 10% alpha.
   static const Color kDarkBorder = Color(0x1AFFFFFF);
-
-  /// Dark Divider - خط فاصل داكن (#404040)
   static const Color kDarkDivider = Color(0xFF404040);
-
-  /// Dark Input Background - خلفية حقول الإدخال (#1E1E1E)
   static const Color kDarkInputBackground = Color(0xFF1E1E1E);
-
-  /// Dark Switch Background - خلفية المفاتيح (#2D2D2D)
   static const Color kDarkSwitchBackground = Color(0xFF2D2D2D);
-
-  // ============================================================================
-  // 7. DARK MODE CHART COLORS - ألوان الرسوم البيانية في الوضع الداكن
-  // ============================================================================
-
-  /// Dark Chart Color 1 - اللون الزيتوني الأساسي للرسوم (#5A6C35)
-  static const Color kDarkChart1 = Color(0xFF5A6C35);
-
-  /// Dark Chart Color 2 - درجة متوسطة (#6B7E3F)
-  static const Color kDarkChart2 = Color(0xFF6B7E3F);
-
-  /// Dark Chart Color 3 - درجة غامقة (#4A5C2D)
-  static const Color kDarkChart3 = Color(0xFF4A5C2D);
-
-  /// Dark Chart Color 4 - درجة أفتح (#7A8E4F)
-  static const Color kDarkChart4 = Color(0xFF7A8E4F);
-
-  /// Dark Chart Color 5 - أفتح درجة (#8A9E5F)
-  static const Color kDarkChart5 = Color(0xFF8A9E5F);
-
-  // ============================================================================
-  // 8. UNUSED / LEGACY COLORS - ألوان ذات استخدام منخفض جداً أو غير مرتبطة
-  // تم تجميعها هنا للإبقاء عليها دون استخدامها كجزء من النظام الأساسي.
-  // ============================================================================
-
-  /// Legacy Dark Gray - رمادي داكن للنصوص/الأيقونات (#6A7282) - (28 استخدام)
-  static const Color kLegacyDarkGray = Color(0xFF6A7282);
-
-  /// Legacy Very Dark Gray - أسود عميق (#101828) - (23 استخدام)
-  static const Color kLegacyVeryDark = Color(0xFF101828);
-
-  /// Legacy Brown Text - نص بني داكن (#733E0A) - (3 استخدامات)
-  static const Color kLegacyBrownText = Color(0xFF733E0A);
-
-  /// Legacy Orange Brown Text - نص برتقالي بني (#894B00) - (3 استخدامات)
-  static const Color kLegacyOrangeBrownText = Color(0xFF894B00);
-
-  /// Legacy Accent Purple - لون أرجواني إضافي (#AD46FF) - (8 استخدامات)
-  static const Color kLegacyAccentPurple = Color(0xFFAD46FF);
-
-  /// Legacy Warning Alt - برتقالي تحذيري بديل (#F59E0B) - (3 استخدامات)
-  static const Color kLegacyWarningAlt = Color(0xFFF59E0B);
-
-  static const LinearGradient kLightGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-
-    colors: [Color(0xFFF5F3ED), Color(0xFFFFFFFF)],
-  );
-
-  static const LinearGradient kDarkGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFF1E1E1E), Color(0xFF0A0A0A)],
-  );
 }

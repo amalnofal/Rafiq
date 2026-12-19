@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PetInfoCard extends StatelessWidget {
   final PetEntity? pet;
@@ -86,7 +87,7 @@ class PetInfoCard extends StatelessWidget {
               SvgPicture.asset(
                 isMale ? "assets/icons/male.svg" : "assets/icons/female.svg",
                 colorFilter: ColorFilter.mode(
-                  isMale ? const Color(0xFF5A9BD5) : const Color(0xFFE06B9A),
+                  isMale ? AppColors.kGenderMale : AppColors.kGenderFemale,
                   BlendMode.srcIn,
                 ),
               ),

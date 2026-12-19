@@ -12,6 +12,7 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_details_cubit.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sheet.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ClinicRatingCard extends StatelessWidget {
   final ClinicEntity clinic;
@@ -67,7 +68,7 @@ class ClinicRatingCard extends StatelessWidget {
                               width: 14.r,
                               height: 14.r,
                               colorFilter: const ColorFilter.mode(
-                                Color(0xFFFDC700),
+                                AppColors.kStatusWarning,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -78,7 +79,7 @@ class ClinicRatingCard extends StatelessWidget {
                                 child: LinearProgressIndicator(
                                   value: percent,
                                   backgroundColor: Colors.grey[300],
-                                  color: const Color(0xFFFDC700),
+                                  color: AppColors.kStatusWarning,
                                   minHeight: 8.h,
                                 ),
                               ),
@@ -122,7 +123,7 @@ class ClinicRatingCard extends StatelessWidget {
                             height: 16.r,
                             colorFilter: ColorFilter.mode(
                               index < clinic.averageRating.round()
-                                  ? const Color(0xFFFDC700)
+                                  ? AppColors.kStatusWarning
                                   : Colors.grey[400]!,
                               BlendMode.srcIn,
                             ),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class AppointmentActionButtons extends StatelessWidget {
   final String primaryText;
@@ -34,7 +35,7 @@ class AppointmentActionButtons extends StatelessWidget {
                 title: primaryText,
                 color: isDarkMode
                     ? const Color(0XFF00a840)
-                    : const Color(0xff00C950),
+                    : AppColors.kSuccess,
                 onPressed: onPrimaryPressed,
                 height: 45.h,
                 fontWeight: FontWeight.w500,
@@ -52,15 +53,15 @@ class AppointmentActionButtons extends StatelessWidget {
                     height: 45.h,
                     decoration: BoxDecoration(
                       color: isDarkMode
-                          ? const Color(0xFF3F1D1D)
-                          : const Color(0xFFFEF2F2),
+                          ? AppColors.kDarkDangerTint
+                          : AppColors.kDangerTint,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     alignment: Alignment.center,
                     child: Text(
                       secondaryText ?? context.l10n.cancel,
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: const Color(0xFFE7000B),
+                        color: AppColors.kContentWarning,
                         fontWeight: FontWeight.w500,
                       ),
                     ),

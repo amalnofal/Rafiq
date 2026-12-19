@@ -15,7 +15,7 @@ class CancelButton extends StatelessWidget {
       height: AppDimensions.buttonHeightS,
       title: AppLocalizations.of(context)!.cancel,
       fontWeight: FontWeight.w500,
-      color: isDark ? AppColors.kDarkContainer : Color(0xFFF3F4F6),
+      color: isDark ? AppColors.kDarkContainer : AppColors.kSurfaceMuted,
       txtColor: Theme.of(context).textTheme.bodyMedium?.color,
       elevation: 0,
     );

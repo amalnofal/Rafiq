@@ -5,7 +5,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/constants/text_styles.dart';
 
 // ============================================================================
-// DARK THEME - محدّث حسب الثيم الجديد
+// DARK THEME
 // ============================================================================
 class DarkTheme {
   static ThemeData getTheme(BuildContext context) {
@@ -47,7 +47,7 @@ class DarkTheme {
         // onSurfaceVariant: AppColors.kDarkContentSecondary,
       ),
 
-      // Scaffold Background - الخلفية السوداء الداكنة
+      // Scaffold background
       scaffoldBackgroundColor: AppColors.kDarkSurfaceBackground,
       shadowColor: Colors.transparent,
       // App Bar Theme
@@ -111,7 +111,7 @@ class DarkTheme {
         ),
       ),
 
-      // Card Theme - محدّث
+      // Card Theme
       cardTheme: CardThemeData(
         color: AppColors.kDarkSurfaceCard,
         elevation: 0,
@@ -123,7 +123,7 @@ class DarkTheme {
         margin: EdgeInsets.zero,
       ),
 
-      // Elevated Button Theme - باللون الزيتوني الغامق الجديد
+      // Elevated button theme
       elevatedButtonTheme: ElevatedButtonThemeData(
         style:
             ElevatedButton.styleFrom(
@@ -143,7 +143,7 @@ class DarkTheme {
               ),
               minimumSize: Size.fromHeight(AppDimensions.buttonHeight),
             ).copyWith(
-              // تأثير الضغط
+              // Pressed overlay
               overlayColor: WidgetStateProperty.all(
                 AppColors.kDarkBrandPrimaryDarker.withValues(alpha: 0.2),
               ),
@@ -179,7 +179,7 @@ class DarkTheme {
         ),
       ),
 
-      // Input Decoration Theme - محدّث
+      // Input Decoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         focusColor: AppColors.kDarkSurfaceCard,
@@ -219,7 +219,7 @@ class DarkTheme {
         ),
       ),
 
-      // Bottom Navigation Bar Theme - محدّث
+      // Bottom Navigation Bar Theme
       bottomNavigationBarTheme: BottomNavigationBarThemeData(
         backgroundColor: AppColors.kDarkSurfaceCard,
         selectedItemColor: AppColors.kDarkBrandPrimary,
@@ -257,14 +257,14 @@ class DarkTheme {
         size: AppDimensions.iconM,
       ),
 
-      // Progress Indicator Theme - محدّث
+      // Progress Indicator Theme
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: AppColors.kDarkBrandPrimary,
         linearTrackColor: AppColors.kDarkDivider,
         circularTrackColor: AppColors.kDarkDivider,
       ),
 
-      // Chip Theme - محدّث
+      // Chip Theme
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.kDarkContainer,
         selectedColor: AppColors.kDarkBrandPrimary,
@@ -360,7 +360,7 @@ class DarkTheme {
         ),
       ),
 
-      // Tab Bar Theme - محدّث
+      // Tab Bar Theme
       tabBarTheme: TabBarThemeData(
         labelColor: AppColors.kDarkBrandPrimary,
         unselectedLabelColor: AppColors.kDarkContentSecondary,
@@ -378,7 +378,7 @@ class DarkTheme {
         ),
       ),
 
-      // Switch Theme - محدّث
+      // Switch Theme
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -394,7 +394,7 @@ class DarkTheme {
         }),
       ),
 
-      // Slider Theme - محدّث
+      // Slider Theme
       sliderTheme: SliderThemeData(
         activeTrackColor: AppColors.kDarkBrandPrimary,
         inactiveTrackColor: AppColors.kDarkContainer,
@@ -403,7 +403,7 @@ class DarkTheme {
         valueIndicatorColor: AppColors.kDarkBrandPrimary,
       ),
 
-      // Radio Theme - محدّث
+      // Radio Theme
       radioTheme: RadioThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -413,7 +413,7 @@ class DarkTheme {
         }),
       ),
 
-      // Checkbox Theme - محدّث
+      // Checkbox Theme
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {

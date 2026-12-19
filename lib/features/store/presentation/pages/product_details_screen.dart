@@ -13,6 +13,7 @@ import 'package:rafiq/features/store/domain/entities/product_entity.dart';
 import 'package:rafiq/features/store/presentation/cubit/cart_cubit.dart';
 import 'package:rafiq/features/store/presentation/cubit/product_details_cubit.dart';
 import 'package:rafiq/features/store/presentation/widgets/quantity_counter.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 /// Opens with [productId]. Pass [product] when you already have it, so it
 /// shows at once while the fresh data loads.
@@ -192,8 +193,8 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                   ),
                   decoration: BoxDecoration(
                     color: hasStock
-                        ? const Color(0xFFE8F5E9)
-                        : const Color(0xFFFFEBEE),
+                        ? AppColors.kStockInTint
+                        : AppColors.kStockOutTint,
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Row(
@@ -203,7 +204,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                         hasStock
                             ? Icons.check_circle_outline
                             : Icons.error_outline,
-                        color: hasStock ? const Color(0xFF00A63E) : Colors.red,
+                        color: hasStock ? AppColors.kContentSuccess : Colors.red,
                         size: 16.sp,
                       ),
                       SizedBox(width: 6.w),
@@ -217,7 +218,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                               : context.l10n.outOfStock,
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: hasStock
-                                ? const Color(0xFF00A63E)
+                                ? AppColors.kContentSuccess
                                 : Colors.red,
                             fontWeight: FontWeight.w500,
                           ),

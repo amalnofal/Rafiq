@@ -5,6 +5,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class AddReviewBottomSheet extends StatefulWidget {
   final Function(int rating, String comment) onSubmit;
@@ -91,7 +92,7 @@ class _AddReviewBottomSheetState extends State<AddReviewBottomSheet> {
                           height: 45.r,
                           colorFilter: ColorFilter.mode(
                             index < _rating
-                                ? const Color(0xFFFDC700)
+                                ? AppColors.kStatusWarning
                                 : Colors.grey[400]!,
                             BlendMode.srcIn,
                           ),

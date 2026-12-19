@@ -16,6 +16,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/add_review_bottom_sh
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ClinicReviewsList extends StatefulWidget {
   final ClinicEntity clinic;
@@ -130,7 +131,7 @@ class _ClinicReviewsListState extends State<ClinicReviewsList> {
                                       height: 15.r,
                                       colorFilter: ColorFilter.mode(
                                         starIndex < review.rating.round()
-                                            ? const Color(0xFFFDC700)
+                                            ? AppColors.kStatusWarning
                                             : Colors.grey[300]!,
                                         BlendMode.srcIn,
                                       ),

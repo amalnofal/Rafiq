@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'dart:math' as math;
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class SegmentedCircularIndicator extends StatefulWidget {
   final double progress;
@@ -75,14 +76,14 @@ class _SegmentedPainter extends CustomPainter {
     final radius = (size.width / 2) - 3.5;
 
     final bgPaint = Paint()
-      ..color = isDarkMode ? const Color(0xFF262626) : const Color(0xFFF5F3ED)
+      ..color = isDarkMode ? AppColors.kDarkTrack : AppColors.kSurfaceAlt
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6;
 
     canvas.drawCircle(center, radius, bgPaint);
 
     final redPaint = Paint()
-      ..color = const Color(0xFFE63946)
+      ..color = AppColors.kBadge
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;

@@ -24,7 +24,7 @@ class UnlinkButton extends StatelessWidget {
     return CustomButton(
       height: btnHeight,
       fontSize: fontSize,
-      color: isDarkMode ? const Color(0xFF3F1D1D) : const Color(0xFFFEF2F2),
+      color: isDarkMode ? AppColors.kDarkDangerTint : AppColors.kDangerTint,
       title: context.l10n.unlinkCollar,
       fontWeight: FontWeight.w500,
       txtColor: AppColors.kContentWarning,

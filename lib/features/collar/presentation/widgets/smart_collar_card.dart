@@ -7,6 +7,7 @@ import 'package:rafiq/features/pets/domain/entities/pet_entity.dart';
 import 'package:rafiq/features/profile/presentation/widgets/pets/pet_image.dart';
 import 'package:rafiq/features/collar/domain/entities/collar_link.dart';
 import 'package:rafiq/features/collar/presentation/widgets/unlink_button.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class SmartCollarCard extends StatelessWidget {
   final CollarLink link;
@@ -76,7 +77,7 @@ class SmartCollarCard extends StatelessWidget {
                             width: 8.r,
                             height: 8.r,
                             decoration: const BoxDecoration(
-                              color: Color(0xFF00C950),
+                              color: AppColors.kSuccess,
                               shape: BoxShape.circle,
                             ),
                           ),

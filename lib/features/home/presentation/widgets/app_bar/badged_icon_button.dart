@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class BadgedIconButton extends StatelessWidget {
   final String iconPath;
@@ -28,7 +29,7 @@ class BadgedIconButton extends StatelessWidget {
               width: 8,
               height: 8,
               decoration: BoxDecoration(
-                color: const Color(0xFFE63946),
+                color: AppColors.kBadge,
                 shape: BoxShape.circle,
               ),
             ),

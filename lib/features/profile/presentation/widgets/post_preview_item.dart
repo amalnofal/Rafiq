@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class PostPreviewItem extends StatelessWidget {
   final PostEntity post;
@@ -30,7 +31,7 @@ class PostPreviewItem extends StatelessWidget {
             if (hasImage) ...[
               post.media.first.isVideo
                   ? Container(
-                      color: const Color(0xFF1E1E1E),
+                      color: AppColors.kDarkMutedBackground,
                       child: Center(
                         child: Container(
                           padding: EdgeInsets.all(8.r),

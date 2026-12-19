@@ -18,6 +18,8 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_appointment_h
 import 'package:rafiq/features/pets/presentation/cubit/pets_cubit.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
+import 'package:rafiq/core/constants/status_palette.dart';
 
 class AppointmentCard extends StatefulWidget {
   final AppointmentEntity appointment;
@@ -147,10 +149,8 @@ class _AppointmentCardState extends State<AppointmentCard> {
           AppointmentInfoBox(
             label: context.l10n.visitReasonLabel,
             value: widget.appointment.visitReason,
-            backgroundColor: isDarkMode
-                ? const Color(0xFF2B7FFF).withValues(alpha: 0.1)
-                : const Color(0XFFEFF6FF),
-            labelColor: const Color(0xFF3B82F6),
+            backgroundColor: InfoTone.cardBackground(isDarkMode),
+            labelColor: AppColors.kInfoLabel,
           ),
 
           if (widget.appointment.notes != null &&
@@ -159,9 +159,9 @@ class _AppointmentCardState extends State<AppointmentCard> {
               label: context.l10n.additionalNotesLabel,
               value: widget.appointment.notes!,
               backgroundColor: isDarkMode
-                  ? const Color(0x1AF0B100)
-                  : const Color(0xFFFEFCE8),
-              labelColor: const Color(0xFFB45309),
+                  ? AppColors.kDarkNoteTint
+                  : AppColors.kNoteTint,
+              labelColor: AppColors.kNoteLabel,
             ),
 
           if (_errorMessage != null)

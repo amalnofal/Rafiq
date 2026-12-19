@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
+import 'package:rafiq/core/constants/status_palette.dart';
 
 class UpcomingAppointmentItem extends StatelessWidget {
   final String title;
@@ -17,9 +18,7 @@ class UpcomingAppointmentItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bool isDarkMode = Theme.of(context).brightness == Brightness.dark;
-    final Color subCardColor = isDarkMode
-        ? const Color(0xFF2B7FFF).withValues(alpha: 0.1)
-        : const Color(0XFFEFF6FF);
+    final Color subCardColor = InfoTone.cardBackground(isDarkMode);
     final displayTitle = title.isEmpty ? context.l10n.noUpcomingAppointments : title;
 
     return Card(
@@ -35,8 +34,8 @@ class UpcomingAppointmentItem extends StatelessWidget {
           children: [
             CircleIconButton(
               "assets/icons/time.svg",
-              color: isDarkMode ? const Color(0xFF51A2FF) : const Color(0xFF155DFC),
-              bgColor: isDarkMode ? const Color(0xFF2B7FFF).withValues(alpha: 0.2) : const Color(0xFFDBEAFE),
+              color: InfoTone.icon(isDarkMode),
+              bgColor: InfoTone.iconBackground(isDarkMode),
             ),
             SizedBox(width: AppDimensions.paddingM),
             Expanded(

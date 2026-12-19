@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
+import 'package:rafiq/core/constants/status_palette.dart';
 
 /// How an appointment is shown: status color and text.
 extension AppointmentUi on AppointmentEntity {
@@ -8,9 +9,9 @@ extension AppointmentUi on AppointmentEntity {
   bool get hasPet => petName.isNotEmpty && petName.trim() != '-';
 
   Color get statusColor => switch (status) {
-    AppointmentStatus.completed => const Color(0xFF34C759),
-    AppointmentStatus.pending => const Color(0xFFE87E41),
-    AppointmentStatus.confirmed => const Color(0xFF155DFC),
+    AppointmentStatus.completed => StatusPalette.completed.color,
+    AppointmentStatus.pending => StatusPalette.pending.color,
+    AppointmentStatus.confirmed => StatusPalette.confirmed.color,
     AppointmentStatus.cancelled ||
     AppointmentStatus.unknown => Colors.grey[600]!,
   };

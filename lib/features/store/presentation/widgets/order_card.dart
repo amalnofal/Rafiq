@@ -9,6 +9,7 @@ import 'package:rafiq/core/widgets/stat_card.dart';
 import 'package:rafiq/features/store/domain/entities/order_entity.dart';
 import 'package:rafiq/features/store/presentation/widgets/order_item_row.dart';
 import 'package:rafiq/features/store/presentation/widgets/order_status_ui.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class OrderCard extends StatefulWidget {
   final OrderEntity order;
@@ -220,15 +221,15 @@ class _OrderCardState extends State<OrderCard> {
                       height: 45.h,
                       decoration: BoxDecoration(
                         color: isDark
-                            ? const Color(0xFF3F1D1D)
-                            : const Color(0xFFFEF2F2),
+                            ? AppColors.kDarkDangerTint
+                            : AppColors.kDangerTint,
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       alignment: Alignment.center,
                       child: Text(
                         context.l10n.cancelOrderBtn,
                         style: theme.textTheme.bodyLarge?.copyWith(
-                          color: const Color(0xFFE7000B),
+                          color: AppColors.kContentWarning,
                           fontWeight: FontWeight.w500,
                         ),
                       ),

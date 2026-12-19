@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ConversationTile extends StatelessWidget {
   final String name;
@@ -59,7 +60,7 @@ class ConversationTile extends StatelessWidget {
                         width: 14,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF00C950),
+                          color: AppColors.kSuccess,
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 1.w),
                         ),

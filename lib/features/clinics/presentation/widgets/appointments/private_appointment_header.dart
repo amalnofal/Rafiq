@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
+import 'package:rafiq/core/constants/status_palette.dart';
 
 class PrivateAppointmentHeader extends StatelessWidget {
   final AppointmentStatus status;
@@ -31,10 +32,8 @@ class PrivateAppointmentHeader extends StatelessWidget {
       children: [
         CircleIconButton(
           "assets/icons/calendar.svg",
-          color: isDarkMode ? const Color(0xFF51A2FF) : const Color(0xFF155DFC),
-          bgColor: isDarkMode
-              ? const Color(0xFF2B7FFF).withValues(alpha: 0.2)
-              : const Color(0xFFDBEAFE),
+          color: InfoTone.icon(isDarkMode),
+          bgColor: InfoTone.iconBackground(isDarkMode),
         ),
         SizedBox(width: 12.w),
         Text(
@@ -49,13 +48,13 @@ class PrivateAppointmentHeader extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
             decoration: BoxDecoration(
-              color: const Color(0xFFE0FBE8),
+              color: StatusPalette.completed.lightBackground,
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
               statusText,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: const Color(0xFF34C759),
+                color: StatusPalette.completed.color,
                 fontWeight: FontWeight.w500,
               ),
             ),

@@ -6,6 +6,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/collar/domain/entities/ai_diagnosis.dart';
 import 'package:rafiq/features/collar/presentation/widgets/semi_circle_gauge.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class AiDiagnosisCard extends StatefulWidget {
   final AiDiagnosis diagnosis;
@@ -23,13 +24,13 @@ class _AiDiagnosisCardState extends State<AiDiagnosisCard> {
     switch (status.toLowerCase()) {
       case 'healthy':
       case 'low':
-        return const Color(0xFF00C950);
+        return AppColors.kSuccess;
       case 'warning':
       case 'medium':
-        return const Color(0xFFF5A623);
+        return AppColors.kDiagnosisWarning;
       case 'critical':
       case 'high':
-        return const Color(0xFFD0021B);
+        return AppColors.kDiagnosisCritical;
       default:
         return Colors.grey;
     }
@@ -251,7 +252,7 @@ class _AiDiagnosisCardState extends State<AiDiagnosisCard> {
     BuildContext context,
   ) {
     final bool isHealthy = status.toLowerCase() == 'healthy';
-    final color = isHealthy ? const Color(0xFF00C950) : const Color(0xFFF5A623);
+    final color = isHealthy ? AppColors.kSuccess : AppColors.kDiagnosisWarning;
     return Card(
       margin: EdgeInsets.only(bottom: 8.h),
       child: Padding(

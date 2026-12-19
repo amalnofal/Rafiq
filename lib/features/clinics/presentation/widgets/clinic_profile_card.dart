@@ -12,6 +12,7 @@ import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/pages/profile_screen.dart';
 import 'package:rafiq/core/widgets/network_avatar.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ClinicProfileCard extends StatelessWidget {
   final ClinicEntity currentClinic;
@@ -56,7 +57,7 @@ class ClinicProfileCard extends StatelessWidget {
                     width: 14.r,
                     height: 14.r,
                     colorFilter: ColorFilter.mode(
-                      const Color(0xFFFDC700),
+                      AppColors.kStatusWarning,
                       BlendMode.srcIn,
                     ),
                   ),

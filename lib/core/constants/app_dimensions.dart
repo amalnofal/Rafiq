@@ -1,8 +1,8 @@
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 // ============================================================================
-// APP DIMENSIONS - نظام الأبعاد المتجاوبة (Responsive Dimensions)
-// يعتمد على حزمة flutter_screenutil لوحدات: .w (عرض), .h (ارتفاع), .r (نصف قطر), .sp (حجم خط)
+// APP DIMENSIONS - responsive sizes
+// Built on flutter_screenutil: .w (width), .h (height), .r (radius), .sp (font size)
 // ============================================================================
 
 class AppDimensions {
@@ -124,7 +124,7 @@ class AppDimensions {
 
   // ============================================================================
   // 6. NON-RESPONSIVE (ELEVATION & SHADOWS)
-  // تستخدم قيم ثابتة (double)
+  // Fixed values (double)
   // ============================================================================
 
   /// Small Elevation (e.g., small card shadow)

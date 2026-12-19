@@ -8,6 +8,7 @@ import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_action_buttons.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/clinic_info.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class ClinicCard extends StatelessWidget {
   final ClinicEntity clinic;
@@ -42,7 +43,7 @@ class ClinicCard extends StatelessWidget {
                         radius: 0,
                         showErrorIcon: false,
                       )
-                    : Container(color: const Color(0xffDEDFE1)),
+                    : Container(color: AppColors.kPlaceholderGrey),
               ),
             ),
 
@@ -71,7 +72,7 @@ class ClinicCard extends StatelessWidget {
                           width: 14.r,
                           height: 14.r,
                           colorFilter: ColorFilter.mode(
-                            Color(0xFFFDC700),
+                            AppColors.kStatusWarning,
                             BlendMode.srcIn,
                           ),
                         ),

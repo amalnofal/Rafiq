@@ -18,7 +18,6 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   bool isLastPage = false;
-  // final Color sageGreen = const Color(0xFF7A8D53);
 
   void _submitOnboarding() async {
     bool value = await CacheHelper.saveData(key: 'onBoardingSeen', value: true);
@@ -135,7 +134,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       count: list.length,
                       effect: ExpandingDotsEffect(
                         activeDotColor: AppColors.kDarkBrandPrimaryLighter,
-                        dotColor: const Color(0xFFE0E0E0),
+                        dotColor: AppColors.kIndicatorInactive,
                         dotHeight: 8.h,
                         dotWidth: 8.w,
                         expansionFactor: 4,

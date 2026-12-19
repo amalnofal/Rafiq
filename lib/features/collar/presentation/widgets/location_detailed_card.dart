@@ -8,6 +8,7 @@ import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class LocationDetailedCard extends StatefulWidget {
   final double latitude;
@@ -91,12 +92,12 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
             children: [
               CircleIconButton(
                 "assets/icons/location.svg",
-                color: const Color(0xFF00C950),
+                color: AppColors.kSuccess,
                 size: 40.h,
                 iconSize: 20.h,
                 bgColor: isDarkMode
-                    ? const Color(0xFF00C950).withValues(alpha: 0.1)
-                    : const Color(0xFFF0FDF4),
+                    ? AppColors.kSuccess.withValues(alpha: 0.1)
+                    : AppColors.kSuccessTint,
               ),
               SizedBox(width: 8.w),
               Expanded(
@@ -139,8 +140,8 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
               ),
               color: isWaitingForGPS
                   ? (isDarkMode
-                        ? const Color(0xFF2A2A2A)
-                        : const Color(0xFFFDFBF7))
+                        ? AppColors.kDarkMapBackground
+                        : AppColors.kMapBackground)
                   : null,
             ),
             child: ClipRRect(
@@ -154,7 +155,7 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
                           child: SvgPicture.asset(
                             "assets/icons/location.svg",
                             colorFilter: ColorFilter.mode(
-                              Color(0xFF00C950),
+                              AppColors.kSuccess,
                               BlendMode.srcIn,
                             ),
                             height: 45.h,
@@ -194,7 +195,7 @@ class _LocationDetailedCardState extends State<LocationDetailedCard> {
                               height: 40.w,
                               child: const Icon(
                                 Icons.location_on,
-                                color: Color(0xFF00C950),
+                                color: AppColors.kSuccess,
                                 size: 40,
                               ),
                             ),

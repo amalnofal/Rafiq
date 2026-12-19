@@ -6,6 +6,7 @@ import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/features/collar/presentation/cubit/collar_monitor_cubit.dart';
 import 'package:rafiq/features/collar/presentation/widgets/segmented_circular_indicator.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class HeartRateDetailedCard extends StatelessWidget {
   /// Null while there is no heart-rate signal yet.
@@ -44,12 +45,12 @@ class HeartRateDetailedCard extends StatelessWidget {
                 children: [
                   CircleIconButton(
                     "assets/icons/heart.svg",
-                    color: Color(0xFFFB2C36),
+                    color: AppColors.kStatusError,
                     size: 40.h,
                     iconSize: 20.h,
                     bgColor: isDarkMode
-                        ? Color(0xffFB2C36).withValues(alpha: 0.1)
-                        : Color(0xFFFEF2F2),
+                        ? AppColors.kStatusError.withValues(alpha: 0.1)
+                        : AppColors.kDangerTint,
                   ),
                   SizedBox(width: 8.w),
                   Column(
@@ -132,10 +133,10 @@ class HeartRateDetailedCard extends StatelessWidget {
               );
 
         final Color color = isNewest && value != null && value > 0
-            ? const Color(0xFFFB2C36)
+            ? AppColors.kStatusError
             : (isDarkMode
-                  ? const Color(0xFFFB2C36).withValues(alpha: 0.2)
-                  : const Color(0xFFFFE2E2));
+                  ? AppColors.kStatusError.withValues(alpha: 0.2)
+                  : AppColors.kStatusErrorBackground);
 
         return Expanded(
           child: AnimatedContainer(

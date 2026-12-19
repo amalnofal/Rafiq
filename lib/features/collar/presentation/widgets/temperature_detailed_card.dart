@@ -5,6 +5,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/circle_icon_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
 import 'package:rafiq/core/widgets/stat_card.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class TemperatureDetailedCard extends StatelessWidget {
   /// Null while the collar has sent no temperature.
@@ -33,12 +34,12 @@ class TemperatureDetailedCard extends StatelessWidget {
                 children: [
                   CircleIconButton(
                     "assets/icons/temp.svg",
-                    color: Color(0xFFFF6900),
+                    color: AppColors.kTemperature,
                     size: 40.h,
                     iconSize: 20.h,
                     bgColor: isDarkMode
-                        ? Color(0xFFFF6900).withValues(alpha: 0.1)
-                        : Color(0xFFFFF7ED),
+                        ? AppColors.kTemperature.withValues(alpha: 0.1)
+                        : AppColors.kTemperatureTint,
                   ),
                   SizedBox(width: 8.w),
                   Column(
@@ -127,9 +128,9 @@ class TemperatureDetailedCard extends StatelessWidget {
                               begin: AlignmentDirectional.centerStart,
                               end: AlignmentDirectional.centerEnd,
                               colors: [
-                                Color(0xFF51A2FF), // blue
-                                Color(0xFF05DF72), // green
-                                Color(0xFFFF6467), // red
+                                AppColors.kInfoLight, // blue
+                                AppColors.kContentGreenDark, // green
+                                AppColors.kGaugeHot, // red
                               ],
                             )
                           : null,

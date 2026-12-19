@@ -5,6 +5,7 @@ import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/clinic_entity.dart';
 import 'package:rafiq/features/clinics/presentation/widgets/appointments/dialog_header.dart';
+import 'package:rafiq/core/constants/app_colors.dart';
 
 class AvailableSlotsDialog extends StatelessWidget {
   final DateTime selectedDate;
@@ -118,7 +119,7 @@ class AvailableSlotsDialog extends StatelessWidget {
                             style: Theme.of(context).textTheme.bodyMedium!
                                 .copyWith(
                                   color: isBooked
-                                      ? const Color(0xFFFF4B4B)
+                                      ? AppColors.kStatusError
                                       : null,
                                 ),
                           ),
@@ -127,7 +128,7 @@ class AvailableSlotsDialog extends StatelessWidget {
                             Text(
                               context.l10n.booked,
                               style: TextStyle(
-                                color: const Color(0xFFFF4B4B),
+                                color: AppColors.kStatusError,
                                 fontSize: 10.sp,
                                 fontWeight: FontWeight.bold,
                               ),
