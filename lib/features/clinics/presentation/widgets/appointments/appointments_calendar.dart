@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
@@ -18,12 +19,14 @@ class AppointmentsCalendar extends StatelessWidget {
     required this.focusedDay,
     required this.selectedDay,
     required this.onDaySelected,
+    required this.onFocusedDayChanged,
   });
 
   final List<AppointmentEntity> appointments;
   final DateTime focusedDay;
   final DateTime selectedDay;
   final void Function(DateTime selectedDay, DateTime focusedDay) onDaySelected;
+  final ValueChanged<DateTime> onFocusedDayChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -32,50 +35,71 @@ class AppointmentsCalendar extends StatelessWidget {
     return CustomContainer(
       margin: EdgeInsets.all(AppDimensions.padding),
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      // TableCalendar needs a Material ancestor for its ink effects.
-      child: Material(
-        type: MaterialType.transparency,
-        child: TableCalendar(
-          availableGestures: AvailableGestures.horizontalSwipe,
-          firstDay: DateTime.utc(2020, 1, 1),
-          lastDay: DateTime.utc(2030, 12, 31),
-          focusedDay: focusedDay,
-          selectedDayPredicate: (day) => isSameDay(selectedDay, day),
-          onDaySelected: onDaySelected,
-          eventLoader: (day) {
-            final key = appointmentDayKey(day);
-            final hasActive = appointments.any(
-              (app) => app.date.startsWith(key) && !app.status.isFinished,
-            );
-            return hasActive ? ['event'] : [];
-          },
-          headerStyle: HeaderStyle(
-            formatButtonVisible: false,
-            titleCentered: true,
-            titleTextStyle: theme.textTheme.bodyLarge!.copyWith(
-              fontWeight: FontWeight.w500,
+      // The header is our own: TableCalendar's built-in arrows use an InkWell
+      // that cannot find a Material ancestor inside the scroll view.
+      child: Column(
+        children: [
+          _header(context, theme),
+          SizedBox(height: 8.h),
+          TableCalendar(
+            headerVisible: false,
+            availableGestures: AvailableGestures.horizontalSwipe,
+            firstDay: DateTime.utc(2020, 1, 1),
+            lastDay: DateTime.utc(2030, 12, 31),
+            focusedDay: focusedDay,
+            selectedDayPredicate: (day) => isSameDay(selectedDay, day),
+            onDaySelected: onDaySelected,
+            onPageChanged: onFocusedDayChanged,
+            eventLoader: (day) {
+              final key = appointmentDayKey(day);
+              final hasActive = appointments.any(
+                (app) => app.date.startsWith(key) && !app.status.isFinished,
+              );
+              return hasActive ? ['event'] : [];
+            },
+            calendarStyle: _style(theme),
+            calendarBuilders: CalendarBuilders(
+              markerBuilder: (context, day, events) =>
+                  _marker(context, day, events),
             ),
-            leftChevronIcon: _chevron(context, Icons.chevron_left),
-            rightChevronIcon: _chevron(context, Icons.chevron_right),
           ),
-          calendarStyle: _style(theme),
-          calendarBuilders: CalendarBuilders(
-            markerBuilder: (context, day, events) =>
-                _marker(context, day, events),
-          ),
-        ),
+        ],
       ),
     );
   }
 
-  Widget _chevron(BuildContext context, IconData icon) {
-    return Container(
-      padding: EdgeInsets.all(6.r),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        shape: BoxShape.circle,
+  Widget _header(BuildContext context, ThemeData theme) {
+    final locale = Localizations.localeOf(context).languageCode;
+    void move(int months) => onFocusedDayChanged(
+      DateTime(focusedDay.year, focusedDay.month + months, 1),
+    );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        _chevron(context, Icons.chevron_left, () => move(-1)),
+        Text(
+          DateFormat.yMMMM(locale).format(focusedDay),
+          style: theme.textTheme.bodyLarge!.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        _chevron(context, Icons.chevron_right, () => move(1)),
+      ],
+    );
+  }
+
+  Widget _chevron(BuildContext context, IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(6.r),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: 22.r),
       ),
-      child: Icon(icon, size: 22.r),
     );
   }
 

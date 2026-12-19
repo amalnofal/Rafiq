@@ -85,6 +85,8 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                       appointments: state.appointments,
                       focusedDay: _focusedDay,
                       selectedDay: _selectedDay,
+                      onFocusedDayChanged: (day) =>
+                          setState(() => _focusedDay = day),
                       onDaySelected: (selectedDay, focusedDay) {
                         setState(() {
                           _selectedDay = selectedDay;
