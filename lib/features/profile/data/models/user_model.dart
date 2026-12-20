@@ -1,5 +1,3 @@
-// ignore_for_file: curly_braces_in_flow_control_structures
-
 import 'package:rafiq/core/enums/post_category.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
@@ -75,160 +73,123 @@ class UserModel extends UserEntity {
   }
 
   // ==========================================================
-  // fromJson
+  // JSON
   // ==========================================================
-  factory UserModel.fromJson(Map<String, dynamic> json) {
-    final data = json['data'] ?? json;
 
-    List<PostCategory> loadedInterests = [];
+  /// API names of the interests. The flag is `is<Name>` or `Is<Name>`.
+  static const Map<PostCategory, String> _interestNames = {
+    PostCategory.health: 'HealthAndCare',
+    PostCategory.food: 'NutritionAndFood',
+    PostCategory.training: 'TrainingAndBehavior',
+    PostCategory.grooming: 'GroomingAndAppearances',
+    PostCategory.stories: 'StoriesAndExperiences',
+    PostCategory.travel: 'TravelAndTransport',
+    PostCategory.adoption: 'AdoptionAndRescue',
+    PostCategory.activities: 'UpbringingAndParenting',
+  };
 
-    if (data['isHealthAndCare'] == true || data['IsHealthAndCare'] == true)
-      loadedInterests.add(PostCategory.health);
-    if (data['isNutritionAndFood'] == true ||
-        data['IsNutritionAndFood'] == true)
-      loadedInterests.add(PostCategory.food);
-    if (data['isTrainingAndBehavior'] == true ||
-        data['IsTrainingAndBehavior'] == true)
-      loadedInterests.add(PostCategory.training);
-    if (data['isGroomingAndAppearances'] == true ||
-        data['IsGroomingAndAppearances'] == true)
-      loadedInterests.add(PostCategory.grooming);
-    if (data['isStoriesAndExperiences'] == true ||
-        data['IsStoriesAndExperiences'] == true)
-      loadedInterests.add(PostCategory.stories);
-    if (data['isTravelAndTransport'] == true ||
-        data['IsTravelAndTransport'] == true)
-      loadedInterests.add(PostCategory.travel);
-    if (data['isAdoptionAndRescue'] == true ||
-        data['IsAdoptionAndRescue'] == true)
-      loadedInterests.add(PostCategory.adoption);
-    if (data['isUpbringingAndParenting'] == true ||
-        data['IsUpbringingAndParenting'] == true)
-      loadedInterests.add(PostCategory.activities);
-
-    final String parsedId =
-        data['id']?.toString() ??
-        data['userId']?.toString() ??
-        data['UserId']?.toString() ??
-        '';
-
-    String fName = data['firstName'] ?? data['FirstName'] ?? '';
-    String lName = data['lastName'] ?? data['LastName'] ?? '';
-
-    if (fName.isEmpty && lName.isEmpty && data['fullName'] != null) {
-      final parts = data['fullName'].toString().trim().split(' ');
-      fName = parts.isNotEmpty ? parts.first : '';
-      lName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
+  /// The first value that is not null, trying the [keys] in order (the API
+  /// sends the same field with different names).
+  static dynamic _pick(Map data, List<String> keys) {
+    for (final key in keys) {
+      final value = data[key];
+      if (value != null) return value;
     }
+    return null;
+  }
 
-    final String parsedPhoto =
-        data['photoUrl']?.toString() ??
-        data['profilePhotoUrl']?.toString() ??
-        data['ProfilePhotoUrl']?.toString() ??
-        data['profilePicture']?.toString() ??
-        data['ProfilePicture']?.toString() ??
-        '';
+  static DateTime? _dateOf(dynamic value) =>
+      value == null ? null : DateTime.tryParse(value.toString());
 
-    // Gender
-    int? genderVal;
-    var rawGender = data['gender'] ?? data['Gender'];
-    if (rawGender != null) {
-      if (rawGender is int) {
-        genderVal = rawGender;
-      } else {
-        genderVal = int.tryParse(rawGender.toString());
-      }
-    }
+  static List<PostCategory> _parseInterests(Map data) => [
+    for (final entry in _interestNames.entries)
+      if (data['is${entry.value}'] == true || data['Is${entry.value}'] == true)
+        entry.key,
+  ];
 
-    // Role Mapping
-    UserType type = UserType.petOwner;
-    final roleString = (data['roleName'] ?? data['role'] ?? data['Role'])
+  static UserType _parseRole(Map data) {
+    final role = _pick(data, ['roleName', 'role', 'Role'])
         ?.toString()
         .toLowerCase();
+    if (role == 'doctor' || role == 'vet') return UserType.vet;
+    if (role == 'admin') return UserType.admin;
+    return UserType.petOwner;
+  }
 
-    if (roleString == 'doctor' || roleString == 'vet') {
-      type = UserType.vet;
-    } else if (roleString == 'admin') {
-      type = UserType.admin;
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] ?? json;
+    final Map docDetails = data['doctorDetails'] ?? {};
+
+    String firstName = _pick(data, ['firstName', 'FirstName']) ?? '';
+    String lastName = _pick(data, ['lastName', 'LastName']) ?? '';
+    if (firstName.isEmpty && lastName.isEmpty && data['fullName'] != null) {
+      final parts = data['fullName'].toString().trim().split(' ');
+      firstName = parts.isNotEmpty ? parts.first : '';
+      lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
     }
 
-    final docDetails = data['doctorDetails'] ?? {};
+    final rawGender = _pick(data, ['gender', 'Gender']);
 
     return UserModel(
-      id: parsedId,
-      firstName: fName,
-      lastName: lName,
-      photoUrl: parsedPhoto,
-      email: data['email'] ?? data['Email'] ?? '',
-      phone: data['phoneNumber'] ?? data['PhoneNumber'],
-      role: type,
-      gender: genderVal,
-      birthDate: (data['dateOfBirth'] ?? data['DateOfBirth']) != null
-          ? DateTime.tryParse(
-              (data['dateOfBirth'] ?? data['DateOfBirth']).toString(),
-            )
-          : null,
-      joinedAt:
-          (data['joinedDate'] ?? data['joinedAt'] ?? data['JoinedAt']) != null
-          ? DateTime.tryParse(
-              (data['joinedDate'] ?? data['joinedAt'] ?? data['JoinedAt'])
-                  .toString(),
-            )
-          : null,
+      id:
+          _pick(data, ['id', 'userId', 'UserId'])?.toString() ?? '',
+      firstName: firstName,
+      lastName: lastName,
+      photoUrl:
+          _pick(data, [
+            'photoUrl',
+            'profilePhotoUrl',
+            'ProfilePhotoUrl',
+            'profilePicture',
+            'ProfilePicture',
+          ])?.toString() ??
+          '',
+      email: _pick(data, ['email', 'Email']) ?? '',
+      phone: _pick(data, ['phoneNumber', 'PhoneNumber']),
+      role: _parseRole(data),
+      gender: rawGender is int ? rawGender : int.tryParse('$rawGender'),
+      birthDate: _dateOf(_pick(data, ['dateOfBirth', 'DateOfBirth'])),
+      joinedAt: _dateOf(_pick(data, ['joinedDate', 'joinedAt', 'JoinedAt'])),
       specialization:
           docDetails['specialization'] ??
-          data['specialization'] ??
-          data['Specialization'],
+          _pick(data, ['specialization', 'Specialization']),
       subSpecialization:
           docDetails['subSpecialization'] ??
-          data['subSpecialization'] ??
-          data['SubSpecialization'],
+          _pick(data, ['subSpecialization', 'SubSpecialization']),
       vetLicenseUrl:
           docDetails['unionMembershipCard'] ??
-          data['vetLicenseUrl'] ??
-          data['UnionMembershipCard'],
+          _pick(data, ['vetLicenseUrl', 'UnionMembershipCard']),
       frontNationalIdUrl:
           docDetails['frontNationalId'] ??
-          data['frontNationalIdUrl'] ??
-          data['FrontNationalID'],
+          _pick(data, ['frontNationalIdUrl', 'FrontNationalID']),
       backNationalIdUrl:
           docDetails['backNationalId'] ??
-          data['backNationalIdUrl'] ??
-          data['BackNationalID'],
-      isVerified: data['isVerified'] ?? data['IsVerified'] ?? false,
-      isFollowing: data['isFollowing'] ?? data['IsFollowing'] ?? false,
-      coverUrl:
-          data['coverPhotoUrl'] ?? data['coverPicture'] ?? data['CoverPicture'],
+          _pick(data, ['backNationalIdUrl', 'BackNationalID']),
+      isVerified: _pick(data, ['isVerified', 'IsVerified']) ?? false,
+      isFollowing: _pick(data, ['isFollowing', 'IsFollowing']) ?? false,
+      coverUrl: _pick(data, ['coverPhotoUrl', 'coverPicture', 'CoverPicture']),
       postsCount:
-          data['numberOfPosts'] ??
-          data['postsCount'] ??
-          data['PostsCount'] ??
-          0,
+          _pick(data, ['numberOfPosts', 'postsCount', 'PostsCount']) ?? 0,
       followersCount:
-          data['numberOfFollowers'] ??
-          data['followersCount'] ??
-          data['FollowersCount'] ??
+          _pick(data, ['numberOfFollowers', 'followersCount', 'FollowersCount']) ??
           0,
       followingCount:
-          data['numberOfFollowing'] ??
-          data['followingCount'] ??
-          data['FollowingCount'] ??
+          _pick(data, ['numberOfFollowing', 'followingCount', 'FollowingCount']) ??
           0,
-      interests: loadedInterests,
+      interests: _parseInterests(data),
       petOwnerDetails: data['petOwnerDetails'],
       doctorDetails: data['doctorDetails'],
-      publicPetView: data['publicPetView'] ?? data['PublicPetView'] ?? true,
+      publicPetView: _pick(data, ['publicPetView', 'PublicPetView']) ?? true,
       receiveChatFromOtherUsers:
-          data['reciveChatFromOtherUsers'] ??
-          data['recivechatfromotherusers'] ??
-          data['Recivechatfromotherusers'] ??
+          _pick(data, [
+            'reciveChatFromOtherUsers',
+            'recivechatfromotherusers',
+            'Recivechatfromotherusers',
+          ]) ??
           true,
     );
   }
 
-  // ==========================================================
-  // toJson
-  // ==========================================================
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -252,14 +213,8 @@ class UserModel extends UserEntity {
       'BackNationalID': backNationalIdUrl,
       'IsVerified': isVerified,
 
-      'IsHealthAndCare': interests.contains(PostCategory.health),
-      'IsNutritionAndFood': interests.contains(PostCategory.food),
-      'IsTrainingAndBehavior': interests.contains(PostCategory.training),
-      'IsGroomingAndAppearances': interests.contains(PostCategory.grooming),
-      'IsStoriesAndExperiences': interests.contains(PostCategory.stories),
-      'IsTravelAndTransport': interests.contains(PostCategory.travel),
-      'IsAdoptionAndRescue': interests.contains(PostCategory.adoption),
-      'IsUpbringingAndParenting': interests.contains(PostCategory.activities),
+      for (final entry in _interestNames.entries)
+        'Is${entry.value}': interests.contains(entry.key),
 
       'petOwnerDetails': petOwnerDetails,
       'doctorDetails': doctorDetails,

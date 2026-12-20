@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
+import 'package:rafiq/core/widgets/field_label.dart';
 import 'package:rafiq/core/widgets/custom_time_picker.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:rafiq/features/clinics/domain/entities/appointment_input.dart';
@@ -62,7 +63,7 @@ class _AppointmentFormState extends State<AppointmentForm> {
 
     final savedDate = saved == null ? null : DateTime.tryParse(saved.date);
     _selectedDate = savedDate ?? DateTime.now();
-    _apiDate = savedDate != null ? saved!.date : _apiDateOf(_selectedDate);
+    _apiDate = savedDate != null ? saved!.date : DateHelper.toApiDate(_selectedDate);
 
     if (widget.isClinicBooking && widget.clinicId != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -85,18 +86,10 @@ class _AppointmentFormState extends State<AppointmentForm> {
     super.dispose();
   }
 
-  static String _two(int n) => n.toString().padLeft(2, '0');
-
-  /// "yyyy-MM-dd", the format the API expects.
-  static String _apiDateOf(DateTime d) => "${d.year}-${_two(d.month)}-${_two(d.day)}";
-
-  /// "dd/MM/yyyy", shown in the date field.
-  static String _displayDate(DateTime d) => "${_two(d.day)}/${_two(d.month)}/${d.year}";
-
   void _updateDate(DateTime pickedDate) {
     setState(() {
       _selectedDate = pickedDate;
-      _apiDate = _apiDateOf(pickedDate);
+      _apiDate = DateHelper.toApiDate(pickedDate);
       _timeController.clear();
     });
 
@@ -149,7 +142,7 @@ class _AppointmentFormState extends State<AppointmentForm> {
       if (!mounted) return;
       setState(() {
         _timeController.text =
-            "${_two(pickedTime.hour)}:${_two(pickedTime.minute)}";
+            DateHelper.toApiTime(pickedTime.hour, pickedTime.minute);
       });
       collectData();
     }
@@ -165,7 +158,7 @@ class _AppointmentFormState extends State<AppointmentForm> {
           widget.selectorWidget,
           SizedBox(height: 16.h),
 
-          AppointmentFieldLabel(context.l10n.visitReasonLabel),
+          FieldLabel(context.l10n.visitReasonLabel),
           CustomTextField(
             controller: _reasonController,
             onChanged: (_) => collectData(),
@@ -176,15 +169,15 @@ class _AppointmentFormState extends State<AppointmentForm> {
           ),
           SizedBox(height: 16.h),
 
-          AppointmentFieldLabel(context.l10n.dateLabel),
+          FieldLabel(context.l10n.dateLabel),
           AppointmentPickField(
-            text: _displayDate(_selectedDate),
+            text: DateHelper.toInputDate(_selectedDate),
             icon: "assets/icons/calendar.svg",
             onTap: _pickDate,
           ),
           SizedBox(height: 16.h),
 
-          AppointmentFieldLabel(context.l10n.timeLabel),
+          FieldLabel(context.l10n.timeLabel),
           SizedBox(height: 4.h),
 
           if (!widget.isClinicBooking)
@@ -209,7 +202,7 @@ class _AppointmentFormState extends State<AppointmentForm> {
           if (widget.middleContent != null) widget.middleContent!,
           SizedBox(height: 16.h),
 
-          AppointmentFieldLabel(context.l10n.additionalNotesLabel),
+          FieldLabel(context.l10n.additionalNotesLabel),
           CustomTextField(
             controller: _notesController,
             maxLines: 3,

@@ -14,6 +14,7 @@ import 'package:rafiq/features/clinics/domain/entities/clinic_input.dart';
 import 'package:rafiq/features/clinics/presentation/cubit/clinic_actions_cubit.dart';
 import 'package:rafiq/features/profile/presentation/widgets/clinics/clinic_schedule_section.dart';
 import 'package:rafiq/l10n/app_localizations.dart';
+import 'package:rafiq/core/helper/date_helper.dart';
 
 class AddClinicScreen extends StatefulWidget {
   final ClinicEntity? clinicToEdit;
@@ -275,6 +276,5 @@ class _AddClinicScreenState extends State<AddClinicScreen> {
   }
 
   String _formatTime(TimeOfDay time) =>
-      '${time.hour.toString().padLeft(2, '0')}:'
-      '${time.minute.toString().padLeft(2, '0')}';
+      DateHelper.toApiTime(time.hour, time.minute);
 }

@@ -1,18 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:rafiq/core/widgets/custom_text_field.dart';
 
-/// The small title above a field of the appointment form.
-class AppointmentFieldLabel extends StatelessWidget {
-  const AppointmentFieldLabel(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: Theme.of(context).textTheme.bodyMedium);
-  }
-}
-
 /// A read-only field that opens a picker (date, time) when tapped.
 class AppointmentPickField extends StatefulWidget {
   const AppointmentPickField({

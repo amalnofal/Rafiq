@@ -1,3 +1,4 @@
+import 'package:rafiq/core/helper/date_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,8 +8,7 @@ import 'package:rafiq/features/clinics/domain/entities/appointment_entity.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 /// "yyyy-MM-dd": the prefix of `AppointmentEntity.date` for that day.
-String appointmentDayKey(DateTime day) =>
-    "${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}";
+String appointmentDayKey(DateTime day) => DateHelper.toApiDate(day);
 
 /// The month calendar. A dot marks a day with an appointment that is not
 /// finished yet.

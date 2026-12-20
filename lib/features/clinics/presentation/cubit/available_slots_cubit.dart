@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rafiq/features/clinics/domain/repositories/appointment_repository.dart';
 import 'package:rafiq/features/clinics/domain/usecases/filter_available_slots.dart';
+import 'package:rafiq/core/helper/date_helper.dart';
 
 part 'available_slots_state.dart';
 
@@ -25,7 +26,7 @@ class AvailableSlotsCubit extends Cubit<AvailableSlotsState> {
     try {
       final all = await _repository.getAvailableSlots(
         clinicId,
-        _apiDate(date),
+        DateHelper.toApiDate(date),
       );
       slots = _filter(
         slots: all,
@@ -41,7 +42,4 @@ class AvailableSlotsCubit extends Cubit<AvailableSlotsState> {
     emit(AvailableSlotsState(slots: slots));
   }
 
-  String _apiDate(DateTime d) =>
-      '${d.year}-${d.month.toString().padLeft(2, '0')}-'
-      '${d.day.toString().padLeft(2, '0')}';
 }

@@ -8,6 +8,20 @@ class DateHelper {
   // 1. Date formatting
   // ==========================================
 
+  /// "yyyy-MM-dd": the date format the API expects.
+  static String toApiDate(DateTime d) =>
+      "${d.year}-${_two(d.month)}-${_two(d.day)}";
+
+  /// "dd/MM/yyyy": the date shown in input fields.
+  static String toInputDate(DateTime d) =>
+      "${_two(d.day)}/${_two(d.month)}/${d.year}";
+
+  /// "HH:mm" (24 hours): the time format the API expects.
+  static String toApiTime(int hour, int minute) =>
+      "${_two(hour)}:${_two(minute)}";
+
+  static String _two(int n) => n.toString().padLeft(2, '0');
+
   // Full date (e.g. 11 May 2026)
   static String formatFullDate(DateTime date, BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;

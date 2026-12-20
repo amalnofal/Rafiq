@@ -1,22 +1,17 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:rafiq/core/constants/app_dimensions.dart';
-import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/core/helper/date_helper.dart';
-import 'package:rafiq/core/helper/image_picker_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/widgets/circle_icon_button.dart';
-import 'package:rafiq/core/widgets/custom_button.dart';
 import 'package:rafiq/core/widgets/custom_container.dart';
-import 'package:rafiq/core/widgets/network_avatar.dart';
-import 'package:rafiq/features/chat/presentation/screens/chat_details_screen.dart';
 import 'package:rafiq/features/profile/data/models/user_model.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
-import 'package:rafiq/features/profile/presentation/cubit/profile_images_cubit.dart';
-import 'package:rafiq/core/constants/app_colors.dart';
+import 'package:rafiq/features/profile/presentation/widgets/profile_avatar.dart';
+import 'package:rafiq/features/profile/presentation/widgets/profile_follow_actions.dart';
+import 'package:rafiq/features/profile/presentation/widgets/profile_user_info.dart';
 
+/// The card on top of the cover: photo, user info, counters and, for another
+/// user's profile, the follow and chat buttons.
 class ProfileHeaderCard extends StatelessWidget {
   final UserModel user;
   final bool isMe;
@@ -36,8 +31,6 @@ class ProfileHeaderCard extends StatelessWidget {
     final myUser = context.watch<ProfileCubit>().user;
     final currentUser = isMe && myUser != null ? myUser : user;
 
-    final isFollowing = user.isFollowing;
-
     return CustomContainer(
       padding: EdgeInsets.symmetric(
         vertical: AppDimensions.paddingXL,
@@ -47,253 +40,51 @@ class ProfileHeaderCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  BlocBuilder<ProfileImagesCubit, ProfileImagesState>(
-                    builder: (context, imagesState) {
-                      final localImage = isMe ? imagesState.profileImage : null;
-
-                      return Container(
-                        padding: EdgeInsets.all(3.r),
-                        width: 85.r,
-                        height: 85.r,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.1),
-                            width: 2.w,
-                          ),
-                        ),
-                        child: NetworkAvatar(
-                          radius: 28,
-                          backgroundColor: AppColors.kNeutral100,
-                          localFile: localImage,
-                          url: currentUser.photoUrl,
-                        ),
-                      );
-                    },
-                  ),
-
-                  // Change Profile Image Button
-                  if (isMe)
-                    PositionedDirectional(
-                      bottom: 0,
-                      end: 0,
-                      child: CircleIconButton(
-                        "assets/icons/camera.svg",
-                        size: 25.h,
-                        iconSize: 14.h,
-                        bgColor: Theme.of(context).colorScheme.primary,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        onTap: () {
-                          ImagePickerHelper.showOptionSheet(context, (
-                            file,
-                          ) async {
-                            final errorKey = await context
-                                .read<ProfileImagesCubit>()
-                                .uploadProfileImage(file);
-                            if (!context.mounted) return;
-
-                            if (errorKey == null) {
-                              showSnackBar(context, context.l10n.imageUpdated);
-                            } else {
-                              showSnackBar(
-                                context,
-                                errorMessage(context, errorKey),
-                                isError: true,
-                              );
-                            }
-                          });
-                        },
-                      ),
-                    ),
-                ],
-              ),
-
+              ProfileAvatar(photoUrl: currentUser.photoUrl, isMe: isMe),
               SizedBox(width: AppDimensions.padding),
-
-              // User Info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(
-                          child: Padding(
-                            padding: EdgeInsets.only(top: 2.h),
-                            child: Text(
-                              currentUser.fullName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.bodyLarge!
-                                  .copyWith(
-                                    fontSize: 18.sp,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                            ),
-                          ),
-                        ),
-
-                        SizedBox(width: 2.w),
-
-                        // Gender Icon
-                        if (currentUser.gender != null &&
-                            currentUser.role != UserType.admin)
-                          Padding(
-                            padding: EdgeInsets.only(bottom: 2.h),
-                            child: Icon(
-                              currentUser.gender == 1
-                                  ? Icons.male
-                                  : Icons.female,
-                              size: 20.sp,
-                              color: currentUser.gender == 1
-                                  ? AppColors.kGenderMale
-                                  : AppColors.kGenderFemale,
-                            ),
-                          ),
-                      ],
-                    ),
-
-                    SizedBox(height: 2.h),
-
-                    // Role
-                    Text(
-                      currentUser.role == UserType.admin
-                          ? context.l10n.adminTitle
-                          : currentUser.role == UserType.vet
-                          ? context.l10n.vetTitle
-                          : context.l10n.petOwnerTitle,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-
-                    if (currentUser.role == UserType.vet) ...[
-                      const SizedBox(height: 4),
-
-                      Text(
-                        "${currentUser.specialization}"
-                        "${currentUser.subSpecialization != null ? ' | ${currentUser.subSpecialization}' : ''}",
-                        style: Theme.of(context).textTheme.labelMedium,
-                      ),
-                    ],
-
-                    SizedBox(height: 4.h),
-
-                    // Joined Date
-                    Text(
-                      "${context.l10n.joined} "
-                      "${DateHelper.formatYearMonth(currentUser.joinedAt ?? DateTime.now(), context)}",
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ],
-                ),
-              ),
+              Expanded(child: ProfileUserInfo(user: currentUser)),
             ],
           ),
-
           SizedBox(height: 24.h),
 
-          // Stats
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              _buildStatItem(
-                context,
-                context.l10n.postsCountLabel,
-                currentUser.postsCount,
-              ),
-              _buildStatItem(
-                context,
-                context.l10n.followersLabel,
-                currentUser.followersCount,
-              ),
-              _buildStatItem(
-                context,
-                context.l10n.followingLabel,
-                currentUser.followingCount,
-              ),
+              _StatItem(context.l10n.postsCountLabel, currentUser.postsCount),
+              _StatItem(context.l10n.followersLabel, currentUser.followersCount),
+              _StatItem(context.l10n.followingLabel, currentUser.followingCount),
             ],
           ),
-
           SizedBox(height: 8.h),
 
           if (!isMe) ...[
             SizedBox(height: 16.h),
-
-            Row(
-              children: [
-                Expanded(
-                  child: CustomButton(
-                    height: AppDimensions.buttonHeightS,
-                    elevation: isFollowing ? 0 : 2,
-                    icon: isFollowing
-                        ? "assets/icons/public_profile.svg"
-                        : "assets/icons/follow.svg",
-                    iconSize: 18.h,
-                    iconColor: Theme.of(context).colorScheme.onPrimary,
-                    txtColor: Theme.of(context).colorScheme.onPrimary,
-                    fontWeight: FontWeight.w500,
-                    color: isFollowing
-                        ? Theme.of(
-                            context,
-                          ).colorScheme.primary.withValues(alpha: 0.8)
-                        : null,
-                    title: isFollowing
-                        ? context.l10n.unfollowBtn
-                        : context.l10n.followBtn,
-                    onPressed: onToggleFollow,
-                  ),
-                ),
-
-                // chat button
-                if (currentUser.receiveChatFromOtherUsers)
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 8.w),
-                    child: CircleIconButton(
-                      "assets/icons/chat.svg",
-                      bgColor: Theme.of(context).colorScheme.primary,
-                      color: Theme.of(context).colorScheme.onPrimary,
-                      size: 45.h,
-                      iconSize: 19.h,
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => ChatDetailsScreen(
-                              otherUserId: user.id.toString(),
-                              otherUserName: user.fullName,
-                              otherUserPhotoUrl: user.photoUrl,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-              ],
-            ),
+            ProfileFollowActions(user: user, onToggleFollow: onToggleFollow),
           ],
         ],
       ),
     );
   }
+}
 
-  Widget _buildStatItem(BuildContext context, String label, int count) {
+class _StatItem extends StatelessWidget {
+  const _StatItem(this.label, this.count);
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
     return Column(
       children: [
         Text(
           count.toString(),
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium!.copyWith(fontSize: 18.sp),
+          style: textTheme.bodyMedium!.copyWith(fontSize: 18.sp),
         ),
         SizedBox(height: 4.h),
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        Text(label, style: textTheme.labelMedium),
       ],
     );
   }
