@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:rafiq/core/helper/error_message.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -11,19 +10,18 @@ import 'package:rafiq/core/helper/dialog_helper.dart';
 import 'package:rafiq/core/helper/l10n_extension.dart';
 import 'package:rafiq/core/helper/menu_utils.dart';
 import 'package:rafiq/core/widgets/expandable_text.dart';
-import 'package:rafiq/core/widgets/smart_image_display.dart';
 import 'package:rafiq/features/community/domain/entities/post_entity.dart';
 import 'package:rafiq/features/community/presentation/cubit/community_cubit.dart';
 import 'package:rafiq/features/community/presentation/pages/create_post_screen.dart';
-import 'package:rafiq/features/community/presentation/widgets/full_screen_image_viewer.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_interaction_bar.dart';
+import 'package:rafiq/features/community/presentation/widgets/post_media_carousel.dart';
+import 'package:rafiq/features/community/presentation/widgets/post_upload_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/post_user_header.dart';
-import 'package:rafiq/features/community/presentation/widgets/post_video_player.dart';
 import 'package:rafiq/features/profile/domain/entities/user_entity.dart';
 import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 
-class PostItem extends StatefulWidget {
+class PostItem extends StatelessWidget {
   final UserEntity author;
   final PostEntity post;
   final String timeAgo;
@@ -52,16 +50,9 @@ class PostItem extends StatefulWidget {
     this.onDelete,
   });
 
-  @override
-  State<PostItem> createState() => _PostItemState();
-}
-
-class _PostItemState extends State<PostItem> {
-  int _currentMediaIndex = 0;
-
   void _showPostOptions(BuildContext context, Offset globalPosition) {
     final cubit = context.read<CommunityCubit>();
-    final latestPost = cubit.findPost(widget.post.id) ?? widget.post;
+    final latestPost = cubit.findPost(post.id) ?? post;
 
     MenuUtils.showContextMenu(
       context,
@@ -74,9 +65,9 @@ class _PostItemState extends State<PostItem> {
           ),
         );
 
-        if (edited == true && widget.onEdit != null) {
-          final updated = cubit.findPost(widget.post.id);
-          if (updated != null) widget.onEdit!(updated);
+        if (edited == true && onEdit != null) {
+          final updated = cubit.findPost(post.id);
+          if (updated != null) onEdit!(updated);
         }
       },
       onDelete: () {
@@ -93,12 +84,12 @@ class _PostItemState extends State<PostItem> {
 
                 Navigator.pop(dialogContext);
 
-                final errorKey = await cubit.deletePost(widget.post);
+                final errorKey = await cubit.deletePost(post);
                 if (!context.mounted) return;
 
                 if (errorKey == null) {
                   showSnackBar(context, successMsg, isError: false);
-                  widget.onDelete?.call();
+                  onDelete?.call();
                 } else {
                   showSnackBar(
                     context,
@@ -118,8 +109,8 @@ class _PostItemState extends State<PostItem> {
   Widget build(BuildContext context) {
     final currentUser = context.read<ProfileCubit>().user;
     final isMyPost =
-        currentUser != null && widget.post.userId == currentUser.id;
-    String finalSubtitle = widget.timeAgo;
+        currentUser != null && post.userId == currentUser.id;
+    String finalSubtitle = timeAgo;
 
     return Container(
       padding: EdgeInsets.only(top: 16.h, left: 16.w, right: 16.w, bottom: 8.h),
@@ -127,93 +118,12 @@ class _PostItemState extends State<PostItem> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (widget.post.isUploading)
-            Padding(
-              padding: EdgeInsets.only(bottom: 12.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        context.l10n.uploadingPost,
-                        style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                      const Spacer(),
-                      SizedBox(
-                        width: 12.w,
-                        height: 12.w,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 6.h),
-                  LinearProgressIndicator(
-                    backgroundColor: Theme.of(
-                      context,
-                    ).colorScheme.primary.withValues(alpha: 0.2),
-                  ),
-                ],
-              ),
-            ),
-
-          if (widget.post.isUploadFailed)
-            Container(
-              margin: EdgeInsets.only(bottom: 12.h),
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColors.kStatusError.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: AppColors.kStatusError.withValues(alpha: 0.3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.error_outline, color: AppColors.kStatusError, size: 20.sp),
-                  SizedBox(width: 8.w),
-                  Expanded(
-                    child: Text(
-                      context.l10n.uploadPostFailed,
-                      style: TextStyle(
-                        color: AppColors.kStatusError,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    icon: Icon(Icons.refresh, color: AppColors.kStatusError, size: 24.sp),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    tooltip: context.l10n.retryBtn,
-                    onPressed: () {
-                      context.read<CommunityCubit>().retryUpload(widget.post);
-                    },
-                  ),
-                  SizedBox(width: 16.w),
-                  IconButton(
-                    icon: Icon(Icons.close, size: 20.sp),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                    tooltip: context.l10n.cancelUploadBtn,
-                    onPressed: () {
-                      context.read<CommunityCubit>().cancelUpload(
-                        widget.post.id,
-                      );
-                    },
-                  ),
-                ],
-              ),
-            ),
+          PostUploadBanner(post: post),
 
           PostUserHeader(
-            user: widget.post.user,
+            user: post.user,
             subtitle: finalSubtitle,
-            onMoreTap: (isMyPost && !widget.post.isUploading)
+            onMoreTap: (isMyPost && !post.isUploading)
                 ? (offset) => _showPostOptions(context, offset)
                 : null,
           ),
@@ -221,15 +131,15 @@ class _PostItemState extends State<PostItem> {
           SizedBox(height: 16.h),
 
           // Post text
-          if (widget.postText.isNotEmpty) ...[
+          if (postText.isNotEmpty) ...[
             SizedBox(
               width: double.infinity,
               child: ExpandableText(
-                widget.postText,
+                postText,
                 style: Theme.of(context).textTheme.bodyLarge,
                 isArabic:
                     ArabicToEnglishNumbersFormatter.getTextDirection(
-                      widget.postText,
+                      postText,
                     ) ==
                     TextDirection.rtl,
               ),
@@ -237,103 +147,19 @@ class _PostItemState extends State<PostItem> {
             SizedBox(height: 12.h),
           ],
 
-          // Media carousel
-          if (widget.postMedia.isNotEmpty) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12.r),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: 280.h),
-                child: Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    // Swipe between media
-                    PageView.builder(
-                      itemCount: widget.postMedia.length,
-                      onPageChanged: (index) {
-                        setState(() {
-                          _currentMediaIndex = index;
-                        });
-                      },
-                      itemBuilder: (context, index) {
-                        final media = widget.postMedia[index];
-                        final isLocal = !media.url.startsWith('http');
-
-                        // Videos use the video player
-                        if (media.isVideo) {
-                          return PostVideoPlayer(
-                            videoUrl: media.url,
-                            isLocal: isLocal,
-                          );
-                        }
-
-                        // Tap an image to open it full screen
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => FullScreenImageViewer(
-                                  imageUrl: media.url,
-                                  heroTag: 'image_${widget.post.id}_$index',
-                                ),
-                              ),
-                            );
-                          },
-                          child: Hero(
-                            tag: 'image_${widget.post.id}_$index',
-                            child: isLocal
-                                ? Image.file(File(media.url), fit: BoxFit.cover)
-                                : SmartImageDisplay(
-                                    path: media.url,
-                                    fit: BoxFit.cover,
-                                  ),
-                          ),
-                        );
-                      },
-                    ),
-
-                    // Dots show only when there is more than one item
-                    if (widget.postMedia.length > 1)
-                      Container(
-                        margin: EdgeInsets.only(bottom: 8.h),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: List.generate(
-                            widget.postMedia.length,
-                            (index) => Container(
-                              margin: EdgeInsets.symmetric(horizontal: 3.w),
-                              width: _currentMediaIndex == index ? 8.r : 6.r,
-                              height: _currentMediaIndex == index ? 8.r : 6.r,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _currentMediaIndex == index
-                                    ? Colors.white
-                                    : Colors.white.withValues(alpha: 0.5),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+          if (postMedia.isNotEmpty) ...[
+            PostMediaCarousel(
+              postId: post.id,
+              media: postMedia,
             ),
             SizedBox(height: 12.h),
           ],
 
           PostInteractionBar(
-            postId: widget.post.id,
-            likesCount: widget.post.likesCount,
-            commentsCount: widget.post.commentsCount,
-            isLiked: widget.post.isLiked,
+            postId: post.id,
+            likesCount: post.likesCount,
+            commentsCount: post.commentsCount,
+            isLiked: post.isLiked,
           ),
         ],
       ),

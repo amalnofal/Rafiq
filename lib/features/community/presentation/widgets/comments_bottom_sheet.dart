@@ -1,21 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:rafiq/core/helper/error_message.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rafiq/core/helper/arabic_numbers_formatter.dart';
-import 'package:rafiq/core/helper/custom_snackbar.dart';
-import 'package:rafiq/core/helper/dialog_helper.dart';
-import 'package:rafiq/core/helper/l10n_extension.dart';
-import 'package:rafiq/core/widgets/animated_input_area.dart';
 import 'package:rafiq/core/widgets/error_state_view.dart';
-import 'package:rafiq/features/community/domain/entities/comment_entity.dart';
 import 'package:rafiq/features/community/presentation/cubit/comments_cubit.dart';
+import 'package:rafiq/features/community/presentation/widgets/comment_composer.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_item.dart';
+import 'package:rafiq/features/community/presentation/widgets/comment_options.dart';
 import 'package:rafiq/features/community/presentation/widgets/comment_shimmer_item.dart';
-import 'package:rafiq/features/community/presentation/widgets/comment_state_banner.dart';
 import 'package:rafiq/features/community/presentation/widgets/empty_comments_view.dart';
-import 'package:rafiq/features/profile/presentation/cubit/profile_cubit.dart';
 import 'package:rafiq/core/constants/app_colors.dart';
 
 class CommentsBottomSheet extends StatefulWidget {
@@ -26,132 +18,14 @@ class CommentsBottomSheet extends StatefulWidget {
 }
 
 class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
-  final TextEditingController _commentController = TextEditingController();
-  final FocusNode _focusNode = FocusNode();
   ScrollController? _scrollController;
 
-  bool _isEditing = false;
-  CommentEntity? _commentToEdit;
-
+  final GlobalKey<CommentComposerState> _composerKey = GlobalKey();
   bool _isClosing = false;
 
-  @override
-  void dispose() {
-    _commentController.dispose();
-    _focusNode.dispose();
-    super.dispose();
-  }
-
-  void _showError(String errorKey) {
-    showSnackBar(
-      context,
-      errorMessage(context, errorKey),
-      isError: true,
-    );
-  }
-
-  Future<void> _handleSend() async {
-    final text = _commentController.text.trim();
-    if (text.isEmpty) return;
-
-    final cubit = context.read<CommentsCubit>();
-    final user = context.read<ProfileCubit>().user;
-    if (user == null) return;
-
-    FocusScope.of(context).unfocus();
-
-    if (_isEditing && _commentToEdit != null) {
-      final errorKey = await cubit.edit(_commentToEdit!, text);
-      if (!mounted) return;
-      if (errorKey == null) {
-        _resetState();
-      } else {
-        _showError(errorKey);
-      }
-    } else {
-      _commentController.clear();
-
-      if (_scrollController != null && _scrollController!.hasClients) {
-        _scrollController!.jumpTo(0);
-      }
-
-      final errorKey = await cubit.add(text, user);
-      if (errorKey != null && mounted) _showError(errorKey);
-    }
-  }
-
-  Future<void> _deleteComment(CommentEntity comment) async {
-    final errorKey = await context.read<CommentsCubit>().delete(comment);
-    if (!mounted) return;
-
-    if (errorKey == null) {
-      showSnackBar(context, context.l10n.commentDeletedSuccessfully);
-    } else {
-      _showError(errorKey);
-    }
-  }
-
-  void _resetState() {
-    setState(() {
-      _commentController.clear();
-      _isEditing = false;
-      _commentToEdit = null;
-    });
-  }
-
-  void _showOptions(CommentEntity comment) {
-    showModalBottomSheet(
-      context: context,
-      builder: (sheetContext) {
-        return Container(
-          padding: EdgeInsets.all(16.w),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: SvgPicture.asset("assets/icons/edit.svg", width: 20.w),
-                title: Text(context.l10n.editAction),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  setState(() {
-                    _isEditing = true;
-                    _commentToEdit = comment;
-                    _commentController.text = comment.content;
-                  });
-                  _focusNode.requestFocus();
-                },
-              ),
-              ListTile(
-                leading: SvgPicture.asset(
-                  "assets/icons/trash.svg",
-                  width: 20.w,
-                ),
-                title: Text(
-                  context.l10n.deleteAction,
-                  style: const TextStyle(color: AppColors.kStatusError),
-                ),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showDialog(
-                    context: context,
-                    builder: (dialogContext) => CustomInfoDialog(
-                      title: context.l10n.deleteCommentTitle,
-                      description: context.l10n.deleteCommentMessage,
-                      confirmBtnText: context.l10n.deleteAction,
-                      mainColor: AppColors.kStatusError,
-                      onConfirm: () {
-                        Navigator.pop(dialogContext);
-                        _deleteComment(comment);
-                      },
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
+  void _scrollToTop() {
+    final controller = _scrollController;
+    if (controller != null && controller.hasClients) controller.jumpTo(0);
   }
 
   @override
@@ -273,7 +147,12 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                           return CommentItem(
                             comment: comment,
                             onLongPress: comment.isMine
-                                ? () => _showOptions(comment)
+                                ? () => showCommentOptions(
+                                    context,
+                                    comment,
+                                    onEdit: () => _composerKey.currentState
+                                        ?.startEdit(comment),
+                                  )
                                 : null,
                           );
                         }
@@ -305,22 +184,9 @@ class _CommentsBottomSheetState extends State<CommentsBottomSheet> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Divider(height: 1),
-                  if (_isEditing)
-                    CommentStatusBanner(
-                      text: context.l10n.editingCommentHint,
-                      onCancel: _resetState,
-                    ),
-                  AnimatedInputArea(
-                    controller: _commentController,
-                    focusNode: _focusNode,
-                    maxLines: 3,
-                    hintText: context.l10n.writeCommentHint,
-                    textDirection:
-                        ArabicToEnglishNumbersFormatter.getTextDirection(
-                          _commentController.text,
-                        ),
-                    onChanged: (text) => setState(() {}),
-                    onSend: _handleSend,
+                  CommentComposer(
+                    key: _composerKey,
+                    onNewComment: _scrollToTop,
                   ),
                 ],
               ),
