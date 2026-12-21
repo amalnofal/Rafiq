@@ -1,37 +1,41 @@
 # 🐾 Rafiq - Smart Pet Care Platform
 
-Rafiq is a comprehensive smart pet care platform designed to bridge the gap between pet owners, their pets, and veterinary services through advanced IoT integration and AI-powered insights.
+Rafiq is a smart pet care app that connects pet owners, their pets, and veterinary services. It combines a smart collar (heart rate, temperature, location) with AI-based health insights, clinic booking, a pet store, and a community with chat.
 
 ## 🌟 Key Features
 
 ### 🔐 Authentication & Account Management
-* **Secure Auth:** Seamless registration, login, and OTP-based password recovery.
-* **Role-Based Onboarding:** Tailored journeys for Pet Owners and Veterinarians.
-* **Personalized Setup:** Interactive onboarding to define user interests and preferences.
-* **Comprehensive Profile Management:** Full control over personal data (Name, Email, Contact details), security settings, and account deletion.
+* **Secure Auth:** Registration, login, and OTP-based password recovery.
+* **Role-Based Onboarding:** Separate sign-up journeys for Pet Owners and Veterinarians (vets upload their documents for verification).
+* **Personalized Setup:** Interest selection that shapes the community experience.
+* **Account Management:** Edit name, email and phone, change password, and delete the account.
 
 ### ⚙️ User Experience & Privacy
-* **Localization & Theming:** Full support for English/Arabic (RTL) and dynamic Dark/Light modes.
-* **Privacy Controls:** Advanced user settings to manage pet visibility and messaging permissions.
+* **Localization & Theming:** English/Arabic (RTL) and Dark/Light modes.
+* **Privacy Controls:** Settings synced with the server to manage profile visibility, pet visibility, phone number visibility, and who can send chat messages.
+* **Responsive UI:** Phones and tablets, portrait orientation.
 
 ### 🏥 Clinics & Appointment Management
-* **Clinic Directory:** Discovery of vet clinics with detailed profiles and ratings.
-* **Booking System:** Easy appointment scheduling with specific visit reasons.
-* **Appointment Lifecycle:** Full management of bookings (Pending, Confirmed, Completed, Cancelled).
+* **Clinic Directory:** Search vet clinics, view detailed profiles, ratings, and reviews.
+* **Booking System:** Book appointments from the clinic's available time slots, with a visit reason and notes.
+* **Appointment Lifecycle:** Pending, Confirmed, Completed, and Cancelled, with approve/reject/complete actions for the clinic owner and conflict checks when scheduling.
+* **Clinic Management:** Vets can add and edit their clinics.
 
-### 🧠 Smart Collar & IoT Health Ecosystem
-* **Real-time Connectivity:** Live monitoring of vitals (Heart Rate, Temp) and location tracking.
-* **AI Diagnosis:** ML models analyzing vitals for proactive health status and alerts.
-* **Device Management:** Intuitive interface to pair/unpair devices.
+### 🧠 Smart Collar & Health Monitoring
+* **Near Real-time Vitals:** Heart rate and temperature, refreshed by polling the backend every 3 seconds, plus the pet's location on a map.
+* **AI Diagnosis:** A health assessment computed by the backend's ML model from the collar readings.
+* **Collar Links:** Link a collar to a pet from the app. *Linking is stored on the device only (see Known Limitations).*
+* **Pet Profiles:** Pet details, medical records, and upcoming appointments.
 
 ### 💬 Community & Chat
-* **Dynamic Feed:** Personalized community feed for pet moments (Post & Comment interactions).
-* **Real-time Chat:** Instant communication between users and vets powered by SignalR.
+* **Community Feed:** Posts with photos/videos, categories, likes, and comments, with background upload and retry.
+* **Public Profiles:** Follow/unfollow users and browse their posts, pets, and clinics.
+* **Real-time Chat:** One-to-one chat with online status and typing indicators, built on SignalR.
 
 ### 🛒 Pet Store & Admin Operations
-* **Marketplace:** Browse and shop for pet essentials, accessories, and supplies.
-* **Admin Inventory:** Capability to add and manage product listings.
-* **Order Processing:** Efficient management of customer orders, including status updates from Pending to Completed.
+* **Marketplace:** Browse, search, and buy pet essentials, with a cart and checkout.
+* **Admin Inventory:** Admins add, edit, and delete products.
+* **Order Processing:** Order history and admin actions (accept / cancel).
 
 ---
 
@@ -57,8 +61,8 @@ Rafiq is a comprehensive smart pet care platform designed to bridge the gap betw
 | :---: | :---: | :---: | :---: |
 | <img src="snapshots/home_collar/home-dashboard.png" width="150"> | <img src="snapshots/home_collar/no-collar.png" width="150"> | <img src="snapshots/home_collar/home-dashboard-dark.png" width="150"> | <img src="snapshots/home_collar/home-dashboard-records.png" width="150"> |
 
-### 🐾 Smart Collar Ecosystem
-| Collar Vitals | AI Diagnosis | Device Management | Link Collar |
+### 🐾 Smart Collar
+| Collar Vitals | AI Diagnosis | Linked Collar | Link Collar |
 | :---: | :---: | :---: | :---: |
 | <img src="snapshots/home_collar/collar-vitals-map.png" width="150"> | <img src="snapshots/home_collar/collar-ai-diagnosis.png" width="150"> | <img src="snapshots/home_collar/collar-connected.png" width="150"> | <img src="snapshots/home_collar/collar-link-device.png" width="150"> |
 
@@ -78,23 +82,53 @@ Rafiq is a comprehensive smart pet care platform designed to bridge the gap betw
 | <img src="snapshots/store/store-products.png" width="150"> | <img src="snapshots/store/store-cart.png" width="150"> | <img src="snapshots/store/store-admin-orders.png" width="150"> | <img src="snapshots/store/store-admin-product-form.png" width="150"> |
 
 ---
+
+## 🏗 Architecture
+
+The app follows a **feature-first Clean Architecture**. Each feature has three layers:
+
+```
+lib/
+├── app/                  # App shell: MaterialApp, routes, app-wide Cubits, keys
+├── core/                 # Shared code: DI, network (Dio), error handling, theme,
+│                         # constants, helpers, reusable widgets, storage
+├── features/
+│   ├── auth/  chat/  clinics/  collar/  community/
+│   ├── pets/  profile/  settings/  store/  onboarding/  home/
+│   └── <feature>/
+│       ├── data/         # datasources, models (extend entities, handle JSON),
+│       │                 # repository implementations
+│       ├── domain/       # entities, repository contracts, use cases
+│       └── presentation/ # cubits, pages, widgets
+├── l10n/                 # English / Arabic localization
+└── layout/               # Main layout with the bottom navigation
+```
+
+* State is managed with **Cubit** only. The repository contract lives in `domain` and its implementation in `data`.
+* Repositories throw typed `Failure`s, which are mapped to localized messages in one place.
+* Use cases are used only for real business logic (for example, appointment conflict checks).
+
 ## 🛠 Tech Stack
 
-Rafiq is built with a robust, scalable architecture to handle real-time IoT data and complex state:
+* **Framework:** Flutter (mobile and tablet)
+* **State Management:** Cubit (`flutter_bloc`)
+* **Dependency Injection:** `get_it`
+* **Networking:** Dio with an auth interceptor
+* **Real-time:** SignalR (`signalr_netcore`) for chat
+* **Maps & Location:** `flutter_map`, `latlong2`, `geocoding`
+* **UI:** `flutter_screenutil`, `flutter_svg`, `shimmer`, `table_calendar`, `video_player`, `smooth_page_indicator`
+* **Storage:** `shared_preferences` (cache and settings)
+* **Localization:** `intl` with English and Arabic (RTL)
+* **Design:** Figma
 
-* **Core Framework:** Flutter
-* **State Management:** BLoC / Cubit (for complex business logic) & Provider (for dependency injection & UI state)
-* **Networking:** Dio (API communication)
-* **Real-time Communication:** SignalR (for instant Chat messaging).
-* **Maps & Location:** Flutter Map & Geocoding
-* **UI/UX:** Flutter ScreenUtil (Responsiveness), Flutter SVG, Iconsax, Shimmer
-* **Architecture:** Clean Architecture
-* **Tools:** Figma (Design)
+## ⚠️ Known Limitations
+
+* **Images:** the image storage subscription is currently expired, so server images may return 403 and fall back to placeholders. This is an external issue, not an app bug.
+* **Collar pairing** is local only: the backend has no pairing API yet, so linking uses a demo serial number.
+* **Notifications** are not part of the app yet because the backend has no notifications API.
 
 ## 🚀 Future Roadmap
-- [ ] **Push Notifications:** Instant, critical alerts for health anomalies or geofencing breaches.
+- [ ] **Push Notifications:** Alerts for health anomalies and geofencing breaches (needs a backend notifications API).
+- [ ] **Real Collar Pairing:** A pairing flow with a backend endpoint.
 - [ ] **AI Model Optimization:** Retraining with larger datasets for higher accuracy.
-- [ ] **Long-term Analytics:** Advanced trend analysis charts for weekly/monthly pet health stats.
-
----
-*Developed with passion for Pet Care Excellence.*
+- [ ] **Long-term Analytics:** Weekly and monthly pet health trend charts.
