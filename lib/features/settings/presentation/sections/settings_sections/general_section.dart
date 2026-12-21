@@ -26,6 +26,7 @@ class GeneralSection extends StatelessWidget {
           ),
           CustomContainer(
             padding: EdgeInsets.all(0),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
                 SettingChoiceTile(

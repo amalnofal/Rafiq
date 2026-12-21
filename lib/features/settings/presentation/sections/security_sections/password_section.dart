@@ -27,6 +27,7 @@ class PasswordSection extends StatelessWidget {
           ),
           CustomContainer(
             padding: EdgeInsets.zero,
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
               contentPadding: EdgeInsets.symmetric(
                 horizontal: AppDimensions.padding,

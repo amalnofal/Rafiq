@@ -62,11 +62,17 @@ class _DeleteAccTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final Color alertcolor = AppColors.kStatusError;
     final cubit = context.read<DeleteAccountCubit>();
-    return InkWell(
-      borderRadius: BorderRadius.circular(AppDimensions.radius),
-      child: CustomContainer(
-        padding: EdgeInsets.symmetric(vertical: AppDimensions.paddingXS),
-        borderColor: alertcolor.withAlpha(50),
+    return CustomContainer(
+      padding: EdgeInsets.symmetric(vertical: AppDimensions.paddingXS),
+      borderColor: alertcolor.withAlpha(50),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () {
+          showDialog(
+            context: context,
+            builder: (_) => DeleteAccountDialog(onConfirm: cubit.delete),
+          );
+        },
         child: ListTile(
           leading: CircleIconButton(
             "assets/icons/trash.svg",
@@ -85,12 +91,6 @@ class _DeleteAccTile extends StatelessWidget {
           ),
         ),
       ),
-      onTap: () {
-        showDialog(
-          context: context,
-          builder: (_) => DeleteAccountDialog(onConfirm: cubit.delete),
-        );
-      },
     );
   }
 }

@@ -58,7 +58,8 @@ class CustomContainer extends StatelessWidget {
                   ),
                 ],
         ),
-        child: child,
+        // Gives ListTile/InkWell children a Material so their ink is visible.
+        child: Material(type: MaterialType.transparency, child: child),
       ),
     );
   }

@@ -19,12 +19,11 @@ class LanguageTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: isSelected
-            ? Theme.of(context).colorScheme.primaryContainer
-            : null,
-      ),
+    // Material (not Container) so the ListTile ink stays visible.
+    return Material(
+      color: isSelected
+          ? Theme.of(context).colorScheme.primaryContainer
+          : Colors.transparent,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: AppDimensions.paddingS),
         child: ListTile(

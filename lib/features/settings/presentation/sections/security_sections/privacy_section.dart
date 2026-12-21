@@ -25,6 +25,7 @@ class PrivacySection extends StatelessWidget {
         ),
         CustomContainer(
           padding: const EdgeInsets.all(0),
+            clipBehavior: Clip.antiAlias,
           child: Column(
             children: [
               SettingSwitchTile(
